@@ -1,0 +1,410 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>krotov.optimize &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="../../_static/mycss.css" type="text/css" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "macros": {"tr": "\\operatorname{tr}", "diag": "\\operatorname{diag}", "abs": "\\operatorname{abs}", "pop": "\\operatorname{pop}", "ee": "\\text{e}", "ii": "\\text{i}", "aux": "\\text{aux}", "opt": "\\text{opt}", "tgt": "\\text{tgt}", "init": "\\text{init}", "lab": "\\text{lab}", "rwa": "\\text{rwa}", "bra": ["\\langle#1\\vert", 1], "ket": ["\\vert#1\\rangle", 1], "Bra": ["\\left\\langle#1\\right\\vert", 1], "Braket": ["\\left\\langle #1\\vphantom{#2} \\mid #2\\vphantom{#1}\\right\\rangle", 2], "ketbra": ["\\vert#1\\rangle\\!\\langle#2\\vert", 2], "Ket": ["\\left\\vert#1\\right\\rangle", 1], "mat": ["\\mathbf{#1}", 1], "op": ["\\hat{#1}", 1], "Op": ["\\hat{#1}", 1], "dd": "\\,\\text{d}", "daggered": "^{\\dagger}", "transposed": "^{\\text{T}}", "Liouville": "\\mathcal{L}", "DynMap": "\\mathcal{E}", "identity": "\\mathbf{1}", "Norm": ["\\left\\lVert#1\\right\\rVert", 1], "norm": ["\\lVert#1\\rVert", 1], "Abs": ["\\left\\vert#1\\right\\vert", 1], "avg": ["\\langle#1\\rangle", 1], "Avg": ["\\left\\langle#1\\right\\rangle", 1], "AbsSq": ["\\left\\vert#1\\right\\vert^2", 1], "Re": "\\operatorname{Re}", "Im": "\\operatorname{Im}", "Real": "\\mathbb{R}", "Complex": "\\mathbb{C}", "Integer": "\\mathbb{N}"}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="krotov.parallelization" href="krotov.parallelization.html" />
+    <link rel="prev" title="krotov.objectives" href="krotov.objectives.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="krotov.html">API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#classes">Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#functions">Functions</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="krotov.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="krotov._dynamics.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov._dynamics</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.convergence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.conversions.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.conversions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.functionals.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.info_hooks.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.info_hooks</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.mu.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.mu</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.objectives.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.objectives</span></code></a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.optimize</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-contents">Module Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parallelization.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parameterizations.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parameterizations</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.propagators.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.second_order.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.second_order</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.shapes.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.shapes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="krotov.html">API</a> &raquo;</li>
+        
+      <li><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.optimize</span></code></li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="module-krotov.optimize">
+<span id="krotov-optimize"></span><h1><a class="reference internal" href="#module-krotov.optimize" title="krotov.optimize"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.optimize</span></code></a><a class="headerlink" href="#module-krotov.optimize" title="Link to this heading"></a></h1>
+<p>The <a class="reference internal" href="#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> function (Krotov’s method).</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optimize_pulses</span></code></a></p></td>
+<td><p>Use Krotov’s method to optimize towards the given <code class="docutils literal notranslate"><span class="pre">objectives</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading"></a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.optimize.optimize_pulses">
+<span class="sig-prename descclassname"><span class="pre">krotov.optimize.</span></span><span class="sig-name descname"><span class="pre">optimize_pulses</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pulse_options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tlist</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">propagator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chi_constructor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iter_start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iter_stop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_convergence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">info_hook</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modify_params_after_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'array'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parallel_map</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_all_pulses</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">continue_from</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip_initial_forward_propagation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_thread_pool</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/optimize.html#optimize_pulses"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.optimize.optimize_pulses" title="Link to this definition"></a></dt>
+<dd><p>Use Krotov’s method to optimize towards the given <code class="docutils literal notranslate"><span class="pre">objectives</span></code>.</p>
+<p>Optimize all time-dependent controls found in the Hamiltonians or
+Liouvillians of the given <code class="docutils literal notranslate"><span class="pre">objectives</span></code>.</p>
+<p>Arguments:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">objectives</span></code> (<code class="docutils literal notranslate"><span class="pre">list[Objective]</span></code>): List of objectives</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pulse_options</span></code> (<code class="docutils literal notranslate"><span class="pre">dict</span></code>): Mapping of time-dependent controls found in the
+Hamiltonians of the objectives to a dictionary of options for that
+control. There must be options given for <em>every</em> control. As numpy arrays
+are unhashable and thus cannot be used as dict keys, the options for a
+control that is an array must be set using the key <code class="docutils literal notranslate"><span class="pre">id(control)</span></code> (see the
+example below). This also applies to <code class="docutils literal notranslate"><span class="pre">qutip.Coefficient</span></code> objects, which
+are unhashable in recent versions of QuTiP. For a
+<a class="reference internal" href="krotov.parameterizations.html#krotov.parameterizations.ParameterizedAmplitude" title="krotov.parameterizations.ParameterizedAmplitude"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterizedAmplitude</span></code></a>, the key is its
+<a class="reference internal" href="krotov.parameterizations.html#krotov.parameterizations.ParameterizedAmplitude.control" title="krotov.parameterizations.ParameterizedAmplitude.control"><code class="xref py py-attr docutils literal notranslate"><span class="pre">control</span></code></a>, and the options apply to that
+control, not to the physical amplitude. The options of any particular
+control <em>must</em> contain the following keys:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">'lambda_a'</span></code>: The Krotov step size (float value). This governs the
+overall magnitude of the pulse update. Large values result in small
+updates. Small values may lead to sharp spikes and numerical
+instability.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'update_shape'</span></code>: Function <span class="math notranslate nohighlight">\(S(t)\)</span> in the range <span class="math notranslate nohighlight">\([0, 1]\)</span> that scales the
+pulse update for the pulse value at <span class="math notranslate nohighlight">\(t\)</span>. This can be used to ensure
+boundary conditions (<span class="math notranslate nohighlight">\(S(0) = S(T) = 0\)</span>), and enforce smooth switch-on
+and switch-off. This can be a callable that takes a single argument
+<code class="docutils literal notranslate"><span class="pre">t</span></code>, or the values 1 or 0 for a constant update shape. The value 0
+disables the optimization of that particular control.</p></li>
+</ul>
+<p>In addition, the following keys <em>may</em> occur:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">'args'</span></code>: If the control is a callable with arguments in addition to
+the time <code class="docutils literal notranslate"><span class="pre">t</span></code>, a dict of values for these arguments. A control with the
+signature <code class="docutils literal notranslate"><span class="pre">(t,</span> <span class="pre">args)</span></code> receives the entire dict as <code class="docutils literal notranslate"><span class="pre">args</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code>, if
+<code class="docutils literal notranslate"><span class="pre">'args'</span></code> is not specified). Otherwise, as recommended by QuTiP, e.g.
+for the signature <code class="docutils literal notranslate"><span class="pre">(t,</span> <span class="pre">E0)</span></code>, the control receives each value as a
+separate keyword argument. If the control is a string, the dict
+contains the values for the names that occur in the string.</p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tlist</span></code> (<code class="docutils literal notranslate"><span class="pre">numpy.ndarray</span></code>): Array of time grid values, cf.
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">propagator</span></code> (<code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">callable</span></code>, or a <code class="docutils literal notranslate"><span class="pre">list</span></code> of these): The
+method for the time propagation. This should usually be <code class="docutils literal notranslate"><span class="pre">'auto'</span></code>, or the
+name of a specific method, such as <code class="docutils literal notranslate"><span class="pre">'cheby'</span></code>, see
+<a class="reference internal" href="krotov.propagators.html#krotov.propagators.init_prop" title="krotov.propagators.init_prop"><code class="xref py py-func docutils literal notranslate"><span class="pre">krotov.propagators.init_prop()</span></code></a>. It can also be a subclass of
+<a class="reference internal" href="krotov.propagators.html#krotov.propagators.PWCPropagator" title="krotov.propagators.PWCPropagator"><code class="xref py py-class docutils literal notranslate"><span class="pre">krotov.propagators.PWCPropagator</span></code></a>, with <a class="reference external" href="https://docs.python.org/3/library/functools.html#functools.partial" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">functools.partial()</span></code></a>
+for setting any options. Alternatively, a function that propagates a
+given state backward or forward in time by a single time step, between
+two points in <code class="docutils literal notranslate"><span class="pre">tlist</span></code>. This is less efficient, but required if
+<code class="docutils literal notranslate"><span class="pre">modify_params_after_iter</span></code> modifies the dynamics in the <code class="docutils literal notranslate"><span class="pre">objectives</span></code>. A
+list must have one element for each objective. See
+<a class="reference internal" href="krotov.propagators.html#module-krotov.propagators" title="krotov.propagators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a> for details.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code>): Function that calculates the boundary
+condition for the backward propagation. This is where the final-time
+functional (indirectly) enters the optimization. See
+<a class="reference internal" href="krotov.functionals.html#module-krotov.functionals" title="krotov.functionals"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a> for details.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mu</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">callable</span></code>): Function that calculates the derivative
+<span class="math notranslate nohighlight">\(\frac{\partial H}{\partial\epsilon}\)</span> for an equation of motion
+<span class="math notranslate nohighlight">\(\dot{\phi}(t) = -i H[\phi(t)]\)</span> of an abstract operator <span class="math notranslate nohighlight">\(H\)</span> and an
+abstract state <span class="math notranslate nohighlight">\(\phi\)</span>. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, defaults to
+<a class="reference internal" href="krotov.mu.html#krotov.mu.derivative_wrt_pulse" title="krotov.mu.derivative_wrt_pulse"><code class="xref py py-func docutils literal notranslate"><span class="pre">krotov.mu.derivative_wrt_pulse()</span></code></a>, which covers the standard
+Schrödinger and master equations. See <a class="reference internal" href="krotov.mu.html#module-krotov.mu" title="krotov.mu"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.mu</span></code></a> for a full
+explanation of the role of <code class="docutils literal notranslate"><span class="pre">mu</span></code> in the optimization, and the required
+function signature.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sigma</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <a class="reference internal" href="krotov.second_order.html#krotov.second_order.Sigma" title="krotov.second_order.Sigma"><code class="xref py py-class docutils literal notranslate"><span class="pre">krotov.second_order.Sigma</span></code></a>): Function
+(instance of a <a class="reference internal" href="krotov.second_order.html#krotov.second_order.Sigma" title="krotov.second_order.Sigma"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sigma</span></code></a> subclass) that calculates the second-order
+contribution. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, the first-order Krotov method is used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">iter_start</span></code> (<code class="docutils literal notranslate"><span class="pre">int</span></code>): The formal iteration number at which to start the
+optimization</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">iter_stop</span></code> (<code class="docutils literal notranslate"><span class="pre">int</span></code>): The iteration number after which to end the
+optimization, whether or not convergence has been reached</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">callable</span></code>): Function that determines
+whether the optimization has converged. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, the optimization will
+only end when <code class="docutils literal notranslate"><span class="pre">iter_stop</span></code> is reached. See <a class="reference internal" href="krotov.convergence.html#module-krotov.convergence" title="krotov.convergence"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a> for
+details.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">info_hook</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">callable</span></code>): Function that is called after each
+iteration of the optimization, for the purpose of analysis. Any value
+returned by <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> (e.g., an evaluated functional <span class="math notranslate nohighlight">\(J_T\)</span>) will be
+stored, for each iteration, in the <code class="docutils literal notranslate"><span class="pre">info_vals</span></code> attribute of the returned
+<a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a>. The <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> must have the same signature as
+<a class="reference internal" href="krotov.info_hooks.html#krotov.info_hooks.print_debug_information" title="krotov.info_hooks.print_debug_information"><code class="xref py py-func docutils literal notranslate"><span class="pre">krotov.info_hooks.print_debug_information()</span></code></a>. It should not modify
+its arguments in any way, except for <code class="docutils literal notranslate"><span class="pre">shared_data</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">modify_params_after_iter</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">callable</span></code>): Function that is
+called after each iteration, which may modify its arguments for certain
+advanced use cases, such as dynamically adjusting <code class="docutils literal notranslate"><span class="pre">lambda_vals</span></code>, or
+applying spectral filters to the <code class="docutils literal notranslate"><span class="pre">optimized_pulses</span></code>. It has the same
+interface as <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> but should not return anything. The
+<code class="docutils literal notranslate"><span class="pre">modify_params_after_iter</span></code> function is called immediately before
+<code class="docutils literal notranslate"><span class="pre">info_hook</span></code>, and can transfer arbitrary data to any subsequent
+<code class="docutils literal notranslate"><span class="pre">info_hook</span></code> via the <code class="docutils literal notranslate"><span class="pre">shared_data</span></code> argument.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">storage</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code>): Storage constructor for the storage of propagated
+states. Must accept an integer parameter <code class="docutils literal notranslate"><span class="pre">N</span></code> and return an empty
+array-like container of length <code class="docutils literal notranslate"><span class="pre">N</span></code>. Each state is stored as soon as it
+has been calculated. For the default value <code class="docutils literal notranslate"><span class="pre">'array'</span></code>, the states are kept
+in memory. If <code class="docutils literal notranslate"><span class="pre">propagator</span></code> is a function, this is equivalent to
+<code class="docutils literal notranslate"><span class="pre">functools.partial(numpy.empty,</span> <span class="pre">dtype=object)</span></code>. Otherwise, the states are
+stored as a single numerical array, and converted to
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> when they are accessed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parallel_map</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code> or <code class="docutils literal notranslate"><span class="pre">tuple</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): Parallel function
+evaluator. If given as a callable, the argument must have the same
+specification as <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.parallel.serial_map" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.serial_map()</span></code></a>. A value of <code class="docutils literal notranslate"><span class="pre">None</span></code> is
+the same as passing <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.parallel.serial_map" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.serial_map()</span></code></a>. If given as a
+tuple, that tuple must contain three callables, each of which has the
+same specification as <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.parallel.serial_map" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.serial_map()</span></code></a>. These three
+callables are used to parallelize (1) the initial forward propagation,
+(2) the backward propagation under the guess pulses, and (3) the forward
+propagation by a single time step under the optimized pulses. The third
+callable is used only if <code class="docutils literal notranslate"><span class="pre">propagator</span></code> is a function. See
+<a class="reference internal" href="krotov.parallelization.html#module-krotov.parallelization" title="krotov.parallelization"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></a> for details.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">store_all_pulses</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): Whether or not to store the optimized pulses
+from <em>all</em> iterations in <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">continue_from</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a>): If given, continue an
+optimization from a previous <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a>. The result must have
+identical <code class="docutils literal notranslate"><span class="pre">objectives</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">skip_initial_forward_propagation</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): If given as <code class="docutils literal notranslate"><span class="pre">True</span></code> together
+with <code class="docutils literal notranslate"><span class="pre">continue_from</span></code>, skip the initial forward propagation (“zeroth
+iteration”), and take the forward-propagated states from
+<a class="reference internal" href="krotov.result.html#krotov.result.Result.states" title="krotov.result.Result.states"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.states</span></code></a> instead.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">norm</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): A single-argument function to calculate
+the norm of states. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, delegate to the <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj.norm" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">qutip.Qobj.norm()</span></code></a>
+method of the states.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">overlap</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): A two-argument function to calculate
+the complex overlap of two states. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, delegate to
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj.overlap" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">qutip.Qobj.overlap()</span></code></a> for Hilbert space states and to the
+Hilbert-Schmidt product <span class="math notranslate nohighlight">\(\tr[\rho_1^\dagger \rho_2]\)</span> for density matrices
+or operators.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">limit_thread_pool</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): If <code class="docutils literal notranslate"><span class="pre">True</span></code>, try to eliminate
+multi-threading in low-level numerical routines like <a class="reference external" href="https://numpy.org/doc/stable/reference/index.html#module-numpy" title="(in NumPy v2.5)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">numpy</span></code></a>, via
+the use of the <code class="docutils literal notranslate"><span class="pre">threadpoolctl</span></code> package. Single-threaded execution is
+usually faster, but if you know what you are doing and can benchmark
+multi-threaded execution, you may set this to <code class="docutils literal notranslate"><span class="pre">False</span></code> to place no
+restrictions on multi-threading. The default value (<code class="docutils literal notranslate"><span class="pre">None</span></code>) delegates to
+<a class="reference internal" href="krotov.parallelization.html#krotov.parallelization.USE_THREADPOOL_LIMITS" title="krotov.parallelization.USE_THREADPOOL_LIMITS"><code class="xref py py-data docutils literal notranslate"><span class="pre">krotov.parallelization.USE_THREADPOOL_LIMITS</span></code></a>.</p></li>
+</ul>
+<p>Returns the result of the optimization (<a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a>). A keyboard
+interrupt (<code class="docutils literal notranslate"><span class="pre">Ctrl-C</span></code>, or “Interrupt Kernel” in a Jupyter notebook) ends the
+optimization early. The result then contains the data up to the last
+completed iteration, and its <a class="reference internal" href="krotov.result.html#krotov.result.Result.message" title="krotov.result.Result.message"><code class="xref py py-attr docutils literal notranslate"><span class="pre">message</span></code></a> is
+<code class="docutils literal notranslate"><span class="pre">&quot;Interrupted</span> <span class="pre">by</span> <span class="pre">user&quot;</span></code>. It can be passed as <code class="docutils literal notranslate"><span class="pre">continue_from</span></code>.</p>
+<p>Raises:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyboardInterrupt" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyboardInterrupt</span></code></a>: If interrupted before the end of the initial
+forward propagation</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>: If any controls are not real-valued, or if any update
+shape is not a real-valued function in the range <span class="math notranslate nohighlight">\([0, 1]\)</span>; if using
+<code class="docutils literal notranslate"><span class="pre">continue_from</span></code> with a <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> with differing <code class="docutils literal notranslate"><span class="pre">objectives</span></code>; or
+if there are any required keys missing in <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code>.</p></li>
+</ul>
+<p>As an example for <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code>, consider <code class="docutils literal notranslate"><span class="pre">objectives</span></code> that contain a
+Hamiltonian of the form <code class="docutils literal notranslate"><span class="pre">[H0,</span> <span class="pre">[H1,</span> <span class="pre">u],</span> <span class="pre">[H2,</span> <span class="pre">g]]</span></code>, where <code class="docutils literal notranslate"><span class="pre">H0</span></code>, <code class="docutils literal notranslate"><span class="pre">H1</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">H2</span></code> are <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> instances, <code class="docutils literal notranslate"><span class="pre">u</span></code> is a numpy array</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">u</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p>and <code class="docutils literal notranslate"><span class="pre">g</span></code> is a control function</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">g</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">E0</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'E0'</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">E0</span>
+
+</pre></div>
+</div>
+<p>Then, a possible value for <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code> would look like this:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">krotov.shapes</span><span class="w"> </span><span class="kn">import</span> <span class="n">flattop</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">pulse_options</span> <span class="o">=</span> <span class="p">{</span>
+<span class="gp">... </span>    <span class="nb">id</span><span class="p">(</span><span class="n">u</span><span class="p">):</span> <span class="p">{</span><span class="s1">'lambda_a'</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s1">'update_shape'</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="n">g</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">lambda_a</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+<span class="gp">... </span>        <span class="n">update_shape</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span>
+<span class="gp">... </span>            <span class="n">flattop</span><span class="p">,</span> <span class="n">t_start</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">t_stop</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">t_rise</span><span class="o">=</span><span class="mf">1.5</span>
+<span class="gp">... </span>        <span class="p">),</span>
+<span class="gp">... </span>        <span class="n">args</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">E0</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">... </span><span class="p">}</span>
+
+</pre></div>
+</div>
+<p>The use of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a> and the <code class="docutils literal notranslate"><span class="pre">{...}</span></code> syntax are completely equivalent,
+but <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a> is better for nested indentation.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="krotov.objectives.html" class="btn btn-neutral float-left" title="krotov.objectives" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="krotov.parallelization.html" class="btn btn-neutral float-right" title="krotov.parallelization" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

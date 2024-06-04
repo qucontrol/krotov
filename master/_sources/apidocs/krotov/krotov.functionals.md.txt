@@ -1,0 +1,216 @@
+# {py:mod}`krotov.functionals`
+
+```{py:module} krotov.functionals
+```
+
+```{autodoc2-docstring} krotov.functionals
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`f_tau <krotov.functionals.f_tau>`
+  - ```{autodoc2-docstring} krotov.functionals.f_tau
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`F_ss <krotov.functionals.F_ss>`
+  - ```{autodoc2-docstring} krotov.functionals.F_ss
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`J_T_ss <krotov.functionals.J_T_ss>`
+  - ```{autodoc2-docstring} krotov.functionals.J_T_ss
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`chis_ss <krotov.functionals.chis_ss>`
+  - ```{autodoc2-docstring} krotov.functionals.chis_ss
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`F_sm <krotov.functionals.F_sm>`
+  - ```{autodoc2-docstring} krotov.functionals.F_sm
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`J_T_sm <krotov.functionals.J_T_sm>`
+  - ```{autodoc2-docstring} krotov.functionals.J_T_sm
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`chis_sm <krotov.functionals.chis_sm>`
+  - ```{autodoc2-docstring} krotov.functionals.chis_sm
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`F_re <krotov.functionals.F_re>`
+  - ```{autodoc2-docstring} krotov.functionals.F_re
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`J_T_re <krotov.functionals.J_T_re>`
+  - ```{autodoc2-docstring} krotov.functionals.J_T_re
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`chis_re <krotov.functionals.chis_re>`
+  - ```{autodoc2-docstring} krotov.functionals.chis_re
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`J_T_hs <krotov.functionals.J_T_hs>`
+  - ```{autodoc2-docstring} krotov.functionals.J_T_hs
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`chis_hs <krotov.functionals.chis_hs>`
+  - ```{autodoc2-docstring} krotov.functionals.chis_hs
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`F_avg <krotov.functionals.F_avg>`
+  - ```{autodoc2-docstring} krotov.functionals.F_avg
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`gate <krotov.functionals.gate>`
+  - ```{autodoc2-docstring} krotov.functionals.gate
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`mapped_basis <krotov.functionals.mapped_basis>`
+  - ```{autodoc2-docstring} krotov.functionals.mapped_basis
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} f_tau(fw_states_T, objectives, tau_vals=None, **kwargs)
+:canonical: krotov.functionals.f_tau
+
+```{autodoc2-docstring} krotov.functionals.f_tau
+:parser: myst
+```
+````
+
+````{py:function} F_ss(fw_states_T, objectives, tau_vals=None, **kwargs)
+:canonical: krotov.functionals.F_ss
+
+```{autodoc2-docstring} krotov.functionals.F_ss
+:parser: myst
+```
+````
+
+````{py:function} J_T_ss(fw_states_T, objectives, tau_vals=None, **kwargs)
+:canonical: krotov.functionals.J_T_ss
+
+```{autodoc2-docstring} krotov.functionals.J_T_ss
+:parser: myst
+```
+````
+
+````{py:function} chis_ss(fw_states_T, objectives, tau_vals)
+:canonical: krotov.functionals.chis_ss
+
+```{autodoc2-docstring} krotov.functionals.chis_ss
+:parser: myst
+```
+````
+
+````{py:function} F_sm(fw_states_T, objectives, tau_vals=None, **kwargs)
+:canonical: krotov.functionals.F_sm
+
+```{autodoc2-docstring} krotov.functionals.F_sm
+:parser: myst
+```
+````
+
+````{py:function} J_T_sm(fw_states_T, objectives, tau_vals=None, **kwargs)
+:canonical: krotov.functionals.J_T_sm
+
+```{autodoc2-docstring} krotov.functionals.J_T_sm
+:parser: myst
+```
+````
+
+````{py:function} chis_sm(fw_states_T, objectives, tau_vals)
+:canonical: krotov.functionals.chis_sm
+
+```{autodoc2-docstring} krotov.functionals.chis_sm
+:parser: myst
+```
+````
+
+````{py:function} F_re(fw_states_T, objectives, tau_vals=None, **kwargs)
+:canonical: krotov.functionals.F_re
+
+```{autodoc2-docstring} krotov.functionals.F_re
+:parser: myst
+```
+````
+
+````{py:function} J_T_re(fw_states_T, objectives, tau_vals=None, **kwargs)
+:canonical: krotov.functionals.J_T_re
+
+```{autodoc2-docstring} krotov.functionals.J_T_re
+:parser: myst
+```
+````
+
+````{py:function} chis_re(fw_states_T, objectives, tau_vals)
+:canonical: krotov.functionals.chis_re
+
+```{autodoc2-docstring} krotov.functionals.chis_re
+:parser: myst
+```
+````
+
+````{py:function} J_T_hs(fw_states_T, objectives, tau_vals=None, **kwargs)
+:canonical: krotov.functionals.J_T_hs
+
+```{autodoc2-docstring} krotov.functionals.J_T_hs
+:parser: myst
+```
+````
+
+````{py:function} chis_hs(fw_states_T, objectives, tau_vals)
+:canonical: krotov.functionals.chis_hs
+
+```{autodoc2-docstring} krotov.functionals.chis_hs
+:parser: myst
+```
+````
+
+````{py:function} F_avg(fw_states_T, basis_states, gate, mapped_basis_states=None, prec=1e-05)
+:canonical: krotov.functionals.F_avg
+
+```{autodoc2-docstring} krotov.functionals.F_avg
+:parser: myst
+```
+````
+
+````{py:function} gate(basis_states, fw_states_T)
+:canonical: krotov.functionals.gate
+
+```{autodoc2-docstring} krotov.functionals.gate
+:parser: myst
+```
+````
+
+````{py:function} mapped_basis(O, basis_states)
+:canonical: krotov.functionals.mapped_basis
+
+```{autodoc2-docstring} krotov.functionals.mapped_basis
+:parser: myst
+```
+````

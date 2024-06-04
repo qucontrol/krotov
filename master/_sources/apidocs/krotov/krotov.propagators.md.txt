@@ -1,0 +1,369 @@
+# {py:mod}`krotov.propagators`
+
+```{py:module} krotov.propagators
+```
+
+```{autodoc2-docstring} krotov.propagators
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`PWCPropagator <krotov.propagators.PWCPropagator>`
+  - ```{autodoc2-docstring} krotov.propagators.PWCPropagator
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`ChebyPropagator <krotov.propagators.ChebyPropagator>`
+  - ```{autodoc2-docstring} krotov.propagators.ChebyPropagator
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`TaylorPropagator <krotov.propagators.TaylorPropagator>`
+  - ```{autodoc2-docstring} krotov.propagators.TaylorPropagator
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`ExpPropagator <krotov.propagators.ExpPropagator>`
+  - ```{autodoc2-docstring} krotov.propagators.ExpPropagator
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`QutipPropagator <krotov.propagators.QutipPropagator>`
+  - ```{autodoc2-docstring} krotov.propagators.QutipPropagator
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`Propagator <krotov.propagators.Propagator>`
+  - ```{autodoc2-docstring} krotov.propagators.Propagator
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`DensityMatrixODEPropagator <krotov.propagators.DensityMatrixODEPropagator>`
+  - ```{autodoc2-docstring} krotov.propagators.DensityMatrixODEPropagator
+    :parser: myst
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`init_prop <krotov.propagators.init_prop>`
+  - ```{autodoc2-docstring} krotov.propagators.init_prop
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`expm <krotov.propagators.expm>`
+  - ```{autodoc2-docstring} krotov.propagators.expm
+    :parser: myst
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`PROPAGATION_METHODS <krotov.propagators.PROPAGATION_METHODS>`
+  - ```{autodoc2-docstring} krotov.propagators.PROPAGATION_METHODS
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} init_prop(state, H, tlist, *, method='auto', c_ops=None, args=None, backward=False, **kwargs)
+:canonical: krotov.propagators.init_prop
+
+```{autodoc2-docstring} krotov.propagators.init_prop
+:parser: myst
+```
+````
+
+`````{py:class} PWCPropagator(state, generator, tlist, *, backward=False)
+:canonical: krotov.propagators.PWCPropagator
+
+Bases: {py:obj}`abc.ABC`
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.__init__
+:parser: myst
+```
+
+````{py:attribute} tlist
+:canonical: krotov.propagators.PWCPropagator.tlist
+:type: numpy.ndarray
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.tlist
+:parser: myst
+```
+
+````
+
+````{py:attribute} parameters
+:canonical: krotov.propagators.PWCPropagator.parameters
+:type: list
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.parameters
+:parser: myst
+```
+
+````
+
+````{py:attribute} backward
+:canonical: krotov.propagators.PWCPropagator.backward
+:type: bool
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.backward
+:parser: myst
+```
+
+````
+
+````{py:method} step_vec(vec, n, dt)
+:canonical: krotov.propagators.PWCPropagator.step_vec
+:abstractmethod:
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.step_vec
+:parser: myst
+```
+
+````
+
+````{py:method} get_generator(n)
+:canonical: krotov.propagators.PWCPropagator.get_generator
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.get_generator
+:parser: myst
+```
+
+````
+
+````{py:property} state
+:canonical: krotov.propagators.PWCPropagator.state
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.state
+:parser: myst
+```
+
+````
+
+````{py:property} t
+:canonical: krotov.propagators.PWCPropagator.t
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.t
+:parser: myst
+```
+
+````
+
+````{py:method} reinit_prop(state=None)
+:canonical: krotov.propagators.PWCPropagator.reinit_prop
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.reinit_prop
+:parser: myst
+```
+
+````
+
+````{py:method} set_state(state)
+:canonical: krotov.propagators.PWCPropagator.set_state
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.set_state
+:parser: myst
+```
+
+````
+
+````{py:method} prop_step()
+:canonical: krotov.propagators.PWCPropagator.prop_step
+
+```{autodoc2-docstring} krotov.propagators.PWCPropagator.prop_step
+:parser: myst
+```
+
+````
+
+`````
+
+`````{py:class} ChebyPropagator(state, generator, tlist, *, backward=False, limit=1e-12)
+:canonical: krotov.propagators.ChebyPropagator
+
+Bases: {py:obj}`krotov.propagators.PWCPropagator`
+
+```{autodoc2-docstring} krotov.propagators.ChebyPropagator
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.propagators.ChebyPropagator.__init__
+:parser: myst
+```
+
+````{py:method} step_vec(vec, n, dt)
+:canonical: krotov.propagators.ChebyPropagator.step_vec
+
+````
+
+`````
+
+`````{py:class} TaylorPropagator(state, generator, tlist, *, backward=False, limit=1e-12)
+:canonical: krotov.propagators.TaylorPropagator
+
+Bases: {py:obj}`krotov.propagators.PWCPropagator`
+
+```{autodoc2-docstring} krotov.propagators.TaylorPropagator
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.propagators.TaylorPropagator.__init__
+:parser: myst
+```
+
+````{py:method} step_vec(vec, n, dt)
+:canonical: krotov.propagators.TaylorPropagator.step_vec
+
+````
+
+`````
+
+`````{py:class} ExpPropagator(state, generator, tlist, *, backward=False)
+:canonical: krotov.propagators.ExpPropagator
+
+Bases: {py:obj}`krotov.propagators.PWCPropagator`
+
+```{autodoc2-docstring} krotov.propagators.ExpPropagator
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.propagators.ExpPropagator.__init__
+:parser: myst
+```
+
+````{py:method} step_vec(vec, n, dt)
+:canonical: krotov.propagators.ExpPropagator.step_vec
+
+````
+
+`````
+
+`````{py:class} QutipPropagator(state, generator, tlist, *, backward=False, integrator='adams', **options)
+:canonical: krotov.propagators.QutipPropagator
+
+Bases: {py:obj}`krotov.propagators.PWCPropagator`
+
+```{autodoc2-docstring} krotov.propagators.QutipPropagator
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.propagators.QutipPropagator.__init__
+:parser: myst
+```
+
+````{py:method} step_vec(vec, n, dt)
+:canonical: krotov.propagators.QutipPropagator.step_vec
+
+````
+
+````{py:method} __getstate__()
+:canonical: krotov.propagators.QutipPropagator.__getstate__
+
+````
+
+`````
+
+````{py:data} PROPAGATION_METHODS
+:canonical: krotov.propagators.PROPAGATION_METHODS
+
+```{autodoc2-docstring} krotov.propagators.PROPAGATION_METHODS
+:parser: myst
+```
+
+````
+
+````{py:function} expm(H, state, dt, c_ops=None, backwards=False, initialize=False)
+:canonical: krotov.propagators.expm
+
+```{autodoc2-docstring} krotov.propagators.expm
+:parser: myst
+```
+````
+
+`````{py:class} Propagator
+:canonical: krotov.propagators.Propagator
+
+Bases: {py:obj}`abc.ABC`
+
+```{autodoc2-docstring} krotov.propagators.Propagator
+:parser: myst
+```
+
+````{py:method} __call__(H, state, dt, c_ops=None, backwards=False, initialize=False)
+:canonical: krotov.propagators.Propagator.__call__
+:abstractmethod:
+
+```{autodoc2-docstring} krotov.propagators.Propagator.__call__
+:parser: myst
+```
+
+````
+
+`````
+
+`````{py:class} DensityMatrixODEPropagator(method='adams', order=12, atol=1e-08, rtol=1e-06, nsteps=1000, first_step=0, min_step=0, max_step=0, reentrant=False)
+:canonical: krotov.propagators.DensityMatrixODEPropagator
+
+Bases: {py:obj}`krotov.propagators.Propagator`
+
+```{autodoc2-docstring} krotov.propagators.DensityMatrixODEPropagator
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.propagators.DensityMatrixODEPropagator.__init__
+:parser: myst
+```
+
+````{py:method} __call__(H, state, dt, c_ops=None, backwards=False, initialize=False)
+:canonical: krotov.propagators.DensityMatrixODEPropagator.__call__
+
+```{autodoc2-docstring} krotov.propagators.DensityMatrixODEPropagator.__call__
+:parser: myst
+```
+
+````
+
+`````

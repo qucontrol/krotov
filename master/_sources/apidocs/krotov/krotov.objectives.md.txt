@@ -1,0 +1,217 @@
+# {py:mod}`krotov.objectives`
+
+```{py:module} krotov.objectives
+```
+
+```{autodoc2-docstring} krotov.objectives
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`Objective <krotov.objectives.Objective>`
+  - ```{autodoc2-docstring} krotov.objectives.Objective
+    :parser: myst
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`gate_objectives <krotov.objectives.gate_objectives>`
+  - ```{autodoc2-docstring} krotov.objectives.gate_objectives
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`ensemble_objectives <krotov.objectives.ensemble_objectives>`
+  - ```{autodoc2-docstring} krotov.objectives.ensemble_objectives
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`liouvillian <krotov.objectives.liouvillian>`
+  - ```{autodoc2-docstring} krotov.objectives.liouvillian
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} Objective(*, initial_state, H, target, c_ops=None)
+:canonical: krotov.objectives.Objective
+
+```{autodoc2-docstring} krotov.objectives.Objective
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.objectives.Objective.__init__
+:parser: myst
+```
+
+````{py:attribute} initial_state
+:canonical: krotov.objectives.Objective.initial_state
+:type: qutip.Qobj
+
+```{autodoc2-docstring} krotov.objectives.Objective.initial_state
+:parser: myst
+```
+
+````
+
+````{py:attribute} H
+:canonical: krotov.objectives.Objective.H
+:type: qutip.Qobj | list
+
+```{autodoc2-docstring} krotov.objectives.Objective.H
+:parser: myst
+```
+
+````
+
+````{py:attribute} target
+:canonical: krotov.objectives.Objective.target
+:type: object
+
+```{autodoc2-docstring} krotov.objectives.Objective.target
+:parser: myst
+```
+
+````
+
+````{py:attribute} c_ops
+:canonical: krotov.objectives.Objective.c_ops
+:type: list
+
+```{autodoc2-docstring} krotov.objectives.Objective.c_ops
+:parser: myst
+```
+
+````
+
+````{py:attribute} str_use_unicode
+:canonical: krotov.objectives.Objective.str_use_unicode
+:value: >
+   True
+
+```{autodoc2-docstring} krotov.objectives.Objective.str_use_unicode
+:parser: myst
+```
+
+````
+
+````{py:attribute} type_checking
+:canonical: krotov.objectives.Objective.type_checking
+:value: >
+   True
+
+```{autodoc2-docstring} krotov.objectives.Objective.type_checking
+:parser: myst
+```
+
+````
+
+````{py:method} __eq__(other)
+:canonical: krotov.objectives.Objective.__eq__
+
+````
+
+````{py:method} __ne__(other)
+:canonical: krotov.objectives.Objective.__ne__
+
+````
+
+````{py:method} adjoint()
+:canonical: krotov.objectives.Objective.adjoint
+
+```{autodoc2-docstring} krotov.objectives.Objective.adjoint
+:parser: myst
+```
+
+````
+
+````{py:method} mesolve(tlist, *, rho0=None, H=None, c_ops=None, e_ops=None, args=None, **kwargs)
+:canonical: krotov.objectives.Objective.mesolve
+
+```{autodoc2-docstring} krotov.objectives.Objective.mesolve
+:parser: myst
+```
+
+````
+
+````{py:method} propagate(tlist, *, propagator, rho0=None, H=None, c_ops=None, e_ops=None, args=None, expect=qutip.expect)
+:canonical: krotov.objectives.Objective.propagate
+
+```{autodoc2-docstring} krotov.objectives.Objective.propagate
+:parser: myst
+```
+
+````
+
+````{py:method} reset_symbol_counters()
+:canonical: krotov.objectives.Objective.reset_symbol_counters
+:classmethod:
+
+```{autodoc2-docstring} krotov.objectives.Objective.reset_symbol_counters
+:parser: myst
+```
+
+````
+
+````{py:method} summarize(use_unicode=True, reset_symbol_counters=False)
+:canonical: krotov.objectives.Objective.summarize
+
+```{autodoc2-docstring} krotov.objectives.Objective.summarize
+:parser: myst
+```
+
+````
+
+````{py:method} __str__()
+:canonical: krotov.objectives.Objective.__str__
+
+````
+
+````{py:method} __repr__()
+:canonical: krotov.objectives.Objective.__repr__
+
+````
+
+`````
+
+````{py:function} gate_objectives(basis_states, gate, H, *, c_ops=None, local_invariants=False, liouville_states_set=None, weights=None, normalize_weights=True)
+:canonical: krotov.objectives.gate_objectives
+
+```{autodoc2-docstring} krotov.objectives.gate_objectives
+:parser: myst
+```
+````
+
+````{py:function} ensemble_objectives(objectives, Hs, *, keep_original_objectives=True)
+:canonical: krotov.objectives.ensemble_objectives
+
+```{autodoc2-docstring} krotov.objectives.ensemble_objectives
+:parser: myst
+```
+````
+
+````{py:function} liouvillian(H, c_ops)
+:canonical: krotov.objectives.liouvillian
+
+```{autodoc2-docstring} krotov.objectives.liouvillian
+:parser: myst
+```
+````

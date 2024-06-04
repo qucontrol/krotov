@@ -1,0 +1,370 @@
+# {py:mod}`krotov.parameterizations`
+
+```{py:module} krotov.parameterizations
+```
+
+```{autodoc2-docstring} krotov.parameterizations
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`ParameterizedAmplitude <krotov.parameterizations.ParameterizedAmplitude>`
+  - ```{autodoc2-docstring} krotov.parameterizations.ParameterizedAmplitude
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`PulseParameterization <krotov.parameterizations.PulseParameterization>`
+  - ```{autodoc2-docstring} krotov.parameterizations.PulseParameterization
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`SquareParameterization <krotov.parameterizations.SquareParameterization>`
+  - ```{autodoc2-docstring} krotov.parameterizations.SquareParameterization
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`TanhParameterization <krotov.parameterizations.TanhParameterization>`
+  - ```{autodoc2-docstring} krotov.parameterizations.TanhParameterization
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`TanhSqParameterization <krotov.parameterizations.TanhSqParameterization>`
+  - ```{autodoc2-docstring} krotov.parameterizations.TanhSqParameterization
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`LogisticParameterization <krotov.parameterizations.LogisticParameterization>`
+  - ```{autodoc2-docstring} krotov.parameterizations.LogisticParameterization
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`LogisticSqParameterization <krotov.parameterizations.LogisticSqParameterization>`
+  - ```{autodoc2-docstring} krotov.parameterizations.LogisticSqParameterization
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} ParameterizedAmplitude(control, parameterization)
+:canonical: krotov.parameterizations.ParameterizedAmplitude
+
+```{autodoc2-docstring} krotov.parameterizations.ParameterizedAmplitude
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.parameterizations.ParameterizedAmplitude.__init__
+:parser: myst
+```
+
+````{py:attribute} control
+:canonical: krotov.parameterizations.ParameterizedAmplitude.control
+:type: object
+
+```{autodoc2-docstring} krotov.parameterizations.ParameterizedAmplitude.control
+:parser: myst
+```
+
+````
+
+````{py:attribute} parameterization
+:canonical: krotov.parameterizations.ParameterizedAmplitude.parameterization
+:type: krotov.parameterizations.PulseParameterization
+
+```{autodoc2-docstring} krotov.parameterizations.ParameterizedAmplitude.parameterization
+:parser: myst
+```
+
+````
+
+````{py:method} from_epsilon(epsilon, parameterization)
+:canonical: krotov.parameterizations.ParameterizedAmplitude.from_epsilon
+:classmethod:
+
+```{autodoc2-docstring} krotov.parameterizations.ParameterizedAmplitude.from_epsilon
+:parser: myst
+```
+
+````
+
+````{py:method} with_control(control)
+:canonical: krotov.parameterizations.ParameterizedAmplitude.with_control
+
+```{autodoc2-docstring} krotov.parameterizations.ParameterizedAmplitude.with_control
+:parser: myst
+```
+
+````
+
+````{py:method} __repr__()
+:canonical: krotov.parameterizations.ParameterizedAmplitude.__repr__
+
+````
+
+`````
+
+`````{py:class} PulseParameterization
+:canonical: krotov.parameterizations.PulseParameterization
+
+Bases: {py:obj}`abc.ABC`
+
+```{autodoc2-docstring} krotov.parameterizations.PulseParameterization
+:parser: myst
+```
+
+````{py:method} epsilon_of_u(u)
+:canonical: krotov.parameterizations.PulseParameterization.epsilon_of_u
+:abstractmethod:
+
+```{autodoc2-docstring} krotov.parameterizations.PulseParameterization.epsilon_of_u
+:parser: myst
+```
+
+````
+
+````{py:method} derivative(u)
+:canonical: krotov.parameterizations.PulseParameterization.derivative
+:abstractmethod:
+
+```{autodoc2-docstring} krotov.parameterizations.PulseParameterization.derivative
+:parser: myst
+```
+
+````
+
+````{py:method} u_of_epsilon(epsilon)
+:canonical: krotov.parameterizations.PulseParameterization.u_of_epsilon
+
+```{autodoc2-docstring} krotov.parameterizations.PulseParameterization.u_of_epsilon
+:parser: myst
+```
+
+````
+
+`````
+
+`````{py:class} SquareParameterization
+:canonical: krotov.parameterizations.SquareParameterization
+
+Bases: {py:obj}`krotov.parameterizations.PulseParameterization`
+
+```{autodoc2-docstring} krotov.parameterizations.SquareParameterization
+:parser: myst
+```
+
+````{py:method} epsilon_of_u(u)
+:canonical: krotov.parameterizations.SquareParameterization.epsilon_of_u
+
+````
+
+````{py:method} derivative(u)
+:canonical: krotov.parameterizations.SquareParameterization.derivative
+
+````
+
+````{py:method} u_of_epsilon(epsilon)
+:canonical: krotov.parameterizations.SquareParameterization.u_of_epsilon
+
+````
+
+`````
+
+`````{py:class} TanhParameterization
+:canonical: krotov.parameterizations.TanhParameterization
+
+Bases: {py:obj}`krotov.parameterizations.PulseParameterization`
+
+```{autodoc2-docstring} krotov.parameterizations.TanhParameterization
+:parser: myst
+```
+
+````{py:attribute} eps_min
+:canonical: krotov.parameterizations.TanhParameterization.eps_min
+:type: float
+
+```{autodoc2-docstring} krotov.parameterizations.TanhParameterization.eps_min
+:parser: myst
+```
+
+````
+
+````{py:attribute} eps_max
+:canonical: krotov.parameterizations.TanhParameterization.eps_max
+:type: float
+
+```{autodoc2-docstring} krotov.parameterizations.TanhParameterization.eps_max
+:parser: myst
+```
+
+````
+
+````{py:method} epsilon_of_u(u)
+:canonical: krotov.parameterizations.TanhParameterization.epsilon_of_u
+
+````
+
+````{py:method} derivative(u)
+:canonical: krotov.parameterizations.TanhParameterization.derivative
+
+````
+
+````{py:method} u_of_epsilon(epsilon)
+:canonical: krotov.parameterizations.TanhParameterization.u_of_epsilon
+
+````
+
+`````
+
+`````{py:class} TanhSqParameterization
+:canonical: krotov.parameterizations.TanhSqParameterization
+
+Bases: {py:obj}`krotov.parameterizations.PulseParameterization`
+
+```{autodoc2-docstring} krotov.parameterizations.TanhSqParameterization
+:parser: myst
+```
+
+````{py:attribute} eps_max
+:canonical: krotov.parameterizations.TanhSqParameterization.eps_max
+:type: float
+
+```{autodoc2-docstring} krotov.parameterizations.TanhSqParameterization.eps_max
+:parser: myst
+```
+
+````
+
+````{py:method} epsilon_of_u(u)
+:canonical: krotov.parameterizations.TanhSqParameterization.epsilon_of_u
+
+````
+
+````{py:method} derivative(u)
+:canonical: krotov.parameterizations.TanhSqParameterization.derivative
+
+````
+
+````{py:method} u_of_epsilon(epsilon)
+:canonical: krotov.parameterizations.TanhSqParameterization.u_of_epsilon
+
+````
+
+`````
+
+`````{py:class} LogisticParameterization
+:canonical: krotov.parameterizations.LogisticParameterization
+
+Bases: {py:obj}`krotov.parameterizations.PulseParameterization`
+
+```{autodoc2-docstring} krotov.parameterizations.LogisticParameterization
+:parser: myst
+```
+
+````{py:attribute} eps_min
+:canonical: krotov.parameterizations.LogisticParameterization.eps_min
+:type: float
+
+```{autodoc2-docstring} krotov.parameterizations.LogisticParameterization.eps_min
+:parser: myst
+```
+
+````
+
+````{py:attribute} eps_max
+:canonical: krotov.parameterizations.LogisticParameterization.eps_max
+:type: float
+
+```{autodoc2-docstring} krotov.parameterizations.LogisticParameterization.eps_max
+:parser: myst
+```
+
+````
+
+````{py:attribute} k
+:canonical: krotov.parameterizations.LogisticParameterization.k
+:type: float
+:value: >
+   1.0
+
+```{autodoc2-docstring} krotov.parameterizations.LogisticParameterization.k
+:parser: myst
+```
+
+````
+
+````{py:method} epsilon_of_u(u)
+:canonical: krotov.parameterizations.LogisticParameterization.epsilon_of_u
+
+````
+
+````{py:method} derivative(u)
+:canonical: krotov.parameterizations.LogisticParameterization.derivative
+
+````
+
+````{py:method} u_of_epsilon(epsilon)
+:canonical: krotov.parameterizations.LogisticParameterization.u_of_epsilon
+
+````
+
+`````
+
+`````{py:class} LogisticSqParameterization
+:canonical: krotov.parameterizations.LogisticSqParameterization
+
+Bases: {py:obj}`krotov.parameterizations.PulseParameterization`
+
+```{autodoc2-docstring} krotov.parameterizations.LogisticSqParameterization
+:parser: myst
+```
+
+````{py:attribute} eps_max
+:canonical: krotov.parameterizations.LogisticSqParameterization.eps_max
+:type: float
+
+```{autodoc2-docstring} krotov.parameterizations.LogisticSqParameterization.eps_max
+:parser: myst
+```
+
+````
+
+````{py:attribute} k
+:canonical: krotov.parameterizations.LogisticSqParameterization.k
+:type: float
+:value: >
+   1.0
+
+```{autodoc2-docstring} krotov.parameterizations.LogisticSqParameterization.k
+:parser: myst
+```
+
+````
+
+````{py:method} epsilon_of_u(u)
+:canonical: krotov.parameterizations.LogisticSqParameterization.epsilon_of_u
+
+````
+
+````{py:method} derivative(u)
+:canonical: krotov.parameterizations.LogisticSqParameterization.derivative
+
+````
+
+````{py:method} u_of_epsilon(epsilon)
+:canonical: krotov.parameterizations.LogisticSqParameterization.u_of_epsilon
+
+````
+
+`````

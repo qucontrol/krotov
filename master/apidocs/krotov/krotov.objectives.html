@@ -1,0 +1,774 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>krotov.objectives &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="../../_static/mycss.css" type="text/css" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "macros": {"tr": "\\operatorname{tr}", "diag": "\\operatorname{diag}", "abs": "\\operatorname{abs}", "pop": "\\operatorname{pop}", "ee": "\\text{e}", "ii": "\\text{i}", "aux": "\\text{aux}", "opt": "\\text{opt}", "tgt": "\\text{tgt}", "init": "\\text{init}", "lab": "\\text{lab}", "rwa": "\\text{rwa}", "bra": ["\\langle#1\\vert", 1], "ket": ["\\vert#1\\rangle", 1], "Bra": ["\\left\\langle#1\\right\\vert", 1], "Braket": ["\\left\\langle #1\\vphantom{#2} \\mid #2\\vphantom{#1}\\right\\rangle", 2], "ketbra": ["\\vert#1\\rangle\\!\\langle#2\\vert", 2], "Ket": ["\\left\\vert#1\\right\\rangle", 1], "mat": ["\\mathbf{#1}", 1], "op": ["\\hat{#1}", 1], "Op": ["\\hat{#1}", 1], "dd": "\\,\\text{d}", "daggered": "^{\\dagger}", "transposed": "^{\\text{T}}", "Liouville": "\\mathcal{L}", "DynMap": "\\mathcal{E}", "identity": "\\mathbf{1}", "Norm": ["\\left\\lVert#1\\right\\rVert", 1], "norm": ["\\lVert#1\\rVert", 1], "Abs": ["\\left\\vert#1\\right\\vert", 1], "avg": ["\\langle#1\\rangle", 1], "Avg": ["\\left\\langle#1\\right\\rangle", 1], "AbsSq": ["\\left\\vert#1\\right\\vert^2", 1], "Re": "\\operatorname{Re}", "Im": "\\operatorname{Im}", "Real": "\\mathbb{R}", "Complex": "\\mathbb{C}", "Integer": "\\mathbb{N}"}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="krotov.optimize" href="krotov.optimize.html" />
+    <link rel="prev" title="krotov.mu" href="krotov.mu.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="krotov.html">API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#classes">Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#functions">Functions</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="krotov.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="krotov._dynamics.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov._dynamics</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.convergence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.conversions.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.conversions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.functionals.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.info_hooks.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.info_hooks</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.mu.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.mu</span></code></a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.objectives</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-contents">Module Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.optimize.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.optimize</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parallelization.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parameterizations.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parameterizations</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.propagators.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.second_order.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.second_order</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.shapes.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.shapes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="krotov.html">API</a> &raquo;</li>
+        
+      <li><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.objectives</span></code></li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="module-krotov.objectives">
+<span id="krotov-objectives"></span><h1><a class="reference internal" href="#module-krotov.objectives" title="krotov.objectives"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.objectives</span></code></a><a class="headerlink" href="#module-krotov.objectives" title="Link to this heading"></a></h1>
+<p>Routines for formulating objectives.</p>
+<p>Objectives, represented as an <a class="reference internal" href="#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a> instance, describe the
+<em>physical</em> objective of an optimization, e.g., a state-to-state transformation,
+or a quantum gate. This is distinct from the <em>mathematical</em> formulation of an
+optimization functional (<a class="reference internal" href="krotov.functionals.html#module-krotov.functionals" title="krotov.functionals"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a>). For the same physical
+objective, there are usually several different functionals whose minimization
+achieves that objective.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Objective</span></code></a></p></td>
+<td><p>A single objective for optimization with Krotov’s method.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.objectives.gate_objectives" title="krotov.objectives.gate_objectives"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gate_objectives</span></code></a></p></td>
+<td><p>Construct a list of objectives for optimizing towards a quantum gate.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.objectives.ensemble_objectives" title="krotov.objectives.ensemble_objectives"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensemble_objectives</span></code></a></p></td>
+<td><p>Extend <code class="docutils literal notranslate"><span class="pre">objectives</span></code> for an “ensemble optimization”.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.objectives.liouvillian" title="krotov.objectives.liouvillian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">liouvillian</span></code></a></p></td>
+<td><p>Convert Hamiltonian and Lindblad operators into a Liouvillian.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading"></a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.objectives.Objective">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.objectives.</span></span><span class="sig-name descname"><span class="pre">Objective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_ops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective" title="Link to this definition"></a></dt>
+<dd><p>A single objective for optimization with Krotov’s method.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">initial_state</span></code> (<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a>): value for <a class="reference internal" href="#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_state</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">H</span></code> (<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> or <code class="docutils literal notranslate"><span class="pre">list</span></code>): value for <a class="reference internal" href="#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">target</span></code> (<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): value for <a class="reference internal" href="#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">c_ops</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): value for <a class="reference internal" href="#krotov.objectives.Objective.c_ops" title="krotov.objectives.Objective.c_ops"><code class="xref py py-attr docutils literal notranslate"><span class="pre">c_ops</span></code></a></p></li>
+</ul>
+<p>Raises:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>: If any arguments have an invalid type or structure.
+This can be suppressed by setting the <a class="reference internal" href="#krotov.objectives.Objective.type_checking" title="krotov.objectives.Objective.type_checking"><code class="xref py py-attr docutils literal notranslate"><span class="pre">type_checking</span></code></a> class
+attribute to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+</ul>
+<p>For example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">H0</span> <span class="o">=</span> <span class="o">-</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">qutip</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">sigmaz</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H1</span> <span class="o">=</span> <span class="n">qutip</span><span class="o">.</span><span class="n">operators</span><span class="o">.</span><span class="n">sigmax</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">eps</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="n">ampl0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H</span> <span class="o">=</span> <span class="p">[</span><span class="n">H0</span><span class="p">,</span> <span class="p">[</span><span class="n">H1</span><span class="p">,</span> <span class="n">eps</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">krotov</span><span class="o">.</span><span class="n">Objective</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">initial_state</span><span class="o">=</span><span class="n">qutip</span><span class="o">.</span><span class="n">ket</span><span class="p">(</span><span class="s1">'0'</span><span class="p">),</span> <span class="n">target</span><span class="o">=</span><span class="n">qutip</span><span class="o">.</span><span class="n">ket</span><span class="p">(</span><span class="s1">'1'</span><span class="p">),</span> <span class="n">H</span><span class="o">=</span><span class="n">H</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="go">Objective[|Ψ₀(2)⟩ to |Ψ₁(2)⟩ via [H₀[2,2], [H₁[2,2], u₁(t)]]]</span>
+
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Giving collapse operators via <a class="reference internal" href="#krotov.objectives.Objective.c_ops" title="krotov.objectives.Objective.c_ops"><code class="xref py py-attr docutils literal notranslate"><span class="pre">c_ops</span></code></a> only makes sense if the
+<code class="docutils literal notranslate"><span class="pre">propagator</span></code> passed to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> takes them into account
+explicitly. It is strongly recommended to set <a class="reference internal" href="#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a> as a Liouvillian
+instead, see <a class="reference internal" href="#krotov.objectives.liouvillian" title="krotov.objectives.liouvillian"><code class="xref py py-func docutils literal notranslate"><span class="pre">liouvillian()</span></code></a>.</p>
+</div>
+<p class="rubric">Initialization</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.initial_state">
+<span class="sig-name descname"><span class="pre">initial_state</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><span class="pre">qutip.Qobj</span></a></span><a class="headerlink" href="#krotov.objectives.Objective.initial_state" title="Link to this definition"></a></dt>
+<dd><p>The initial state, as a Hilbert space state, or a density matrix.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.H">
+<span class="sig-name descname"><span class="pre">H</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><span class="pre">qutip.Qobj</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span><a class="headerlink" href="#krotov.objectives.Objective.H" title="Link to this definition"></a></dt>
+<dd><p>The (time-dependent) Hamiltonian or Liouvillian in nested-list format,
+cf. <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a>. This includes the control fields.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.target">
+<span class="sig-name descname"><span class="pre">target</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span><a class="headerlink" href="#krotov.objectives.Objective.target" title="Link to this definition"></a></dt>
+<dd><p>An object describing the “target” of the optimization, for the dynamics
+starting from <a class="reference internal" href="#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_state</span></code></a>.</p>
+<p>Usually, this will be the target state (the state into which
+<a class="reference internal" href="#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_state</span></code></a> should evolve). More generally, it can be an
+arbitrary object meeting the conventions of a specific <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code>
+function that will be passed to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.c_ops">
+<span class="sig-name descname"><span class="pre">c_ops</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span><a class="headerlink" href="#krotov.objectives.Objective.c_ops" title="Link to this definition"></a></dt>
+<dd><p>List of collapse operators, cf. <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a>, in lieu
+of <a class="reference internal" href="#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a> being a Liouvillian.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.str_use_unicode">
+<span class="sig-name descname"><span class="pre">str_use_unicode</span></span><a class="headerlink" href="#krotov.objectives.Objective.str_use_unicode" title="Link to this definition"></a></dt>
+<dd><p>True</p>
+<p>Whether the string representation of an <a class="reference internal" href="#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a> may use
+unicode symbols, cf. <a class="reference internal" href="#krotov.objectives.Objective.summarize" title="krotov.objectives.Objective.summarize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summarize()</span></code></a> (class attribute).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.type_checking">
+<span class="sig-name descname"><span class="pre">type_checking</span></span><a class="headerlink" href="#krotov.objectives.Objective.type_checking" title="Link to this definition"></a></dt>
+<dd><p>True</p>
+<p>Whether to check the types of the arguments (class attribute).</p>
+<p>By default, instantiating <a class="reference internal" href="#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a> with invalid types raises a
+<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>. Setting this to <code class="docutils literal notranslate"><span class="pre">False</span></code> disables type checks in the
+initializer, allowing certain advanced use cases such as using plain numpy
+objects instead of QuTiP objects.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.__eq__">
+<span class="sig-name descname"><span class="pre">__eq__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.__eq__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.__eq__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.__ne__">
+<span class="sig-name descname"><span class="pre">__ne__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">other</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.__ne__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.__ne__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.adjoint">
+<span class="sig-name descname"><span class="pre">adjoint</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.adjoint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.adjoint" title="Link to this definition"></a></dt>
+<dd><p>The <a class="reference internal" href="#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a> containing the adjoint of all components.</p>
+<p>This does not affect the controls in <a class="reference internal" href="#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a>: these are assumed to be
+real-valued. Also, <a class="reference internal" href="#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target</span></code></a> will be left unchanged if its adjoint
+cannot be calculated (if it is not a target state).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.mesolve">
+<span class="sig-name descname"><span class="pre">mesolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tlist</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_ops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_ops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.mesolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.mesolve" title="Link to this definition"></a></dt>
+<dd><p>Run <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a> on the system of the objective.</p>
+<p>Solve the dynamics for the <a class="reference internal" href="#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a> and <a class="reference internal" href="#krotov.objectives.Objective.c_ops" title="krotov.objectives.Objective.c_ops"><code class="xref py py-attr docutils literal notranslate"><span class="pre">c_ops</span></code></a> of the
+objective, starting from the objective’s <a class="reference internal" href="#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_state</span></code></a>, by
+delegating to <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a>. Both the initial state and
+the dynamical generator for the propagation can be overridden by
+passing <code class="docutils literal notranslate"><span class="pre">rho0</span></code> and <code class="docutils literal notranslate"><span class="pre">H</span></code>/<code class="docutils literal notranslate"><span class="pre">c_ops</span></code>.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tlist</span></code> (<code class="docutils literal notranslate"><span class="pre">numpy.ndarray</span></code>): array of time grid points on which the
+states are defined</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rho0</span></code> (<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): The initial state for the
+propagation. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, the <a class="reference internal" href="#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_state</span></code></a> attribute is used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">H</span></code> (<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): The dynamical generator
+(Hamiltonian or Liouvillian) for the propagation. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, the
+<a class="reference internal" href="#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a> attribute is used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">c_ops</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): List of collapse (Lindblad) operators. If
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, the <a class="reference internal" href="#krotov.objectives.Objective.c_ops" title="krotov.objectives.Objective.c_ops"><code class="xref py py-attr docutils literal notranslate"><span class="pre">c_ops</span></code></a> attribute is used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">e_ops</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): A list of operators whose expectation
+values to calculate, for every point in <code class="docutils literal notranslate"><span class="pre">tlist</span></code>. See
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">args</span></code> (<code class="docutils literal notranslate"><span class="pre">dict</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): dictionary of parameters for
+time-dependent Hamiltonians and collapse operators</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>: All further arguments will be passed to
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a>.</p></li>
+</ul>
+<p>Returns the result of the propagation (<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.result.Result" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.solver.Result</span></code></a>),
+see <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a> for details.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.propagate">
+<span class="sig-name descname"><span class="pre">propagate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tlist</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">propagator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_ops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_ops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">qutip.expect</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.propagate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.propagate" title="Link to this definition"></a></dt>
+<dd><p>Propagate the system of the objective over the entire time grid.</p>
+<p>Solve the dynamics for the <code class="docutils literal notranslate"><span class="pre">H</span></code> and <code class="docutils literal notranslate"><span class="pre">c_ops</span></code> of the objective. If <code class="docutils literal notranslate"><span class="pre">rho0</span></code>
+is not given, the <a class="reference internal" href="#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_state</span></code></a> will be propagated. This is
+similar to the <a class="reference internal" href="#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">mesolve()</span></code></a> method, but instead of using
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a>, the <code class="docutils literal notranslate"><span class="pre">propagator</span></code> function is used to go
+between points on the time grid. This function is the same as what is
+passed to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>. The crucial difference between this
+and <a class="reference internal" href="#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">mesolve()</span></code></a> is in the time discretization convention. While
+<a class="reference internal" href="#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">mesolve()</span></code></a> uses piecewise-constant controls centered around the
+values in <code class="docutils literal notranslate"><span class="pre">tlist</span></code> (the control field switches in the middle between two
+points in <code class="docutils literal notranslate"><span class="pre">tlist</span></code>), <a class="reference internal" href="#krotov.objectives.Objective.propagate" title="krotov.objectives.Objective.propagate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">propagate()</span></code></a> uses piecewise-constant controls
+on the intervals of <code class="docutils literal notranslate"><span class="pre">tlist</span></code> (the control field switches on the points
+in <code class="docutils literal notranslate"><span class="pre">tlist</span></code>).</p>
+<p>Comparing the result of <a class="reference internal" href="#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">mesolve()</span></code></a> and <a class="reference internal" href="#krotov.objectives.Objective.propagate" title="krotov.objectives.Objective.propagate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">propagate()</span></code></a> allows
+estimating the “time discretization error”. If the error is
+significant, a shorter time step should be used.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">propagator</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code> or <code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">type</span></code>): The propagation method,
+or a function that propagates a state by a single time step, see
+<a class="reference internal" href="krotov.propagators.html#module-krotov.propagators" title="krotov.propagators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">expect</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code>): The function used to calculate expectation
+values. It receives two parameters, an operator from <code class="docutils literal notranslate"><span class="pre">e_ops</span></code> and a
+state, and must return the expectation value of the operator.</p></li>
+</ul>
+<p>All other arguments are the same as in <a class="reference internal" href="#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">mesolve()</span></code></a>.</p>
+<p>Returns the result of the propagation (<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.result.Result" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.solver.Result</span></code></a>),
+using the same structure as <a class="reference internal" href="#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">mesolve()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.reset_symbol_counters">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">reset_symbol_counters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.reset_symbol_counters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.reset_symbol_counters" title="Link to this definition"></a></dt>
+<dd><p>Reset the internal symbol counters used for printing objectives.</p>
+<p>See <a class="reference internal" href="#krotov.objectives.Objective.summarize" title="krotov.objectives.Objective.summarize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summarize()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.summarize">
+<span class="sig-name descname"><span class="pre">summarize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">use_unicode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reset_symbol_counters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.summarize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.summarize" title="Link to this definition"></a></dt>
+<dd><p>Return a one-line summary of the objective as a string.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">use_unicode</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): If <code class="docutils literal notranslate"><span class="pre">False</span></code>, only use ASCII symbols in the
+output</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reset_symbol_counters</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): If <code class="docutils literal notranslate"><span class="pre">True</span></code>, reset the internal
+object counters (see <a class="reference internal" href="#krotov.objectives.Objective.reset_symbol_counters" title="krotov.objectives.Objective.reset_symbol_counters"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reset_symbol_counters()</span></code></a>) before
+calculating the result</p></li>
+</ul>
+<p>The <a class="reference internal" href="#krotov.objectives.Objective.summarize" title="krotov.objectives.Objective.summarize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">summarize()</span></code></a> method (which is also used for the <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#repr" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">repr()</span></code></a>
+and <code class="docutils literal notranslate"><span class="pre">__str__</span></code> of an <a class="reference internal" href="#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a>) keeps per-process internal
+counters for the various categories of objects that may occur as
+attributes of an <a class="reference internal" href="#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a> (kets, bras, Hermitian operators,
+non-Hermitian operators, density matrices, Liouvillians, Lindblad
+operators, numpy arrays, control functions). This allows keeping track
+of objects across multiple objectives. The counters can be reset with
+<a class="reference internal" href="#krotov.objectives.Objective.reset_symbol_counters" title="krotov.objectives.Objective.reset_symbol_counters"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reset_symbol_counters()</span></code></a>.</p>
+<p>The output uses various unicode symbols (or ASCII equivalents, if
+<code class="docutils literal notranslate"><span class="pre">use_unicode</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Ψ</span></code> (<code class="docutils literal notranslate"><span class="pre">Psi</span></code>) for <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> quantum states (kets or bras)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ρ</span></code> (<code class="docutils literal notranslate"><span class="pre">rho</span></code>) for <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> operators that occur as initial
+or target states (density matrices)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">L</span></code> for Lindblad operators (elements of <a class="reference internal" href="#krotov.objectives.Objective.c_ops" title="krotov.objectives.Objective.c_ops"><code class="xref py py-attr docutils literal notranslate"><span class="pre">c_ops</span></code></a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">H</span></code> for Hermitian <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> operators (Hamiltonians)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">A</span></code> for non-Hermitian <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> operators in <a class="reference internal" href="#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">𝓛</span></code> (<code class="docutils literal notranslate"><span class="pre">Lv</span></code>) for <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> super-operators (Liouvillians)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">a</span></code> for numpy arrays (of any dimension)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">u</span></code> for (callable) control functions</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ϵ(…)</span></code> (<code class="docutils literal notranslate"><span class="pre">eps(…)</span></code>) for a <a class="reference internal" href="krotov.parameterizations.html#krotov.parameterizations.ParameterizedAmplitude" title="krotov.parameterizations.ParameterizedAmplitude"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterizedAmplitude</span></code></a>, with the
+underlying control as the argument</p></li>
+</ul>
+<p>A control that is a string is shown directly, truncated to 40
+characters.</p>
+<p>For example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qutip</span><span class="w"> </span><span class="kn">import</span> <span class="n">ket</span><span class="p">,</span> <span class="n">tensor</span><span class="p">,</span> <span class="n">sigmaz</span><span class="p">,</span> <span class="n">sigmax</span><span class="p">,</span> <span class="n">sigmap</span><span class="p">,</span> <span class="n">identity</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u1</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="mf">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u2</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="mf">1.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">a2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">tensor</span><span class="p">(</span><span class="n">sigmaz</span><span class="p">(),</span> <span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span> <span class="o">+</span>
+<span class="gp">... </span>    <span class="n">tensor</span><span class="p">(</span><span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">sigmaz</span><span class="p">()),</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="n">tensor</span><span class="p">(</span><span class="n">sigmax</span><span class="p">(),</span> <span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span> <span class="n">u1</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="n">tensor</span><span class="p">(</span><span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">sigmax</span><span class="p">()),</span> <span class="n">u2</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">C1</span> <span class="o">=</span> <span class="p">[[</span><span class="n">tensor</span><span class="p">(</span><span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">sigmap</span><span class="p">()),</span> <span class="n">a1</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">C2</span> <span class="o">=</span> <span class="p">[[</span><span class="n">tensor</span><span class="p">(</span><span class="n">sigmap</span><span class="p">(),</span> <span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span> <span class="n">a2</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ket00</span> <span class="o">=</span> <span class="n">ket</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ket11</span> <span class="o">=</span> <span class="n">ket</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">obj</span> <span class="o">=</span> <span class="n">Objective</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">initial_state</span><span class="o">=</span><span class="n">ket00</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">target</span><span class="o">=</span><span class="n">ket11</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">H</span><span class="o">=</span><span class="n">H</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">obj</span><span class="o">.</span><span class="n">reset_symbol_counters</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">obj</span><span class="o">.</span><span class="n">summarize</span><span class="p">()</span>
+<span class="go">'|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via [H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]]'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">obj</span> <span class="o">=</span> <span class="n">Objective</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">initial_state</span><span class="o">=</span><span class="n">ket00</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">target</span><span class="o">=</span><span class="n">ket11</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">H</span><span class="o">=</span><span class="n">H</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">c_ops</span><span class="o">=</span><span class="p">[</span><span class="n">C1</span><span class="p">,</span> <span class="n">C2</span><span class="p">]</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">obj</span><span class="o">.</span><span class="n">summarize</span><span class="p">()</span>
+<span class="go">'|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via {H:[H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₀[2⊗2,2⊗2], a₀[100]]],[[L₁[2⊗2,2⊗2], a₁[100]]])}'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">obj</span><span class="o">.</span><span class="n">summarize</span><span class="p">(</span><span class="n">use_unicode</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="go">'|Psi0(2*2)&gt; to |Psi1(2*2)&gt; via {H:[H0[2*2,2*2], [H1[2*2,2*2], u1(t)], [H2[2*2,2*2], u2(t)]], c_ops:([[L0[2*2,2*2], a0[100]]],[[L1[2*2,2*2], a1[100]]])}'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="o">.</span><span class="n">summarize</span><span class="p">()</span>  <span class="c1"># different objects!</span>
+<span class="go">'|Ψ₂(2⊗2)⟩ to |Ψ₃(2⊗2)⟩ via {H:[H₃[2⊗2,2⊗2], [H₄[2⊗2,2⊗2], u₁(t)], [H₅[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₂[2⊗2,2⊗2], a₂[100]]],[[L₃[2⊗2,2⊗2], a₃[100]]])}'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="o">.</span><span class="n">summarize</span><span class="p">(</span><span class="n">reset_symbol_counters</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">'|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via {H:[H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₀[2⊗2,2⊗2], a₀[100]]],[[L₁[2⊗2,2⊗2], a₁[100]]])}'</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.__str__">
+<span class="sig-name descname"><span class="pre">__str__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.__str__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.__str__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.objectives.Objective.__repr__">
+<span class="sig-name descname"><span class="pre">__repr__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#Objective.__repr__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.Objective.__repr__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.objectives.gate_objectives">
+<span class="sig-prename descclassname"><span class="pre">krotov.objectives.</span></span><span class="sig-name descname"><span class="pre">gate_objectives</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">basis_states</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">H</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_ops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_invariants</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">liouville_states_set</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalize_weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#gate_objectives"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.gate_objectives" title="Link to this definition"></a></dt>
+<dd><p>Construct a list of objectives for optimizing towards a quantum gate.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">basis_states</span></code> (<code class="docutils literal notranslate"><span class="pre">list[qutip.Qobj]</span></code>): A list of <span class="math notranslate nohighlight">\(n\)</span> canonical basis states</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gate</span></code>: The gate to optimize for, as an <span class="math notranslate nohighlight">\(n \times n\)</span> matrix-like object
+(must have a <code class="docutils literal notranslate"><span class="pre">shape</span></code> attribute, and be indexable by two indices).
+Alternatively, <code class="docutils literal notranslate"><span class="pre">gate</span></code> may be the string <code class="docutils literal notranslate"><span class="pre">'perfect_entangler'</span></code> or <code class="docutils literal notranslate"><span class="pre">'PE'</span></code>,
+to indicate the optimization for an arbitrary two-qubit perfect
+entangler.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">H</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> or <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a>): The Hamiltonian (or Liouvillian) for
+the time evolution, in nested-list format.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">c_ops</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): A list of collapse (Lindblad) operators, or
+<code class="docutils literal notranslate"><span class="pre">None</span></code> for unitary dynamics or if <code class="docutils literal notranslate"><span class="pre">H</span></code> is a Liouvillian (preferred!)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">local_invariants</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): If <code class="docutils literal notranslate"><span class="pre">True</span></code>, initialize the objectives for an
+optimization towards a two-qubit gate that is “locally equivalent” to
+<code class="docutils literal notranslate"><span class="pre">gate</span></code>. That is, the result of the optimization should implement <code class="docutils literal notranslate"><span class="pre">gate</span></code>
+up to single-qubit operations.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">liouville_states_set</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">str</span></code>): If not <code class="docutils literal notranslate"><span class="pre">None</span></code>, one of <code class="docutils literal notranslate"><span class="pre">'full'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'3states'</span></code>, <code class="docutils literal notranslate"><span class="pre">'d+1'</span></code>. This sets the objectives for a gate optimization in
+Liouville space, using the states defined in Goerz <em>et al.</em>, New J. Phys.
+16, 055012 (2014) <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id19" title="M. H. Goerz, D. M. Reich, and C. P. Koch. Optimal control theory for a unitary operation under dissipative evolution. New J. Phys.  16, 055012 (2014). doi:10.1088/1367-2630/16/5/055012.">27</a>]</span>. See the examples below for
+details.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">weights</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">list</span></code>): If given as a list, weights for the
+different objectives. These will be added as a custom attribute to the
+respective <a class="reference internal" href="#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a>, and may be used by a particular
+functional (<code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code>). The intended use case is for the
+<code class="docutils literal notranslate"><span class="pre">liouville_states_set</span></code> values <code class="docutils literal notranslate"><span class="pre">'3states'</span></code> and <code class="docutils literal notranslate"><span class="pre">'d+1'</span></code>, where the
+different objectives have clear physical interpretations that might be
+given differing importance. A weight of 0 will completely drop the
+corresponding objective.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">normalize_weights</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): If <code class="docutils literal notranslate"><span class="pre">True</span></code>, and if <code class="docutils literal notranslate"><span class="pre">weights</span></code> is given as a
+list of values, normalize the weights so that they sum to <span class="math notranslate nohighlight">\(N\)</span>, the number
+of objectives. If <code class="docutils literal notranslate"><span class="pre">False</span></code>, the weights will be used unchanged.</p></li>
+</ul>
+<p>Returns the objectives that define the optimization towards the gate
+(<code class="docutils literal notranslate"><span class="pre">list[Objective]</span></code>). For a “normal” gate with a basis in Hilbert space, the
+objectives will have the <code class="docutils literal notranslate"><span class="pre">basis_states</span></code> as each
+<a class="reference internal" href="#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.initial_state</span></code></a> and the result of applying <code class="docutils literal notranslate"><span class="pre">gate</span></code> to the
+<code class="docutils literal notranslate"><span class="pre">basis_states</span></code> as each <a class="reference internal" href="#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.target</span></code></a>.</p>
+<p>For an optimization towards a perfect entangler, or for the
+<code class="docutils literal notranslate"><span class="pre">local_invariants</span></code> of the given <code class="docutils literal notranslate"><span class="pre">gate</span></code>, each
+<a class="reference internal" href="#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.initial_state</span></code></a> will be the Bell basis state described in
+“Theorem 1” in Y. Makhlin, Quantum Inf. Process. 1, 243 (2002), derived
+from the canonical <code class="docutils literal notranslate"><span class="pre">basis_states</span></code>. The <a class="reference internal" href="#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.target</span></code></a> will be
+the string <code class="docutils literal notranslate"><span class="pre">'PE'</span></code> for a perfect-entanglers optimization, and <code class="docutils literal notranslate"><span class="pre">gate</span></code> for the
+local-invariants optimization.</p>
+<p>Raises:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>: If <code class="docutils literal notranslate"><span class="pre">gate</span></code>, <code class="docutils literal notranslate"><span class="pre">basis_states</span></code>, and <code class="docutils literal notranslate"><span class="pre">local_invariants</span></code> are
+incompatible, or <code class="docutils literal notranslate"><span class="pre">gate</span></code> is invalid (not a recognized string)</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The dimension of the <code class="docutils literal notranslate"><span class="pre">basis_states</span></code> is not required to be the dimension of
+the <code class="docutils literal notranslate"><span class="pre">gate</span></code>; the <code class="docutils literal notranslate"><span class="pre">basis_states</span></code> may define a logical subspace in a larger
+Hilbert space.</p>
+</div>
+<p>The following examples show the objectives for different types of gate
+optimizations. For a single-qubit gate:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qutip</span><span class="w"> </span><span class="kn">import</span> <span class="n">ket</span><span class="p">,</span> <span class="n">bra</span><span class="p">,</span> <span class="n">tensor</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qutip</span><span class="w"> </span><span class="kn">import</span> <span class="n">sigmaz</span><span class="p">,</span> <span class="n">sigmax</span><span class="p">,</span> <span class="n">sigmay</span><span class="p">,</span> <span class="n">sigmam</span><span class="p">,</span> <span class="n">identity</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">basis</span> <span class="o">=</span> <span class="p">[</span><span class="n">ket</span><span class="p">([</span><span class="mi">0</span><span class="p">]),</span> <span class="n">ket</span><span class="p">([</span><span class="mi">1</span><span class="p">])]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gate</span> <span class="o">=</span> <span class="n">sigmay</span><span class="p">()</span>  <span class="c1"># = -i|0⟩⟨1| + i|1⟩⟨0|</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H</span> <span class="o">=</span> <span class="p">[</span><span class="n">sigmaz</span><span class="p">(),[</span><span class="n">sigmax</span><span class="p">(),</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">objectives</span> <span class="o">=</span> <span class="n">gate_objectives</span><span class="p">(</span><span class="n">basis</span><span class="p">,</span> <span class="n">gate</span><span class="p">,</span> <span class="n">H</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span> <span class="o">==</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">Objective</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">initial_state</span><span class="o">=</span><span class="n">basis</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+<span class="gp">... </span>        <span class="n">target</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">basis</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
+<span class="gp">... </span>        <span class="n">H</span><span class="o">=</span><span class="n">H</span>
+<span class="gp">... </span>    <span class="p">),</span>
+<span class="gp">... </span>    <span class="n">Objective</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">initial_state</span><span class="o">=</span><span class="n">basis</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+<span class="gp">... </span>        <span class="n">target</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">basis</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+<span class="gp">... </span>        <span class="n">H</span><span class="o">=</span><span class="n">H</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">... </span><span class="p">]</span>
+
+</pre></div>
+</div>
+<p>For an arbitrary two-qubit perfect entangler:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">basis</span> <span class="o">=</span> <span class="p">[</span><span class="n">ket</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">tensor</span><span class="p">(</span><span class="n">sigmaz</span><span class="p">(),</span> <span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span> <span class="o">+</span>
+<span class="gp">... </span>    <span class="n">tensor</span><span class="p">(</span><span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">sigmaz</span><span class="p">()),</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="n">tensor</span><span class="p">(</span><span class="n">sigmax</span><span class="p">(),</span> <span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="n">tensor</span><span class="p">(</span><span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">sigmax</span><span class="p">()),</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">objectives</span> <span class="o">=</span> <span class="n">gate_objectives</span><span class="p">(</span><span class="n">basis</span><span class="p">,</span> <span class="s1">'PE'</span><span class="p">,</span> <span class="n">H</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">weylchamber</span><span class="w"> </span><span class="kn">import</span> <span class="n">bell_basis</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">Objective</span><span class="p">(</span>
+<span class="gp">... </span>       <span class="n">initial_state</span><span class="o">=</span><span class="n">bell_basis</span><span class="p">(</span><span class="n">basis</span><span class="p">)[</span><span class="n">i</span><span class="p">],</span>
+<span class="gp">... </span>       <span class="n">target</span><span class="o">=</span><span class="s1">'PE'</span><span class="p">,</span>
+<span class="gp">... </span>       <span class="n">H</span><span class="o">=</span><span class="n">H</span>
+<span class="gp">... </span>    <span class="p">)</span>
+
+</pre></div>
+</div>
+<p>For a two-qubit gate, up to single-qubit operations (“local invariants”):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">CNOT</span> <span class="o">=</span> <span class="n">qutip</span><span class="o">.</span><span class="n">Qobj</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">dims</span><span class="o">=</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">objectives</span> <span class="o">=</span> <span class="n">gate_objectives</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">basis</span><span class="p">,</span> <span class="n">CNOT</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">local_invariants</span><span class="o">=</span><span class="kc">True</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">==</span> <span class="n">Objective</span><span class="p">(</span>
+<span class="gp">... </span>       <span class="n">initial_state</span><span class="o">=</span><span class="n">bell_basis</span><span class="p">(</span><span class="n">basis</span><span class="p">)[</span><span class="n">i</span><span class="p">],</span>
+<span class="gp">... </span>       <span class="n">target</span><span class="o">=</span><span class="n">CNOT</span><span class="p">,</span>
+<span class="gp">... </span>       <span class="n">H</span><span class="o">=</span><span class="n">H</span>
+<span class="gp">... </span>    <span class="p">)</span>
+
+</pre></div>
+</div>
+<p>For a two-qubit gate in a dissipative system tracked by 3 density matrices:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">L</span> <span class="o">=</span> <span class="n">krotov</span><span class="o">.</span><span class="n">objectives</span><span class="o">.</span><span class="n">liouvillian</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">c_ops</span><span class="o">=</span><span class="p">[</span>
+<span class="gp">... </span>    <span class="n">tensor</span><span class="p">(</span><span class="n">sigmam</span><span class="p">(),</span> <span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span>
+<span class="gp">... </span>    <span class="n">tensor</span><span class="p">(</span><span class="n">identity</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">sigmam</span><span class="p">())])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">objectives</span> <span class="o">=</span> <span class="n">gate_objectives</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">basis</span><span class="p">,</span> <span class="n">CNOT</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">liouville_states_set</span><span class="o">=</span><span class="s1">'3states'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="gp">... </span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p>The three states, for a system with a logical subspace of dimension <span class="math notranslate nohighlight">\(d\)</span>
+with a basis <span class="math notranslate nohighlight">\(\{\ket{i}\}\)</span>, <span class="math notranslate nohighlight">\(i \in [1, d]\)</span>, are:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{split}
+\Op{\rho}_1 &amp;= \sum_{i=1}^{d}
+    \frac{2 (d-i+1)}{d (d+1)} \ketbra{i}{i} \\
+\Op{\rho}_2 &amp;= \sum_{i,j=1}^{d}
+    \frac{1}{d} \ketbra{i}{j} \\
+\Op{\rho}_3 &amp;= \sum_{i=1}^{d}
+    \frac{1}{d} \ketbra{i}{i}
+\end{split}\end{split}\]</div>
+<p>The explicit form of the three states in this example is:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">objectives</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span><span class="o">.</span><span class="n">full</span><span class="p">(),</span>
+<span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">]))</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">objectives</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span><span class="o">.</span><span class="n">full</span><span class="p">(),</span>
+<span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">))</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">objectives</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span><span class="o">.</span><span class="n">full</span><span class="p">(),</span>
+<span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">]))</span>
+
+</pre></div>
+</div>
+<p>The objectives in this example are weighted (20/1/1):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="s2">"</span><span class="si">%.5f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">weight</span>
+<span class="go">'2.72727'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s2">"</span><span class="si">%.5f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">weight</span>
+<span class="go">'0.13636'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s2">"</span><span class="si">%.5f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">weight</span>
+<span class="go">'0.13636'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sum_of_weights</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">([</span><span class="n">obj</span><span class="o">.</span><span class="n">weight</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">objectives</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s2">"</span><span class="si">%.1f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">sum_of_weights</span>
+<span class="go">'3.0'</span>
+
+</pre></div>
+</div>
+<p>For a two-qubit gate in a dissipative system tracked by <span class="math notranslate nohighlight">\(d + 1 = 5\)</span>
+pure-state density matrices:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">objectives</span> <span class="o">=</span> <span class="n">gate_objectives</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">basis</span><span class="p">,</span> <span class="n">CNOT</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">liouville_states_set</span><span class="o">=</span><span class="s1">'d+1'</span>
+<span class="gp">... </span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p>The first four initial states are the pure states corresponding to the
+Hilbert space basis:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">qutip</span><span class="o">.</span><span class="n">ket2dm</span><span class="p">(</span><span class="n">ket</span><span class="p">(</span><span class="s1">'00'</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">qutip</span><span class="o">.</span><span class="n">ket2dm</span><span class="p">(</span><span class="n">ket</span><span class="p">(</span><span class="s1">'01'</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">qutip</span><span class="o">.</span><span class="n">ket2dm</span><span class="p">(</span><span class="n">ket</span><span class="p">(</span><span class="s1">'10'</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">qutip</span><span class="o">.</span><span class="n">ket2dm</span><span class="p">(</span><span class="n">ket</span><span class="p">(</span><span class="s1">'11'</span><span class="p">))</span>
+
+</pre></div>
+</div>
+<p>The fifth state is <span class="math notranslate nohighlight">\(\Op{\rho}_2\)</span> from <code class="docutils literal notranslate"><span class="pre">'3states'</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">objectives</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span><span class="o">.</span><span class="n">full</span><span class="p">(),</span>
+<span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">))</span>
+
+</pre></div>
+</div>
+<p>For a two-qubit gate in a dissipative system tracked by the full Liouville
+space basis:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">objectives</span> <span class="o">=</span> <span class="n">gate_objectives</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">basis</span><span class="p">,</span> <span class="n">CNOT</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">liouville_states_set</span><span class="o">=</span><span class="s1">'full'</span>
+<span class="gp">... </span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p>The Liouville space basis states are all the possible dyadic products of
+the Hilbert space basis:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'00'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'00'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'00'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'01'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'00'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'10'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'00'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'11'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'01'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'00'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'01'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'01'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'01'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'10'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'01'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'11'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">8</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'10'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'00'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">9</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'10'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'01'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'10'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'10'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">11</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'10'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'11'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">12</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'11'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'00'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">13</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'11'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'01'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">14</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'11'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'10'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="n">objectives</span><span class="p">[</span><span class="mi">15</span><span class="p">]</span><span class="o">.</span><span class="n">initial_state</span> <span class="o">==</span> <span class="n">ket</span><span class="p">(</span><span class="s1">'11'</span><span class="p">)</span> <span class="o">*</span> <span class="n">bra</span><span class="p">(</span><span class="s1">'11'</span><span class="p">)</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.objectives.ensemble_objectives">
+<span class="sig-prename descclassname"><span class="pre">krotov.objectives.</span></span><span class="sig-name descname"><span class="pre">ensemble_objectives</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Hs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_original_objectives</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#ensemble_objectives"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.ensemble_objectives" title="Link to this definition"></a></dt>
+<dd><p>Extend <code class="docutils literal notranslate"><span class="pre">objectives</span></code> for an “ensemble optimization”.</p>
+<p>This creates a list of objectives for an optimization for robustness with
+respect to variations in some parameter of the Hamiltonian. The trick is to
+simply optimize over the average of multiple copies of the system (the
+<code class="docutils literal notranslate"><span class="pre">Hs</span></code>) sampling that variation. See Goerz, Halperin, Aytac, Koch, and
+Whaley, Phys. Rev. A 90, 032329 (2014) <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../../bibliography.html#id18" title="M. H. Goerz, E. J. Halperin, J. M. Aytac, C. P. Koch, and K. B. Whaley. Robustness of high-fidelity Rydberg gates with single-site addressability. Phys. Rev. A  90, 032329 (2014). doi:10.1103/PhysRevA.90.032329.">26</a>]</span> for details.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">objectives</span></code> (<code class="docutils literal notranslate"><span class="pre">list[Objective]</span></code>): The <span class="math notranslate nohighlight">\(n\)</span> original objectives</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Hs</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code>): List of <span class="math notranslate nohighlight">\(m\)</span> variations of the original
+Hamiltonian/Liouvillian</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keep_original_objectives</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): If given as <code class="docutils literal notranslate"><span class="pre">False</span></code>, drop the
+original objectives from the result. This is especially useful if <code class="docutils literal notranslate"><span class="pre">Hs</span></code>
+contains the original Hamiltonian (which is often more straightforward).</p></li>
+</ul>
+<p>Returns a list of <span class="math notranslate nohighlight">\(n (m+1)\)</span> new objectives (<code class="docutils literal notranslate"><span class="pre">list[Objective]</span></code>) that
+consists of the original objectives, plus one copy of the original
+objectives per element of <code class="docutils literal notranslate"><span class="pre">Hs</span></code> where the <code class="docutils literal notranslate"><span class="pre">H</span></code> attribute of each objective is
+replaced by that element. Alternatively, for
+<code class="docutils literal notranslate"><span class="pre">keep_original_objectives=False</span></code>, returns a list of <span class="math notranslate nohighlight">\(n m\)</span> new objectives
+without the original objectives. The copies keep any custom attributes of
+the original objectives, such as a <code class="docutils literal notranslate"><span class="pre">weight</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.objectives.liouvillian">
+<span class="sig-prename descclassname"><span class="pre">krotov.objectives.</span></span><span class="sig-name descname"><span class="pre">liouvillian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">H</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_ops</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/objectives.html#liouvillian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.objectives.liouvillian" title="Link to this definition"></a></dt>
+<dd><p>Convert Hamiltonian and Lindblad operators into a Liouvillian.</p>
+<p>This is like <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.superoperator.liouvillian" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.liouvillian()</span></code></a>, but <code class="docutils literal notranslate"><span class="pre">H</span></code> may be a
+time-dependent Hamiltonian in nested-list format. <code class="docutils literal notranslate"><span class="pre">H</span></code> is assumed to contain
+a drift Hamiltonian, and the Lindblad operators in <code class="docutils literal notranslate"><span class="pre">c_ops</span></code> cannot be
+time-dependent.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="krotov.mu.html" class="btn btn-neutral float-left" title="krotov.mu" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="krotov.optimize.html" class="btn btn-neutral float-right" title="krotov.optimize" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

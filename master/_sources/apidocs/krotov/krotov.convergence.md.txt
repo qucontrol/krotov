@@ -1,0 +1,112 @@
+# {py:mod}`krotov.convergence`
+
+```{py:module} krotov.convergence
+```
+
+```{autodoc2-docstring} krotov.convergence
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`Or <krotov.convergence.Or>`
+  - ```{autodoc2-docstring} krotov.convergence.Or
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`value_below <krotov.convergence.value_below>`
+  - ```{autodoc2-docstring} krotov.convergence.value_below
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`value_above <krotov.convergence.value_above>`
+  - ```{autodoc2-docstring} krotov.convergence.value_above
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`delta_below <krotov.convergence.delta_below>`
+  - ```{autodoc2-docstring} krotov.convergence.delta_below
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`check_monotonic_error <krotov.convergence.check_monotonic_error>`
+  - ```{autodoc2-docstring} krotov.convergence.check_monotonic_error
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`check_monotonic_fidelity <krotov.convergence.check_monotonic_fidelity>`
+  - ```{autodoc2-docstring} krotov.convergence.check_monotonic_fidelity
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`dump_result <krotov.convergence.dump_result>`
+  - ```{autodoc2-docstring} krotov.convergence.dump_result
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} Or(*funcs)
+:canonical: krotov.convergence.Or
+
+```{autodoc2-docstring} krotov.convergence.Or
+:parser: myst
+```
+````
+
+````{py:function} value_below(limit, spec=('info_vals', glom.T[-1]), name=None, **kwargs)
+:canonical: krotov.convergence.value_below
+
+```{autodoc2-docstring} krotov.convergence.value_below
+:parser: myst
+```
+````
+
+````{py:function} value_above(limit, spec=('info_vals', glom.T[-1]), name=None, **kwargs)
+:canonical: krotov.convergence.value_above
+
+```{autodoc2-docstring} krotov.convergence.value_above
+:parser: myst
+```
+````
+
+````{py:function} delta_below(limit, spec1=('info_vals', glom.T[-1]), spec0=('info_vals', glom.T[-2]), absolute_value=True, name=None, **kwargs)
+:canonical: krotov.convergence.delta_below
+
+```{autodoc2-docstring} krotov.convergence.delta_below
+:parser: myst
+```
+````
+
+````{py:function} check_monotonic_error(result)
+:canonical: krotov.convergence.check_monotonic_error
+
+```{autodoc2-docstring} krotov.convergence.check_monotonic_error
+:parser: myst
+```
+````
+
+````{py:function} check_monotonic_fidelity(result)
+:canonical: krotov.convergence.check_monotonic_fidelity
+
+```{autodoc2-docstring} krotov.convergence.check_monotonic_fidelity
+:parser: myst
+```
+````
+
+````{py:function} dump_result(filename, every=10)
+:canonical: krotov.convergence.dump_result
+
+```{autodoc2-docstring} krotov.convergence.dump_result
+:parser: myst
+```
+````

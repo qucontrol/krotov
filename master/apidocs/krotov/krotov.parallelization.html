@@ -1,0 +1,512 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>krotov.parallelization &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="../../_static/mycss.css" type="text/css" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "macros": {"tr": "\\operatorname{tr}", "diag": "\\operatorname{diag}", "abs": "\\operatorname{abs}", "pop": "\\operatorname{pop}", "ee": "\\text{e}", "ii": "\\text{i}", "aux": "\\text{aux}", "opt": "\\text{opt}", "tgt": "\\text{tgt}", "init": "\\text{init}", "lab": "\\text{lab}", "rwa": "\\text{rwa}", "bra": ["\\langle#1\\vert", 1], "ket": ["\\vert#1\\rangle", 1], "Bra": ["\\left\\langle#1\\right\\vert", 1], "Braket": ["\\left\\langle #1\\vphantom{#2} \\mid #2\\vphantom{#1}\\right\\rangle", 2], "ketbra": ["\\vert#1\\rangle\\!\\langle#2\\vert", 2], "Ket": ["\\left\\vert#1\\right\\rangle", 1], "mat": ["\\mathbf{#1}", 1], "op": ["\\hat{#1}", 1], "Op": ["\\hat{#1}", 1], "dd": "\\,\\text{d}", "daggered": "^{\\dagger}", "transposed": "^{\\text{T}}", "Liouville": "\\mathcal{L}", "DynMap": "\\mathcal{E}", "identity": "\\mathbf{1}", "Norm": ["\\left\\lVert#1\\right\\rVert", 1], "norm": ["\\lVert#1\\rVert", 1], "Abs": ["\\left\\vert#1\\right\\vert", 1], "avg": ["\\langle#1\\rangle", 1], "Avg": ["\\left\\langle#1\\right\\rangle", 1], "AbsSq": ["\\left\\vert#1\\right\\vert^2", 1], "Re": "\\operatorname{Re}", "Im": "\\operatorname{Im}", "Real": "\\mathbb{R}", "Complex": "\\mathbb{C}", "Integer": "\\mathbb{N}"}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="krotov.parameterizations" href="krotov.parameterizations.html" />
+    <link rel="prev" title="krotov.optimize" href="krotov.optimize.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="krotov.html">API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#classes">Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#functions">Functions</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="krotov.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="krotov._dynamics.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov._dynamics</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.convergence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.conversions.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.conversions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.functionals.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.info_hooks.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.info_hooks</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.mu.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.mu</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.objectives.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.objectives</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.optimize.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.optimize</span></code></a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-contents">Module Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parameterizations.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parameterizations</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.propagators.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.second_order.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.second_order</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.shapes.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.shapes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="krotov.html">API</a> &raquo;</li>
+        
+      <li><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="module-krotov.parallelization">
+<span id="krotov-parallelization"></span><h1><a class="reference internal" href="#module-krotov.parallelization" title="krotov.parallelization"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></a><a class="headerlink" href="#module-krotov.parallelization" title="Link to this heading"></a></h1>
+<p>Support routines for running the optimization in parallel.</p>
+<p>The time propagation that is the main numerical effort in an optimization with
+Krotov’s method can naturally be performed in parallel for the different
+objectives. There are three time propagations that happen inside
+<a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>:</p>
+<ol class="arabic simple">
+<li><p>A forward propagation of the <a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.initial_state</span></code></a> of each
+objective under the initial guess pulse.</p></li>
+<li><p>A backward propagation of the states <span class="math notranslate nohighlight">\(\ket{\chi_k}\)</span> constructed by the
+<code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> routine that is passed to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>, where
+the number of states is the same as the number of objectives.</p></li>
+<li><p>A forward propagation of the <a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.initial_state</span></code></a> of each
+objective under the optimized pulse in each iteration. This can only be
+parallelized <em>per time step</em>, as the propagated states from each time step
+collectively determine the pulse update for the next time step, which is
+then used for the next propagation step. (In this sense, Krotov’s method is
+“sequential”.)</p></li>
+</ol>
+<p>The <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> routine has a parameter <code class="docutils literal notranslate"><span class="pre">parallel_map</span></code> that can
+receive a tuple of three “map” functions to enable parallelization,
+corresponding to the three propagations listed above. If not given,
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.parallel.serial_map" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.serial_map()</span></code></a> is used for all three propagations, running
+in serial. Any alternative “map” must have the same interface as
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.parallel.serial_map" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.serial_map()</span></code></a>.</p>
+<p>It would be natural to assume that <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.parallel.parallel_map" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.parallel_map()</span></code></a>,
+respectively the slightly improved <a class="reference internal" href="#krotov.parallelization.parallel_map" title="krotov.parallelization.parallel_map"><code class="xref py py-func docutils literal notranslate"><span class="pre">parallel_map()</span></code></a> provided in this
+module, would be a good choice for parallel execution, using multiple CPUs on
+the same machine. However, this function is only a good choice for the
+propagations (1) and (2): these run in parallel over the entire time grid
+without any communication, and thus with minimal overhead. This is not true for
+the propagation (3), which must synchronize after each time step. In that case,
+the “naive” use of <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.parallel.parallel_map" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.parallel_map()</span></code></a> results in a
+communication overhead that completely dominates the propagation, and actually
+makes the optimization slower (potentially by more than an order of magnitude).</p>
+<p>The function <a class="reference internal" href="#krotov.parallelization.parallel_map_fw_prop_step" title="krotov.parallelization.parallel_map_fw_prop_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">parallel_map_fw_prop_step()</span></code></a> provided in this module is an
+appropriate alternative implementation that uses long-running processes,
+internal caching, and minimal inter-process communication to eliminate the
+communication overhead as much as possible. However, the internal caching is
+valid only under the assumption that the <code class="docutils literal notranslate"><span class="pre">propagator</span></code> function does not have
+side effects.</p>
+<p>The third function is used only if the <code class="docutils literal notranslate"><span class="pre">propagator</span></code> is a function. For the
+propagation methods that are referred to by name (see
+<a class="reference internal" href="krotov.propagators.html#module-krotov.propagators" title="krotov.propagators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a>), a single time step takes much less time than any
+inter-process communication, so that the propagation (3) always runs in serial.</p>
+<p>In general,</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">parallel_map</span><span class="o">=</span><span class="p">(</span>
+    <span class="n">krotov</span><span class="o">.</span><span class="n">parallelization</span><span class="o">.</span><span class="n">parallel_map</span><span class="p">,</span>
+    <span class="n">krotov</span><span class="o">.</span><span class="n">parallelization</span><span class="o">.</span><span class="n">parallel_map</span><span class="p">,</span>
+    <span class="n">krotov</span><span class="o">.</span><span class="n">parallelization</span><span class="o">.</span><span class="n">parallel_map_fw_prop_step</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>is a decent choice for enabling parallelization for a typical multi-objective
+optimization (but don’t expect wonders: general pure-Python parallelization is
+an unsolved problem).</p>
+<p>You may implement your own “map” functions to exploit parallelization paradigms
+other than Python’s built-in <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#module-multiprocessing" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">multiprocessing</span></code></a>, provided here. This
+includes distributed propagation, e.g., through
+<a class="reference external" href="https://ipyparallel.readthedocs.io/en/latest/">ipyparallel</a> clusters. To write
+your own <code class="docutils literal notranslate"><span class="pre">parallel_map</span></code> functions, review the source code of
+<a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> in detail.</p>
+<p>In most cases, it will be difficult to obtain a linear speedup from
+parallelization: even with carefully tuned manual inter-process communication,
+the communication overhead can be substantial. For best results, it would be
+necessary to use <code class="docutils literal notranslate"><span class="pre">parallel_map</span></code> functions implemented in Cython, where the GIL
+can be released and the entire propagation (and storage of propagated states)
+can be done in shared memory with no overhead.</p>
+<p>Also note that the overhead of multi-process parallelization is
+platform-dependent. On Linux, subprocesses can be “forked”, which causes them
+to inherit the current state of the parent process without any explicit (and
+expensive) inter-process communication (IPC). This is the default up to Python
+3.13. Since Python 3.14, the default on Linux is a “forkserver”. You can go
+back to the earlier behavior with <code class="docutils literal notranslate"><span class="pre">set_parallelization(start_method='fork')</span></code>,
+see <a class="reference internal" href="#krotov.parallelization.set_parallelization" title="krotov.parallelization.set_parallelization"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_parallelization()</span></code></a>. On Windows and macOS, subprocesses are
+“spawned”. With both “spawn” and “forkserver”, the subprocesses start from a
+clean slate, and all objects must be transferred from the parent process via
+IPC. This is very slow, and you should not expect to be able to achieve any
+speedup from parallelization.</p>
+<p>Another caveat of “spawn” and “forkserver” is that certain objects by default
+cannot be transferred via IPC, due to limitations of the <a class="reference external" href="https://docs.python.org/3/library/pickle.html#module-pickle" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pickle</span></code></a>
+protocol. This affects <a class="reference external" href="https://docs.python.org/3/reference/expressions.html#lambda" title="(in Python v3.15)"><span>Lambdas</span></a> and functions defined in Jupyter
+notebooks, in particular. The third-party <a class="reference external" href="https://loky.readthedocs.io/en/stable/API.html#module-loky" title="(in loky v3.7.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">loky</span></code></a> library provides an
+alternative implementation for multi-process parallelization that does not have
+these restrictions, but causes even more overhead.</p>
+<p>You may attempt to use the various options to <a class="reference internal" href="#krotov.parallelization.set_parallelization" title="krotov.parallelization.set_parallelization"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_parallelization()</span></code></a> in
+order to find a combination of settings that minimizes the runtime in your
+particular environment.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parallelization.Consumer" title="krotov.parallelization.Consumer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Consumer</span></code></a></p></td>
+<td><p>A process-based task consumer.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parallelization.FwPropStepTask" title="krotov.parallelization.FwPropStepTask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FwPropStepTask</span></code></a></p></td>
+<td><p>A task that performs a single forward-propagation step.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parallelization.set_parallelization" title="krotov.parallelization.set_parallelization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_parallelization</span></code></a></p></td>
+<td><p>Configure multi-process parallelization.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parallelization.parallel_map" title="krotov.parallelization.parallel_map"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parallel_map</span></code></a></p></td>
+<td><p>Map function <code class="docutils literal notranslate"><span class="pre">task</span></code> onto <code class="docutils literal notranslate"><span class="pre">values</span></code>, in parallel.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parallelization.parallel_map_fw_prop_step" title="krotov.parallelization.parallel_map_fw_prop_step"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parallel_map_fw_prop_step</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">parallel_map</span></code> function for the forward propagation by one time step.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="data">
+<h3>Data<a class="headerlink" href="#data" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parallelization.USE_LOKY" title="krotov.parallelization.USE_LOKY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">USE_LOKY</span></code></a></p></td>
+<td><p>Whether to use <a class="reference external" href="https://loky.readthedocs.io/en/stable/API.html#module-loky" title="(in loky v3.7.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">loky</span></code></a> instead of <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#module-multiprocessing" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">multiprocessing</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parallelization.USE_THREADPOOL_LIMITS" title="krotov.parallelization.USE_THREADPOOL_LIMITS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">USE_THREADPOOL_LIMITS</span></code></a></p></td>
+<td><p>Whether to limit the number of low-level BLAS/OpenMP threads.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading"></a></h3>
+<dl class="py data">
+<dt class="sig sig-object py" id="krotov.parallelization.USE_LOKY">
+<span class="sig-prename descclassname"><span class="pre">krotov.parallelization.</span></span><span class="sig-name descname"><span class="pre">USE_LOKY</span></span><a class="headerlink" href="#krotov.parallelization.USE_LOKY" title="Link to this definition"></a></dt>
+<dd><p>False</p>
+<p>Whether to use <a class="reference external" href="https://loky.readthedocs.io/en/stable/API.html#module-loky" title="(in loky v3.7.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">loky</span></code></a> instead of <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#module-multiprocessing" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">multiprocessing</span></code></a>.</p>
+<p>Set by <a class="reference internal" href="#krotov.parallelization.set_parallelization" title="krotov.parallelization.set_parallelization"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_parallelization()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="krotov.parallelization.USE_THREADPOOL_LIMITS">
+<span class="sig-prename descclassname"><span class="pre">krotov.parallelization.</span></span><span class="sig-name descname"><span class="pre">USE_THREADPOOL_LIMITS</span></span><a class="headerlink" href="#krotov.parallelization.USE_THREADPOOL_LIMITS" title="Link to this definition"></a></dt>
+<dd><p>True</p>
+<p>Whether to limit the number of low-level BLAS/OpenMP threads.</p>
+<p>When using multi-process parallelization, <em>nested parallelization</em> must be
+avoided. That is, low-level numerical routines, e.g., in <a class="reference external" href="https://numpy.org/doc/stable/reference/index.html#module-numpy" title="(in NumPy v2.5)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">numpy</span></code></a>, should
+not be allowed to use multiple threads. This would lead to over-subscribing
+CPUs and can slow down the entire program by orders of magnitude.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, <a class="reference external" href="https://github.com/joblib/threadpoolctl">threadpoolctl</a> will be
+used internally to attempt to eliminate any nested threads.</p>
+<p>Set by <a class="reference internal" href="#krotov.parallelization.set_parallelization" title="krotov.parallelization.set_parallelization"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_parallelization()</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Alternatively (or in addition), you may want to consider setting the following
+environment variables in your shell:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">MKL_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">NUMEXPR_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
+</pre></div>
+</div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.parallelization.set_parallelization">
+<span class="sig-prename descclassname"><span class="pre">krotov.parallelization.</span></span><span class="sig-name descname"><span class="pre">set_parallelization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">use_loky</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loky_pickler</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_threadpool_limits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parallelization.html#set_parallelization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parallelization.set_parallelization" title="Link to this definition"></a></dt>
+<dd><p>Configure multi-process parallelization.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">use_loky</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): Value for <a class="reference internal" href="#krotov.parallelization.USE_LOKY" title="krotov.parallelization.USE_LOKY"><code class="xref py py-data docutils literal notranslate"><span class="pre">USE_LOKY</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start_method</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">str</span></code>): One of <code class="docutils literal notranslate"><span class="pre">'fork'</span></code>, <code class="docutils literal notranslate"><span class="pre">'spawn'</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">'forkserver'</span></code>, see <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#multiprocessing.set_start_method" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">multiprocessing.set_start_method()</span></code></a>. If
+<code class="docutils literal notranslate"><span class="pre">use_loky=True</span></code>, also <code class="docutils literal notranslate"><span class="pre">'loky'</span></code> and <code class="docutils literal notranslate"><span class="pre">'loky_int_main'</span></code>, see <a class="reference external" href="https://loky.readthedocs.io/en/stable/API.html#module-loky" title="(in loky v3.7.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">loky</span></code></a>. If
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, a platform and version-dependent default will be chosen
+automatically (<code class="docutils literal notranslate"><span class="pre">'spawn'</span></code> on Windows and macOS; on Linux, <code class="docutils literal notranslate"><span class="pre">'fork'</span></code> up to
+Python 3.13, and <code class="docutils literal notranslate"><span class="pre">'forkserver'</span></code> since Python 3.14; <code class="docutils literal notranslate"><span class="pre">'loky'</span></code> if
+<code class="docutils literal notranslate"><span class="pre">use_loky=True</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">loky_pickler</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">str</span></code>): Serialization module to use for
+<a class="reference external" href="https://loky.readthedocs.io/en/stable/API.html#module-loky" title="(in loky v3.7.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">loky</span></code></a>. One of <code class="docutils literal notranslate"><span class="pre">'cloudpickle'</span></code>, <code class="docutils literal notranslate"><span class="pre">'pickle'</span></code>. This forces the
+serialization for <em>all</em> objects. The default value <code class="docutils literal notranslate"><span class="pre">None</span></code> chooses the
+serialization automatically depending on the type of object. Using
+<code class="docutils literal notranslate"><span class="pre">'cloudpickle'</span></code> is significantly slower than <code class="docutils literal notranslate"><span class="pre">'pickle'</span></code> (but <code class="docutils literal notranslate"><span class="pre">'pickle'</span></code>
+cannot serialize all objects, such as lambda functions or functions
+defined in a Jupyter notebook).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">use_threadpool_limits</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): Value for
+<a class="reference internal" href="#krotov.parallelization.USE_THREADPOOL_LIMITS" title="krotov.parallelization.USE_THREADPOOL_LIMITS"><code class="xref py py-data docutils literal notranslate"><span class="pre">USE_THREADPOOL_LIMITS</span></code></a></p></li>
+</ul>
+<p>Raises:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ImportError</span></code>: If <code class="docutils literal notranslate"><span class="pre">use_loky=True</span></code> but <a class="reference external" href="https://loky.readthedocs.io/en/stable/API.html#module-loky" title="(in loky v3.7.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">loky</span></code></a> is not installed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code>: If <code class="docutils literal notranslate"><span class="pre">start_method</span></code> is not one of the supported values</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When working in Jupyter notebooks with the <code class="docutils literal notranslate"><span class="pre">start_method</span></code> <code class="docutils literal notranslate"><span class="pre">'spawn'</span></code> or
+<code class="docutils literal notranslate"><span class="pre">'forkserver'</span></code>, you may have to use <a class="reference external" href="https://loky.readthedocs.io/en/stable/API.html#module-loky" title="(in loky v3.7.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">loky</span></code></a> (<code class="docutils literal notranslate"><span class="pre">use_loky=True</span></code>). This
+will incur a significant increase in multi-processing overhead. If you can,
+use Linux with <code class="docutils literal notranslate"><span class="pre">start_method='fork'</span></code>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>This function should only be called once per script/notebook, at its very
+beginning. The <a class="reference internal" href="#krotov.parallelization.USE_LOKY" title="krotov.parallelization.USE_LOKY"><code class="xref py py-data docutils literal notranslate"><span class="pre">USE_LOKY</span></code></a> and <a class="reference internal" href="#krotov.parallelization.USE_THREADPOOL_LIMITS" title="krotov.parallelization.USE_THREADPOOL_LIMITS"><code class="xref py py-data docutils literal notranslate"><span class="pre">USE_THREADPOOL_LIMITS</span></code></a>
+variables may be set at any time.</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.parallelization.parallel_map">
+<span class="sig-prename descclassname"><span class="pre">krotov.parallelization.</span></span><span class="sig-name descname"><span class="pre">parallel_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task_args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_cpus</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parallelization.html#parallel_map"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parallelization.parallel_map" title="Link to this definition"></a></dt>
+<dd><p>Map function <code class="docutils literal notranslate"><span class="pre">task</span></code> onto <code class="docutils literal notranslate"><span class="pre">values</span></code>, in parallel.</p>
+<p>This function’s interface is identical to
+<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.parallel.parallel_map" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.parallel_map()</span></code></a> as of QuTiP 4.5.0, but has the option
+of using <a class="reference external" href="https://loky.readthedocs.io/en/stable/API.html#module-loky" title="(in loky v3.7.0)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">loky</span></code></a> as a backend (see <a class="reference internal" href="#krotov.parallelization.set_parallelization" title="krotov.parallelization.set_parallelization"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_parallelization()</span></code></a>). It
+also eliminates internal threads, according to
+<a class="reference internal" href="#krotov.parallelization.USE_THREADPOOL_LIMITS" title="krotov.parallelization.USE_THREADPOOL_LIMITS"><code class="xref py py-data docutils literal notranslate"><span class="pre">USE_THREADPOOL_LIMITS</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parallelization.Consumer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parallelization.</span></span><span class="sig-name descname"><span class="pre">Consumer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task_queue</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">result_queue</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parallelization.html#Consumer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parallelization.Consumer" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#multiprocessing.Process" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multiprocessing.Process</span></code></a></p>
+<p>A process-based task consumer.</p>
+<p>This is for internal use in <a class="reference internal" href="#krotov.parallelization.parallel_map_fw_prop_step" title="krotov.parallelization.parallel_map_fw_prop_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">parallel_map_fw_prop_step()</span></code></a>.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">task_queue</span></code> (<code class="docutils literal notranslate"><span class="pre">multiprocessing.JoinableQueue</span></code>): A queue from which to
+read tasks</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">result_queue</span></code> (<code class="docutils literal notranslate"><span class="pre">multiprocessing.Queue</span></code>): A queue where to put the
+results of a task</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: Cached (in-process) data that will be passed to each task</p></li>
+</ul>
+<p class="rubric">Initialization</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parallelization.Consumer.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parallelization.html#Consumer.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parallelization.Consumer.run" title="Link to this definition"></a></dt>
+<dd><p>Execute all tasks on the <code class="docutils literal notranslate"><span class="pre">task_queue</span></code>.</p>
+<p>Each task must be a callable that takes <code class="docutils literal notranslate"><span class="pre">data</span></code> as its only argument.
+The return value of the task will be put on the <code class="docutils literal notranslate"><span class="pre">result_queue</span></code>. A
+<code class="docutils literal notranslate"><span class="pre">None</span></code> value on the <code class="docutils literal notranslate"><span class="pre">task_queue</span></code> acts as a “poison pill”, causing the
+<a class="reference internal" href="#krotov.parallelization.Consumer" title="krotov.parallelization.Consumer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Consumer</span></code></a> process to shut down.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parallelization.FwPropStepTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parallelization.</span></span><span class="sig-name descname"><span class="pre">FwPropStepTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i_state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pulse_vals</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_index</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parallelization.html#FwPropStepTask"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parallelization.FwPropStepTask" title="Link to this definition"></a></dt>
+<dd><p>A task that performs a single forward-propagation step.</p>
+<p>The task object is a callable, receiving a single tuple of the same form as
+<code class="docutils literal notranslate"><span class="pre">task_args</span></code> in <a class="reference internal" href="#krotov.parallelization.parallel_map_fw_prop_step" title="krotov.parallelization.parallel_map_fw_prop_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">parallel_map_fw_prop_step()</span></code></a> as input. This <code class="docutils literal notranslate"><span class="pre">data</span></code> is
+internally cached by the <a class="reference internal" href="#krotov.parallelization.Consumer" title="krotov.parallelization.Consumer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Consumer</span></code></a> that will execute the task.</p>
+<p>This is for internal use in <a class="reference internal" href="#krotov.parallelization.parallel_map_fw_prop_step" title="krotov.parallelization.parallel_map_fw_prop_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">parallel_map_fw_prop_step()</span></code></a>.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">i_state</span></code> (<code class="docutils literal notranslate"><span class="pre">int</span></code>): The index of the state to propagate. That is, the
+index of the objective from whose <a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.initial_state</span></code></a> the
+propagation started.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pulse_vals</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> of <code class="docutils literal notranslate"><span class="pre">float</span></code>): The values of the pulses at
+<code class="docutils literal notranslate"><span class="pre">time_index</span></code> to use</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">time_index</span></code> (<code class="docutils literal notranslate"><span class="pre">int</span></code>): The index of the interval on the time grid covered
+by the propagation step</p></li>
+</ul>
+<p>The passed arguments update the internal state (<code class="docutils literal notranslate"><span class="pre">data</span></code>) of the
+<a class="reference internal" href="#krotov.parallelization.Consumer" title="krotov.parallelization.Consumer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Consumer</span></code></a> executing the task; they are the minimal information
+that must be passed via inter-process communication to enable the forward
+propagation (assuming <code class="docutils literal notranslate"><span class="pre">propagator</span></code> in <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> has no side
+effects).</p>
+<p class="rubric">Initialization</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.parallelization.parallel_map_fw_prop_step">
+<span class="sig-prename descclassname"><span class="pre">krotov.parallelization.</span></span><span class="sig-name descname"><span class="pre">parallel_map_fw_prop_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shared</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task_args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parallelization.html#parallel_map_fw_prop_step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parallelization.parallel_map_fw_prop_step" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">parallel_map</span></code> function for the forward propagation by one time step.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">shared</span></code>: A global object to which we can attach attributes for sharing
+data between different calls to <a class="reference internal" href="#krotov.parallelization.parallel_map_fw_prop_step" title="krotov.parallelization.parallel_map_fw_prop_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">parallel_map_fw_prop_step()</span></code></a>,
+allowing us to have long-running <a class="reference internal" href="#krotov.parallelization.Consumer" title="krotov.parallelization.Consumer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Consumer</span></code></a> processes, avoiding
+process-management overhead. This happens to be a callable (the original
+internal routine for performing a forward propagation), but here, it is
+(ab-)used as a storage object only.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">values</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code>): A list 0..(N-1) where N is the number of objectives</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">task_args</span></code> (<code class="docutils literal notranslate"><span class="pre">tuple</span></code>): A tuple of 7 components:</p>
+<ol class="arabic simple">
+<li><p>A list of states to propagate, one for each objective</p></li>
+<li><p>The list of objectives</p></li>
+<li><p>The list of optimized pulses (updated up to <code class="docutils literal notranslate"><span class="pre">time_index</span></code>)</p></li>
+<li><p>The “pulses mapping”, cf. <a class="reference internal" href="krotov.conversions.html#krotov.conversions.extract_controls_mapping" title="krotov.conversions.extract_controls_mapping"><code class="xref py py-func docutils literal notranslate"><span class="pre">extract_controls_mapping()</span></code></a></p></li>
+<li><p>The list of time grid points</p></li>
+<li><p>The index of the interval on the time grid over which to propagate</p></li>
+<li><p>A list of <code class="docutils literal notranslate"><span class="pre">propagator</span></code> callables, as passed to
+<a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>. The propagators must not have side effects
+in order for <a class="reference internal" href="#krotov.parallelization.parallel_map_fw_prop_step" title="krotov.parallelization.parallel_map_fw_prop_step"><code class="xref py py-func docutils literal notranslate"><span class="pre">parallel_map_fw_prop_step()</span></code></a> to work correctly.</p></li>
+</ol>
+</li>
+</ul>
+<p>Returns the list of propagated states, one for each objective.</p>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="krotov.optimize.html" class="btn btn-neutral float-left" title="krotov.optimize" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="krotov.parameterizations.html" class="btn btn-neutral float-right" title="krotov.parameterizations" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,287 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krotov Python Package &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="_static/mycss.css" type="text/css" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Features" href="features.html" />
+    <link rel="prev" title="Krotov: Quantum Optimal Control in Python" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Krotov Python Package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#purpose">Purpose</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#citing-krotov">Citing the Krotov Package</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="apidocs/krotov/krotov.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="index.html">Docs</a> &raquo;</li>
+        
+      <li>Krotov Python Package</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="krotov-python-package">
+<h1>Krotov Python Package<a class="headerlink" href="#krotov-python-package" title="Link to this heading"></a></h1>
+<p><a class="reference external" href="https://github.com/qucontrol/krotov"><img alt="Source code on Github" src="https://img.shields.io/badge/github-qucontrol/krotov-blue.svg" /></a>
+<a class="reference external" href="https://qucontrol.github.io/krotov"><img alt="Documentation" src="https://img.shields.io/badge/docs-gh--pages-blue.svg" /></a>
+<a class="reference external" href="https://pypi.org/project/krotov"><img alt="Krotov on the Python Package Index" src="https://img.shields.io/pypi/v/krotov.svg" /></a>
+<a class="reference external" href="https://github.com/qucontrol/krotov/actions?query=workflow%3ADocs"><img alt="Docs" src="https://github.com/qucontrol/krotov/actions/workflows/docs.yml/badge.svg?branch=master" /></a>
+<a class="reference external" href="https://github.com/qucontrol/krotov/actions?query=workflow%3ATests"><img alt="Tests" src="https://github.com/qucontrol/krotov/actions/workflows/test.yml/badge.svg?branch=master" /></a>
+<a class="reference external" href="https://codecov.io/gh/qucontrol/krotov"><img alt="Codecov" src="https://codecov.io/gh/qucontrol/krotov/branch/master/graph/badge.svg" /></a>
+<a class="reference external" href="https://opensource.org/licenses/BSD-3-Clause"><img alt="BSD License" src="https://img.shields.io/badge/License-BSD-green.svg" /></a>
+<a class="reference external" href="https://mybinder.org/v2/gh/qucontrol/krotov/master?filepath=docs%2Fsources%2Fnotebooks"><img alt="Launch Binder" src="https://mybinder.org/badge_logo.svg" /></a>
+<a class="reference external" href="https://doi.org/10.21468/SciPostPhys.7.6.080"><img alt="DOI" src="https://img.shields.io/badge/DOI-10.21468/SciPostPhys.7.6.080-blue.svg" /></a></p>
+<p>Python implementation of Krotov’s method for quantum optimal control.</p>
+<p>This implementation follows the original implementation in the <a class="reference external" href="https://www.qdyn-library.net">QDYN Fortran library</a>.</p>
+<p>The <a class="reference internal" href="apidocs/krotov/krotov.html#module-krotov" title="krotov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov</span></code></a> package is built on top of <a class="reference external" href="https://qutip.org">QuTiP</a>.</p>
+<p>Development happens on <a class="reference external" href="https://github.com/qucontrol/krotov">Github</a>. You can read the full documentation <a class="reference external" href="https://qucontrol.github.io/krotov">online</a>.</p>
+<p>If you use the <a class="reference internal" href="apidocs/krotov/krotov.html#module-krotov" title="krotov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov</span></code></a> package in your research, please <a class="reference internal" href="#citing-krotov"><span class="std std-ref">cite it</span></a>.</p>
+<section id="purpose">
+<h2>Purpose<a class="headerlink" href="#purpose" title="Link to this heading"></a></h2>
+<p>Optimal control is a cornerstone of quantum technology: relying not just on a passive understanding of quantum mechanics, but on the <em>active</em> utilization of the quantum properties of matter. Quantum optimal control asks how to manipulate the dynamics of a quantum system in some desired way. This is essential for the realization of quantum computers and related technologies such as quantum sensing.</p>
+<p>Krotov’s method and GRAPE are the two leading gradient-based optimization algorithms used in numerical quantum optimal control. Krotov’s method distinguishes itself by guaranteeing monotonic convergence for near-continuous control fields. This makes it particularly useful for exploring the limits of controllability in a physical system. While GRAPE is found in various software packages, there was no open source implementation of Krotov’s method before this package, which provides that missing implementation.</p>
+<p>The Krotov package targets both students wishing to enter the field of quantum control and researchers in the field. It was designed towards the following goals:</p>
+<ul class="simple">
+<li><p>Use the <a class="reference external" href="https://qutip.org">QuTiP</a> library as a platform for numerically describing quantum systems.</p></li>
+<li><p>Provide a collection of examples inspired by recent publications in the <a class="reference external" href="https://jupyter.org">Jupyter notebook</a> format, allowing for interactive exploration of the method.</p></li>
+<li><p>Define a general interface for formulating <em>any</em> quantum control problem, which may extend to other optimization methods in the future.</p></li>
+<li><p>Serve as a reference implementation of Krotov’s method, and as a foundation against which to test other implementations.</p></li>
+<li><p>Enable the more widespread use of Krotov’s method, for example in the design of experiments.</p></li>
+</ul>
+</section>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<p>The Krotov package requires Python 3.11 or later. Its main dependency is <a class="reference external" href="https://qutip.org">QuTiP</a> (version 5), apart from the <a class="reference external" href="https://scipy.org">core packages of the Python scientific ecosystem</a>. All dependencies are installed automatically.</p>
+<p>Install the package into a <a class="reference external" href="https://docs.python.org/3/glossary.html#term-virtual-environment">virtual environment</a>, so that its dependencies cannot conflict with those of other projects. You can create one with the <a class="reference external" href="https://docs.python.org/3/library/venv.html#module-venv" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">venv</span></code></a> module of the Python standard library, or with <a class="reference external" href="https://docs.astral.sh/uv/">uv</a>.</p>
+</section>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<p>To install the latest released version of <a class="reference internal" href="apidocs/krotov/krotov.html#module-krotov" title="krotov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov</span></code></a> with <a class="reference external" href="https://pip.pypa.io">pip</a>, create and activate a virtual environment, and then install the package from the <a class="reference external" href="https://pypi.org/project/krotov">Python Package Index</a>:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">  </span><span class="c1"># on Windows: .venv\Scripts\activate</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>krotov
+</pre></div>
+</div>
+<p>If you manage your project with <a class="reference external" href="https://docs.astral.sh/uv/">uv</a>, add <a class="reference internal" href="apidocs/krotov/krotov.html#module-krotov" title="krotov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov</span></code></a> to the dependencies of the project:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>add<span class="w"> </span>krotov
+</pre></div>
+</div>
+<p>Outside of a project, use <code class="docutils literal notranslate"><span class="pre">uv</span></code> to create a virtual environment and to install the package into it:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>venv
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>krotov
+</pre></div>
+</div>
+<p>To install the latest development version of <a class="reference internal" href="apidocs/krotov/krotov.html#module-krotov" title="krotov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov</span></code></a> from <a class="reference external" href="https://github.com/qucontrol/krotov">Github</a>, replace the package name with the URL of the repository:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/qucontrol/krotov.git@master
+</pre></div>
+</div>
+<p>The same URL works with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">pip</span> <span class="pre">install</span></code> and <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">add</span></code>.</p>
+<p>The <a class="reference external" href="https://packaging.python.org/en/latest/tutorials/installing-packages/">Python Packaging User Guide</a> explains the installation of Python packages in more detail.</p>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
+<p>To use Krotov’s method for quantum optimal control in a Python script or <a class="reference external" href="https://jupyter.org">Jupyter notebook</a>, start with</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">krotov</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">qutip</span>
+</pre></div>
+</div>
+<p>Then,</p>
+<ol class="arabic simple">
+<li><p>define the necessary quantum operators and states using <a class="reference external" href="https://qutip.org">QuTiP</a>.</p></li>
+<li><p>create a list of objectives, as instances of <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">krotov.Objective</span></code></a>.</p></li>
+<li><p>call <a class="reference internal" href="apidocs/krotov/krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">krotov.optimize_pulses</span></code></a> to perform an optimization of an arbitrary number of control fields over all the objectives.</p></li>
+</ol>
+<p>See <a class="reference internal" href="qutip_usage.html#using-krotov-with-qutip"><span class="std std-ref">Using Krotov with QuTiP</span></a> and <a class="reference internal" href="examples.html#krotov-example-notebooks"><span class="std std-ref">Examples</span></a> for details. You can read the example notebooks <a class="reference external" href="https://nbviewer.org/github/qucontrol/krotov/blob/master/docs/sources/notebooks/">on nbviewer</a>, or <a class="reference external" href="https://mybinder.org/v2/gh/qucontrol/krotov/master?filepath=docs%2Fsources%2Fnotebooks">run them on Binder</a> without installing anything.</p>
+</section>
+<section id="citing-krotov">
+<span id="citing-the-krotov-package"></span><h2>Citing the Krotov Package<a class="headerlink" href="#citing-krotov" title="Link to this heading"></a></h2>
+<div class="admonition attention">
+<p class="admonition-title">Attention</p>
+<p>Please cite the <a class="reference internal" href="apidocs/krotov/krotov.html#module-krotov" title="krotov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov</span></code></a> package as</p>
+<ul class="simple">
+<li><p>M. H. Goerz <em>et al</em>., <em>Krotov: A Python implementation of Krotov’s method for quantum optimal control</em>, <a class="reference external" href="https://scipost.org/SciPostPhys.7.6.080">SciPost Phys. 7, 080</a> (2019)</p></li>
+</ul>
+</div>
+<p>You can also print this from <code class="docutils literal notranslate"><span class="pre">krotov.__citation__</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">krotov</span><span class="o">.</span><span class="n">__citation__</span><span class="p">)</span>
+<span class="go">M. H. Goerz et al., Krotov: A Python implementation of Krotov's method for quantum optimal control, SciPost Phys. 7, 080 (2019)</span>
+
+</pre></div>
+</div>
+<p>The corresponding BibTeX entry is available in <code class="docutils literal notranslate"><span class="pre">krotov.__bibtex__</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">krotov</span><span class="o">.</span><span class="n">__bibtex__</span><span class="p">)</span>
+<span class="go">@article{GoerzSPP2019,</span>
+<span class="go">    author = {Michael H. Goerz and Daniel Basilewitsch and Fernando Gago-Encinas and Matthias G. Krauss and Karl P. Horn and Daniel M. Reich and Christiane P. Koch},</span>
+<span class="go">    title = {Krotov: A {Python} implementation of {Krotov's} method for quantum optimal control},</span>
+<span class="go">    journal={SciPost Phys.},</span>
+<span class="go">    volume={7},</span>
+<span class="go">    pages={80},</span>
+<span class="go">    year={2019},</span>
+<span class="go">    doi={10.21468/SciPostPhys.7.6.080},</span>
+<span class="go">}</span>
+
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="Krotov: Quantum Optimal Control in Python" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="features.html" class="btn btn-neutral float-right" title="Features" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

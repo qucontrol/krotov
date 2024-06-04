@@ -1,0 +1,636 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>krotov.functionals &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="../../_static/mycss.css" type="text/css" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "macros": {"tr": "\\operatorname{tr}", "diag": "\\operatorname{diag}", "abs": "\\operatorname{abs}", "pop": "\\operatorname{pop}", "ee": "\\text{e}", "ii": "\\text{i}", "aux": "\\text{aux}", "opt": "\\text{opt}", "tgt": "\\text{tgt}", "init": "\\text{init}", "lab": "\\text{lab}", "rwa": "\\text{rwa}", "bra": ["\\langle#1\\vert", 1], "ket": ["\\vert#1\\rangle", 1], "Bra": ["\\left\\langle#1\\right\\vert", 1], "Braket": ["\\left\\langle #1\\vphantom{#2} \\mid #2\\vphantom{#1}\\right\\rangle", 2], "ketbra": ["\\vert#1\\rangle\\!\\langle#2\\vert", 2], "Ket": ["\\left\\vert#1\\right\\rangle", 1], "mat": ["\\mathbf{#1}", 1], "op": ["\\hat{#1}", 1], "Op": ["\\hat{#1}", 1], "dd": "\\,\\text{d}", "daggered": "^{\\dagger}", "transposed": "^{\\text{T}}", "Liouville": "\\mathcal{L}", "DynMap": "\\mathcal{E}", "identity": "\\mathbf{1}", "Norm": ["\\left\\lVert#1\\right\\rVert", 1], "norm": ["\\lVert#1\\rVert", 1], "Abs": ["\\left\\vert#1\\right\\vert", 1], "avg": ["\\langle#1\\rangle", 1], "Avg": ["\\left\\langle#1\\right\\rangle", 1], "AbsSq": ["\\left\\vert#1\\right\\vert^2", 1], "Re": "\\operatorname{Re}", "Im": "\\operatorname{Im}", "Real": "\\mathbb{R}", "Complex": "\\mathbb{C}", "Integer": "\\mathbb{N}"}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="krotov.info_hooks" href="krotov.info_hooks.html" />
+    <link rel="prev" title="krotov.conversions" href="krotov.conversions.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="krotov.html">API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#classes">Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#functions">Functions</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="krotov.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="krotov._dynamics.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov._dynamics</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.convergence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.conversions.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.conversions</span></code></a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-contents">Module Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.info_hooks.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.info_hooks</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.mu.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.mu</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.objectives.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.objectives</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.optimize.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.optimize</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parallelization.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parameterizations.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parameterizations</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.propagators.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.second_order.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.second_order</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.shapes.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.shapes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="krotov.html">API</a> &raquo;</li>
+        
+      <li><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="module-krotov.functionals">
+<span id="krotov-functionals"></span><h1><a class="reference internal" href="#module-krotov.functionals" title="krotov.functionals"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a><a class="headerlink" href="#module-krotov.functionals" title="Link to this heading"></a></h1>
+<p>Functionals and <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> routines.</p>
+<p>Any <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> routine passed to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> must take the
+following keyword arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> of <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a>): The list of states resulting
+from the forward propagation of each <a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.initial_state</span></code></a> under
+the guess pulses of the current iteration (the optimized pulses of the
+previous iteration)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">objectives</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> of <a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a>): A list of the optimization
+objectives</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tau_vals</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> of <code class="docutils literal notranslate"><span class="pre">complex</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): The overlaps of the
+<a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.target</span></code></a> and the corresponding <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>, assuming
+<a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.target</span></code></a> contains a quantum state. If the objectives define
+no target state, a list of <code class="docutils literal notranslate"><span class="pre">None</span></code> values</p></li>
+</ul>
+<p>Krotov’s method does not have an explicit dependence on the optimization
+functional. It only enters through the <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code>, which calculates the
+boundary condition for the backward propagation, that is, the states</p>
+<div class="math notranslate nohighlight">
+\[\Ket{\chi_k^{(i)}(T)}
+   = - \left.\frac{\partial J_T}
+     {\partial \Bra{\phi_k}}
+     \right\vert_{\phi^{(i)}(T)}\]</div>
+<p>for functionals defined in Hilbert space, or</p>
+<div class="math notranslate nohighlight">
+\[\Op{\chi}_k^{(i)}(T)
+   = - \left.\frac{\partial J_T}
+     {\partial \langle\!\langle\Op{\rho}_k\vert}
+     \right\vert_{\rho^{(i)}(T)}\]</div>
+<p>in Liouville space, using the abstract Hilbert-Schmidt notation
+<span class="math notranslate nohighlight">\(\langle\!\langle a \vert b \rangle\!\rangle \equiv \tr[a^\dagger b]\)</span>. The
+notation on the right-hand side is a
+<a class="reference external" href="https://en.wikipedia.org/wiki/Wirtinger_derivatives">Wirtinger derivative</a>,
+see Eq. <a class="reference internal" href="../../krotovs_method.html#equation-wirtinger-deriv">(16)</a>. Passing a specific <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> results in
+the minimization of the final-time functional from which that
+<code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> was derived.</p>
+<p>The functions in this module that evaluate functionals are intended for use
+inside a function that is passed as an <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> to
+<a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>. Thus, they calculate <span class="math notranslate nohighlight">\(J_T\)</span> from the same keyword
+arguments as the <code class="docutils literal notranslate"><span class="pre">info_hook</span></code>. The values for <span class="math notranslate nohighlight">\(J_T\)</span> may be used in a convergence
+analysis, see <a class="reference internal" href="krotov.convergence.html#module-krotov.convergence" title="krotov.convergence"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a>.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-obj docutils literal notranslate"><span class="pre">f_tau</span></code></a></p></td>
+<td><p>Average complex overlaps of the target states with the <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.functionals.F_ss" title="krotov.functionals.F_ss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">F_ss</span></code></a></p></td>
+<td><p>State-to-state phase-insensitive fidelity.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.functionals.J_T_ss" title="krotov.functionals.J_T_ss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">J_T_ss</span></code></a></p></td>
+<td><p>State-to-state phase-insensitive functional <span class="math notranslate nohighlight">\(J_{T,\text{ss}}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.functionals.chis_ss" title="krotov.functionals.chis_ss"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chis_ss</span></code></a></p></td>
+<td><p>States <span class="math notranslate nohighlight">\(\ket{\chi_k}\)</span> for functional <span class="math notranslate nohighlight">\(J_{T,\text{ss}}\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.functionals.F_sm" title="krotov.functionals.F_sm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">F_sm</span></code></a></p></td>
+<td><p>Square-modulus fidelity.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.functionals.J_T_sm" title="krotov.functionals.J_T_sm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">J_T_sm</span></code></a></p></td>
+<td><p>Square-modulus functional <span class="math notranslate nohighlight">\(J_{T,\text{sm}}\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.functionals.chis_sm" title="krotov.functionals.chis_sm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chis_sm</span></code></a></p></td>
+<td><p>States <span class="math notranslate nohighlight">\(\ket{\chi_k}\)</span> for functional <span class="math notranslate nohighlight">\(J_{T,\text{sm}}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.functionals.F_re" title="krotov.functionals.F_re"><code class="xref py py-obj docutils literal notranslate"><span class="pre">F_re</span></code></a></p></td>
+<td><p>Real-part fidelity.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.functionals.J_T_re" title="krotov.functionals.J_T_re"><code class="xref py py-obj docutils literal notranslate"><span class="pre">J_T_re</span></code></a></p></td>
+<td><p>Real-part functional <span class="math notranslate nohighlight">\(J_{T,\text{re}}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.functionals.chis_re" title="krotov.functionals.chis_re"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chis_re</span></code></a></p></td>
+<td><p>States <span class="math notranslate nohighlight">\(\ket{\chi_k}\)</span> for functional <span class="math notranslate nohighlight">\(J_{T,\text{re}}\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.functionals.J_T_hs" title="krotov.functionals.J_T_hs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">J_T_hs</span></code></a></p></td>
+<td><p>Hilbert-Schmidt distance measure functional <span class="math notranslate nohighlight">\(J_{T,\text{hs}}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.functionals.chis_hs" title="krotov.functionals.chis_hs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chis_hs</span></code></a></p></td>
+<td><p>States <span class="math notranslate nohighlight">\(\Op{\chi}_k\)</span> for functional <span class="math notranslate nohighlight">\(J_{T,\text{hs}}\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.functionals.F_avg" title="krotov.functionals.F_avg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">F_avg</span></code></a></p></td>
+<td><p>Average gate fidelity.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.functionals.gate" title="krotov.functionals.gate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gate</span></code></a></p></td>
+<td><p>Gate that maps <code class="docutils literal notranslate"><span class="pre">basis_states</span></code> to <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.functionals.mapped_basis" title="krotov.functionals.mapped_basis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mapped_basis</span></code></a></p></td>
+<td><p>Apply the gate <code class="docutils literal notranslate"><span class="pre">O</span></code> to <code class="docutils literal notranslate"><span class="pre">basis_states</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading"></a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.f_tau">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">f_tau</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#f_tau"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.f_tau" title="Link to this definition"></a></dt>
+<dd><p>Average complex overlaps of the target states with the <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>.</p>
+<p>That is,</p>
+<div class="math notranslate nohighlight">
+\[f_{\tau} = \frac{1}{N} \sum_{k=1}^{N} w_k \tau_k\]</div>
+<p>where <span class="math notranslate nohighlight">\(\tau_k\)</span> are the elements of <code class="docutils literal notranslate"><span class="pre">tau_vals</span></code>, assumed to be</p>
+<div class="math notranslate nohighlight">
+\[\tau_k = \Braket{\Psi_k^{\tgt}}{\Psi_k(T)},\]</div>
+<p>in Hilbert space, or</p>
+<div class="math notranslate nohighlight">
+\[\tau_k = \tr\left[\Op{\rho}_k^{\tgt\,\dagger}\Op{\rho}_k(T)\right]\]</div>
+<p>in Liouville space, where <span class="math notranslate nohighlight">\(\ket{\Psi_k}\)</span> or <span class="math notranslate nohighlight">\(\Op{\rho}_k\)</span> are the elements
+of <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>, and <span class="math notranslate nohighlight">\(\ket{\Psi_k^{\tgt}}\)</span> or <span class="math notranslate nohighlight">\(\Op{\rho}_k^{\tgt}\)</span> are the
+target states from the <a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.target</span></code></a> attribute of the
+objectives. If <code class="docutils literal notranslate"><span class="pre">tau_vals</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the values will be calculated
+internally.</p>
+<p><span class="math notranslate nohighlight">\(N\)</span> is the number of objectives, and <span class="math notranslate nohighlight">\(w_k\)</span> is an optional weight for each
+objective. For any objective that has a (custom) <code class="docutils literal notranslate"><span class="pre">weight</span></code> attribute, the
+<span class="math notranslate nohighlight">\(w_k\)</span> is taken from that attribute; otherwise, <span class="math notranslate nohighlight">\(w_k = 1\)</span>. The weights, if
+present, are not automatically normalized. They are assumed to have values
+such that the resulting <span class="math notranslate nohighlight">\(f_{\tau}\)</span> lies in the unit circle of the complex
+plane. Usually, this means that the weights should sum to <span class="math notranslate nohighlight">\(N\)</span>. The
+exception would be for mixed target states, where the weights should
+compensate for the non-unit purity. The problem may be circumvented by
+using <a class="reference internal" href="#krotov.functionals.J_T_hs" title="krotov.functionals.J_T_hs"><code class="xref py py-func docutils literal notranslate"><span class="pre">J_T_hs()</span></code></a> for mixed target states.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are ignored, allowing the function to be used in an
+<code class="docutils literal notranslate"><span class="pre">info_hook</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.F_ss">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">F_ss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#F_ss"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.F_ss" title="Link to this definition"></a></dt>
+<dd><p>State-to-state phase-insensitive fidelity.</p>
+<div class="math notranslate nohighlight">
+\[F_{\text{ss}} = \frac{1}{N} \sum_{k=1}^{N} w_k \Abs{\tau_k}^2
+\quad\in [0, 1]\]</div>
+<p>with <span class="math notranslate nohighlight">\(N\)</span>, <span class="math notranslate nohighlight">\(w_k\)</span>, and <span class="math notranslate nohighlight">\(\tau_k\)</span> as in <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are ignored, allowing the function to be used in an
+<code class="docutils literal notranslate"><span class="pre">info_hook</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.J_T_ss">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">J_T_ss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#J_T_ss"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.J_T_ss" title="Link to this definition"></a></dt>
+<dd><p>State-to-state phase-insensitive functional <span class="math notranslate nohighlight">\(J_{T,\text{ss}}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[J_{T,\text{ss}} = 1 - F_{\text{ss}} \quad\in [0, 1].\]</div>
+<p>All arguments are passed to <a class="reference internal" href="#krotov.functionals.F_ss" title="krotov.functionals.F_ss"><code class="xref py py-func docutils literal notranslate"><span class="pre">F_ss()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.chis_ss">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">chis_ss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#chis_ss"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.chis_ss" title="Link to this definition"></a></dt>
+<dd><p>States <span class="math notranslate nohighlight">\(\ket{\chi_k}\)</span> for functional <span class="math notranslate nohighlight">\(J_{T,\text{ss}}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\Ket{\chi_k}
+= -\frac{\partial J_{T,\text{ss}}}{\partial \bra{\Psi_k(T)}}
+= \frac{1}{N} w_k \tau_k \Ket{\Psi^{\tgt}_k}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\tau_k\)</span> and <span class="math notranslate nohighlight">\(w_k\)</span> as defined in <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.F_sm">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">F_sm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#F_sm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.F_sm" title="Link to this definition"></a></dt>
+<dd><p>Square-modulus fidelity.</p>
+<div class="math notranslate nohighlight">
+\[F_{\text{sm}} = \Abs{f_{\tau}}^2 \quad\in [0, 1].\]</div>
+<p>All arguments are passed to <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a> to evaluate <span class="math notranslate nohighlight">\(f_{\tau}\)</span>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.J_T_sm">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">J_T_sm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#J_T_sm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.J_T_sm" title="Link to this definition"></a></dt>
+<dd><p>Square-modulus functional <span class="math notranslate nohighlight">\(J_{T,\text{sm}}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[J_{T,\text{sm}} = 1 - F_{\text{sm}} \quad\in [0, 1]\]</div>
+<p>All arguments are passed to <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a> while evaluating <span class="math notranslate nohighlight">\(F_{\text{sm}}\)</span>
+in <a class="reference internal" href="#krotov.functionals.F_sm" title="krotov.functionals.F_sm"><code class="xref py py-func docutils literal notranslate"><span class="pre">F_sm()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.chis_sm">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">chis_sm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#chis_sm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.chis_sm" title="Link to this definition"></a></dt>
+<dd><p>States <span class="math notranslate nohighlight">\(\ket{\chi_k}\)</span> for functional <span class="math notranslate nohighlight">\(J_{T,\text{sm}}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\Ket{\chi_k}
+= -\frac{\partial J_{T,\text{sm}}}{\partial \bra{\Psi_k(T)}}
+= \frac{1}{N^2} w_k \sum_{j}^{N} w_j\tau_j\Ket{\Psi^{\tgt}_k}\]</div>
+<p>with optional weights <span class="math notranslate nohighlight">\(w_k\)</span>, cf. <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a> (default: <span class="math notranslate nohighlight">\(w_k=1\)</span>). If
+given, the weights should generally sum to <span class="math notranslate nohighlight">\(N\)</span>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.F_re">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">F_re</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#F_re"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.F_re" title="Link to this definition"></a></dt>
+<dd><p>Real-part fidelity.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}F_{\text{re}} = \Re[f_{\tau}] \quad\in \begin{cases}
+    [-1, 1] &amp; \text{in Hilbert space} \\
+    [0, 1] &amp; \text{in Liouville space.}
+\end{cases}\end{split}\]</div>
+<p>All arguments are passed to <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a> to evaluate <span class="math notranslate nohighlight">\(f_{\tau}\)</span>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.J_T_re">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">J_T_re</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#J_T_re"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.J_T_re" title="Link to this definition"></a></dt>
+<dd><p>Real-part functional <span class="math notranslate nohighlight">\(J_{T,\text{re}}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}J_{T,\text{re}} = 1 - F_{\text{re}} \quad\in \begin{cases}
+    [0, 2] &amp; \text{in Hilbert space} \\
+    [0, 1] &amp; \text{in Liouville space.}
+\end{cases}\end{split}\]</div>
+<p>All arguments are passed to <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a> while evaluating <span class="math notranslate nohighlight">\(F_{\text{re}}\)</span>
+in <a class="reference internal" href="#krotov.functionals.F_re" title="krotov.functionals.F_re"><code class="xref py py-func docutils literal notranslate"><span class="pre">F_re()</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If the target states are mixed, <span class="math notranslate nohighlight">\(J_{T,\text{re}}\)</span> may take negative values
+(for <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code> that are “in the right direction”, but more pure than
+the target states). In this case, you may consider using <a class="reference internal" href="#krotov.functionals.J_T_hs" title="krotov.functionals.J_T_hs"><code class="xref py py-func docutils literal notranslate"><span class="pre">J_T_hs()</span></code></a>.</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.chis_re">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">chis_re</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#chis_re"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.chis_re" title="Link to this definition"></a></dt>
+<dd><p>States <span class="math notranslate nohighlight">\(\ket{\chi_k}\)</span> for functional <span class="math notranslate nohighlight">\(J_{T,\text{re}}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\Ket{\chi_k}
+= -\frac{\partial J_{T,\text{re}}}{\partial \bra{\Psi_k(T)}}
+= \frac{1}{2N} w_k \Ket{\Psi^{\tgt}_k}\]</div>
+<p>with optional weights <span class="math notranslate nohighlight">\(w_k\)</span>, cf. <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a> (default: <span class="math notranslate nohighlight">\(w_k=1\)</span>). If
+given, the weights should generally sum to <span class="math notranslate nohighlight">\(N\)</span>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">tau_vals</span></code> are ignored, but are present to satisfy the requirements of
+the <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> interface.</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.J_T_hs">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">J_T_hs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#J_T_hs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.J_T_hs" title="Link to this definition"></a></dt>
+<dd><p>Hilbert-Schmidt distance measure functional <span class="math notranslate nohighlight">\(J_{T,\text{hs}}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}J_{T,\text{hs}}
+    = \frac{1}{2N} \sum_{k=1}^{N}
+        w_k \Norm{\Op{\rho}_k(T) - \Op{\rho}_k^{\tgt}}_{\text{hs}}^2
+\quad \in \begin{cases}
+    [0, 2] &amp; \text{in Hilbert space} \\
+    [0, 1] &amp; \text{in Liouville space}
+\end{cases}\end{split}\]</div>
+<p>in Liouville space (using the Hilbert-Schmidt norm), or equivalently with
+<span class="math notranslate nohighlight">\(\ket{\Psi_k(T)}\)</span> and <span class="math notranslate nohighlight">\(\ket{\Psi_k^{\tgt}}\)</span> in Hilbert space. The
+functional is evaluated as</p>
+<div class="math notranslate nohighlight">
+\[J_{T,\text{hs}}
+    = \frac{1}{2N} \sum_{k=1}^{N} w_k \left(
+        \Norm{\Op{\rho}_k(T)}_{\text{hs}}^2
+        + \Norm{\Op{\rho}_k^{\tgt}}_{\text{hs}}^2
+        - 2 \Re[\tau_k]
+    \right)\]</div>
+<p>where the <span class="math notranslate nohighlight">\(\Op{\rho}_k\)</span> are the elements of <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>, the
+<span class="math notranslate nohighlight">\(\Op{\rho}_k^{\tgt}\)</span> are the target states from the
+<a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Objective.target</span></code></a> attribute of the objectives, and the <span class="math notranslate nohighlight">\(\tau_k\)</span> are
+the elements of <code class="docutils literal notranslate"><span class="pre">tau_vals</span></code> (which will be calculated internally if passed
+as <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+<p>The <span class="math notranslate nohighlight">\(w_k\)</span> are optional weights, cf. <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a>. If given, the weights
+should generally sum to <span class="math notranslate nohighlight">\(N\)</span>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are ignored, allowing the function to be used in an
+<code class="docutils literal notranslate"><span class="pre">info_hook</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For pure states (or Hilbert space states), <span class="math notranslate nohighlight">\(J_{T,\text{hs}}\)</span> is equivalent
+to <span class="math notranslate nohighlight">\(J_{T,\text{re}}\)</span>, cf. <a class="reference internal" href="#krotov.functionals.J_T_re" title="krotov.functionals.J_T_re"><code class="xref py py-func docutils literal notranslate"><span class="pre">J_T_re()</span></code></a>. However, the backward-propagated
+states <span class="math notranslate nohighlight">\(\chi_k\)</span> obtained from the two functionals (<a class="reference internal" href="#krotov.functionals.chis_re" title="krotov.functionals.chis_re"><code class="xref py py-func docutils literal notranslate"><span class="pre">chis_re()</span></code></a> and
+<a class="reference internal" href="#krotov.functionals.chis_hs" title="krotov.functionals.chis_hs"><code class="xref py py-func docutils literal notranslate"><span class="pre">chis_hs()</span></code></a>) are <em>not</em> equivalent. This may result in a vastly
+different optimization landscape that requires a significantly different
+value of the <span class="math notranslate nohighlight">\(\lambda_a\)</span> parameter that regulates the overall magnitude of
+the pulse updates (given in <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code> in <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>).</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.chis_hs">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">chis_hs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objectives</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tau_vals</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#chis_hs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.chis_hs" title="Link to this definition"></a></dt>
+<dd><p>States <span class="math notranslate nohighlight">\(\Op{\chi}_k\)</span> for functional <span class="math notranslate nohighlight">\(J_{T,\text{hs}}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\Op{\chi}_k
+= -\frac{\partial J_{T,\text{hs}}}
+        {\partial \langle\!\langle \Op{\rho}_k(T)\vert}
+= \frac{1}{2N} w_k
+  \left(\Op{\rho}^{\tgt}_k - \Op{\rho}_k(T)\right)\]</div>
+<p>with optional weights <span class="math notranslate nohighlight">\(w_k\)</span>, cf. <a class="reference internal" href="#krotov.functionals.f_tau" title="krotov.functionals.f_tau"><code class="xref py py-func docutils literal notranslate"><span class="pre">f_tau()</span></code></a> (default: <span class="math notranslate nohighlight">\(w_k=1\)</span>).</p>
+<p>This is derived from <span class="math notranslate nohighlight">\(J_{T,\text{hs}}\)</span> rewritten in the abstract
+Hilbert-Schmidt notation
+<span class="math notranslate nohighlight">\(\langle\!\langle a \vert b \rangle\!\rangle \equiv \tr[a^\dagger b]\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[J_{T,\text{hs}} = \frac{-1}{2N} \sum_{k=1}^{N}  w_k \big(
+    \underbrace{
+    \langle\!\langle \Op{\rho}_k(T) \vert
+        \Op{\rho}_k^{\tgt} \rangle\!\rangle
+    + \langle\!\langle \Op{\rho}_k^{\tgt}\vert
+         \Op{\rho}_k(T) \rangle\!\rangle
+    }_{=2\Re[\tau_k]}
+    - \underbrace{
+      \langle\!\langle \Op{\rho}_k(T) \vert
+        \Op{\rho}_k(T) \rangle\!\rangle
+    }_{=\Norm{\Op{\rho}_k(T)}_{\text{hs}}^2}
+    - \underbrace{
+      \langle\!\langle \Op{\rho}_k^{\tgt} \vert
+        \Op{\rho}_k^{\tgt} \rangle\!\rangle
+    }_{=\Norm{\Op{\rho}_k^{\tgt}}_{\text{hs}}^2}
+\big).\]</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">tau_vals</span></code> are ignored, but are present to satisfy the requirements of
+the <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> interface.</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.F_avg">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">F_avg</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basis_states</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mapped_basis_states</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prec</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-05</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#F_avg"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.F_avg" title="Link to this definition"></a></dt>
+<dd><p>Average gate fidelity.</p>
+<div class="math notranslate nohighlight">
+\[F_{\text{avg}}
+    = \int \big\langle \Psi \big\vert
+        \Op{O}^\dagger \DynMap[\ketbra{\Psi}{\Psi}] \Op{O} \big\vert
+        \Psi \big\rangle \dd \Psi\]</div>
+<p>where <span class="math notranslate nohighlight">\(\Op{O}\)</span> is the target <code class="docutils literal notranslate"><span class="pre">gate</span></code>, and <span class="math notranslate nohighlight">\(\DynMap\)</span> represents the dynamical
+map from time zero to <span class="math notranslate nohighlight">\(T\)</span>.</p>
+<p>In Liouville space, this is numerically evaluated as</p>
+<div class="math notranslate nohighlight">
+\[F_{\text{avg}} = \frac{1}{N (N+1)}
+    \sum_{i,j=1}^N \left(
+        \big\langle
+            \phi_i \big\vert
+            \Op{O}^\dagger \Op{\rho}_{ij} \Op{O} \big\vert
+            \phi_j
+        \big\rangle
+        + \big\langle
+            \phi_i \big\vert
+            \Op{O}^\dagger  \Op{\rho}_{jj} \Op{O} \big\vert
+            \phi_i
+        \big\rangle
+    \right),\]</div>
+<p>where <span class="math notranslate nohighlight">\(\ket{\phi_i}\)</span> is the <span class="math notranslate nohighlight">\(i\)</span>’th element of <code class="docutils literal notranslate"><span class="pre">basis_states</span></code>, and
+<span class="math notranslate nohighlight">\(\Op{\rho}_{ij}\)</span> is the <span class="math notranslate nohighlight">\(((i-1) N + j)\)</span>’th element of <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>, that
+is, <span class="math notranslate nohighlight">\(\Op{\rho}_{ij} = \DynMap[\ketbra{\phi_i}{\phi_j}]\)</span>, with <span class="math notranslate nohighlight">\(N\)</span> the
+dimension of the Hilbert space.</p>
+<p>In Hilbert space (unitary dynamics), this simplifies to</p>
+<div class="math notranslate nohighlight">
+\[F_{\text{avg}} = \frac{1}{N (N+1)} \left(
+        \Abs{\tr\left[\Op{O}^\dagger \Op{U}\right]}^2
+        + \tr\left[\Op{O}^\dagger \Op{U} \Op{U}^\dagger \Op{O}\right]
+    \right),\]</div>
+<p>where <span class="math notranslate nohighlight">\(\Op{U}\)</span> is the gate that maps <code class="docutils literal notranslate"><span class="pre">basis_states</span></code> to the result of a
+forward propagation of those basis states, stored in <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> of <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a>): The forward-propagated
+states. For dissipative dynamics, this must be the forward propagation of
+the full basis of Liouville space, that is, all <span class="math notranslate nohighlight">\(N^2\)</span> dyadic combinations
+of the Hilbert space logical basis states. For unitary dynamics, the <span class="math notranslate nohighlight">\(N\)</span>
+forward-propagated <code class="docutils literal notranslate"><span class="pre">basis_states</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">basis_states</span></code> (<code class="docutils literal notranslate"><span class="pre">list</span></code> of <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a>): The <span class="math notranslate nohighlight">\(N\)</span> Hilbert space
+logical basis states</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">gate</span></code> (<a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a>): The <span class="math notranslate nohighlight">\(N \times N\)</span> quantum gate in the
+logical subspace, e.g., <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.gates.cnot" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.gates.cnot()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mapped_basis_states</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">list</span></code> of <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a>): If
+given, the result of applying <code class="docutils literal notranslate"><span class="pre">gate</span></code> to <code class="docutils literal notranslate"><span class="pre">basis_states</span></code>. If not given,
+this will be calculated internally via <a class="reference internal" href="#krotov.functionals.mapped_basis" title="krotov.functionals.mapped_basis"><code class="xref py py-func docutils literal notranslate"><span class="pre">mapped_basis()</span></code></a>. It is
+recommended to pass pre-calculated <code class="docutils literal notranslate"><span class="pre">mapped_basis_states</span></code> when evaluating
+<span class="math notranslate nohighlight">\(F_{\text{avg}}\)</span> repeatedly for the same target.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prec</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): Assert that the fidelity is correct at least up to the
+given precision. Mathematically, <span class="math notranslate nohighlight">\(F_{\text{avg}}\)</span> is a real value.
+However, errors in the <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code> can lead to a small non-zero
+imaginary part. We assert that this imaginary part is below <code class="docutils literal notranslate"><span class="pre">prec</span></code>.</p></li>
+</ul>
+<p>Returns the average gate fidelity (<code class="docutils literal notranslate"><span class="pre">float</span></code>).</p>
+<p>Raises:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code>: If the shape of <code class="docutils literal notranslate"><span class="pre">gate</span></code> or the number or type of the
+<code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code> is incompatible with the <code class="docutils literal notranslate"><span class="pre">basis_states</span></code></p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.gate">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">gate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">basis_states</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fw_states_T</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#gate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.gate" title="Link to this definition"></a></dt>
+<dd><p>Gate that maps <code class="docutils literal notranslate"><span class="pre">basis_states</span></code> to <code class="docutils literal notranslate"><span class="pre">fw_states_T</span></code>.</p>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qutip</span><span class="w"> </span><span class="kn">import</span> <span class="n">ket</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">basis</span> <span class="o">=</span> <span class="p">[</span><span class="n">ket</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="k">for</span> <span class="n">nums</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">CNOT</span> <span class="o">=</span> <span class="n">qutip</span><span class="o">.</span><span class="n">Qobj</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">dims</span><span class="o">=</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fw_states_T</span> <span class="o">=</span> <span class="n">mapped_basis</span><span class="p">(</span><span class="n">CNOT</span><span class="p">,</span> <span class="n">basis</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">U</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">basis</span><span class="p">,</span> <span class="n">fw_states_T</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="p">(</span><span class="n">U</span> <span class="o">-</span> <span class="n">CNOT</span><span class="p">)</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-15</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.functionals.mapped_basis">
+<span class="sig-prename descclassname"><span class="pre">krotov.functionals.</span></span><span class="sig-name descname"><span class="pre">mapped_basis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">O</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basis_states</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/functionals.html#mapped_basis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.functionals.mapped_basis" title="Link to this definition"></a></dt>
+<dd><p>Apply the gate <code class="docutils literal notranslate"><span class="pre">O</span></code> to <code class="docutils literal notranslate"><span class="pre">basis_states</span></code>.</p>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qutip</span><span class="w"> </span><span class="kn">import</span> <span class="n">ket</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">basis</span> <span class="o">=</span> <span class="p">[</span><span class="n">ket</span><span class="p">(</span><span class="n">nums</span><span class="p">)</span> <span class="k">for</span> <span class="n">nums</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">CNOT</span> <span class="o">=</span> <span class="n">qutip</span><span class="o">.</span><span class="n">Qobj</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span>
+<span class="gp">... </span>    <span class="n">dims</span><span class="o">=</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">states</span> <span class="o">=</span> <span class="n">mapped_basis</span><span class="p">(</span><span class="n">CNOT</span><span class="p">,</span> <span class="n">basis</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="p">(</span><span class="n">states</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">ket</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)))</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-15</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="p">(</span><span class="n">states</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">ket</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-15</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="p">(</span><span class="n">states</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">ket</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-15</span>  <span class="c1"># swap (1, 1) ...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">assert</span> <span class="p">(</span><span class="n">states</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">ket</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)))</span><span class="o">.</span><span class="n">norm</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-15</span>  <span class="c1"># ... and (1, 0)</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="krotov.conversions.html" class="btn btn-neutral float-left" title="krotov.conversions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="krotov.info_hooks.html" class="btn btn-neutral float-right" title="krotov.info_hooks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

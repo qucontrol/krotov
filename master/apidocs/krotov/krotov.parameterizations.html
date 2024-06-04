@@ -1,0 +1,630 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>krotov.parameterizations &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="../../_static/mycss.css" type="text/css" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "macros": {"tr": "\\operatorname{tr}", "diag": "\\operatorname{diag}", "abs": "\\operatorname{abs}", "pop": "\\operatorname{pop}", "ee": "\\text{e}", "ii": "\\text{i}", "aux": "\\text{aux}", "opt": "\\text{opt}", "tgt": "\\text{tgt}", "init": "\\text{init}", "lab": "\\text{lab}", "rwa": "\\text{rwa}", "bra": ["\\langle#1\\vert", 1], "ket": ["\\vert#1\\rangle", 1], "Bra": ["\\left\\langle#1\\right\\vert", 1], "Braket": ["\\left\\langle #1\\vphantom{#2} \\mid #2\\vphantom{#1}\\right\\rangle", 2], "ketbra": ["\\vert#1\\rangle\\!\\langle#2\\vert", 2], "Ket": ["\\left\\vert#1\\right\\rangle", 1], "mat": ["\\mathbf{#1}", 1], "op": ["\\hat{#1}", 1], "Op": ["\\hat{#1}", 1], "dd": "\\,\\text{d}", "daggered": "^{\\dagger}", "transposed": "^{\\text{T}}", "Liouville": "\\mathcal{L}", "DynMap": "\\mathcal{E}", "identity": "\\mathbf{1}", "Norm": ["\\left\\lVert#1\\right\\rVert", 1], "norm": ["\\lVert#1\\rVert", 1], "Abs": ["\\left\\vert#1\\right\\vert", 1], "avg": ["\\langle#1\\rangle", 1], "Avg": ["\\left\\langle#1\\right\\rangle", 1], "AbsSq": ["\\left\\vert#1\\right\\vert^2", 1], "Re": "\\operatorname{Re}", "Im": "\\operatorname{Im}", "Real": "\\mathbb{R}", "Complex": "\\mathbb{C}", "Integer": "\\mathbb{N}"}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="krotov.propagators" href="krotov.propagators.html" />
+    <link rel="prev" title="krotov.parallelization" href="krotov.parallelization.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="krotov.html">API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#classes">Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#functions">Functions</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="krotov.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="krotov._dynamics.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov._dynamics</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.convergence.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.conversions.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.conversions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.functionals.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.info_hooks.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.info_hooks</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.mu.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.mu</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.objectives.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.objectives</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.optimize.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.optimize</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parallelization.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parameterizations</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-contents">Module Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.propagators.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.second_order.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.second_order</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.shapes.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.shapes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="krotov.html">API</a> &raquo;</li>
+        
+      <li><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parameterizations</span></code></li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="module-krotov.parameterizations">
+<span id="krotov-parameterizations"></span><h1><a class="reference internal" href="#module-krotov.parameterizations" title="krotov.parameterizations"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parameterizations</span></code></a><a class="headerlink" href="#module-krotov.parameterizations" title="Link to this heading"></a></h1>
+<p>Parameterized control amplitudes, e.g., to limit the values of a control.</p>
+<p>Krotov’s method places no limits on the values of the optimized controls. A
+constraint such as <span class="math notranslate nohighlight">\(\epsilon(t) \ge 0\)</span> can be realized indirectly, by
+expressing the physical amplitude <span class="math notranslate nohighlight">\(\epsilon(t)\)</span> through an unconstrained
+control <span class="math notranslate nohighlight">\(u(t)\)</span>. For example, <span class="math notranslate nohighlight">\(\epsilon(t) = u^2(t)\)</span> is never negative.</p>
+<p>To optimize <span class="math notranslate nohighlight">\(u(t)\)</span>, use a <a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude" title="krotov.parameterizations.ParameterizedAmplitude"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterizedAmplitude</span></code></a> instead of a control
+in the Hamiltonian or Liouvillian:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">qutip</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">krotov.parameterizations</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="gp">... </span>    <span class="n">ParameterizedAmplitude</span><span class="p">,</span> <span class="n">SquareParameterization</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">u</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="mf">0.5</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ampl</span> <span class="o">=</span> <span class="n">ParameterizedAmplitude</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">SquareParameterization</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H</span> <span class="o">=</span> <span class="p">[</span><span class="n">qutip</span><span class="o">.</span><span class="n">sigmaz</span><span class="p">(),</span> <span class="p">[</span><span class="n">qutip</span><span class="o">.</span><span class="n">sigmax</span><span class="p">(),</span> <span class="n">ampl</span><span class="p">]]</span>
+
+</pre></div>
+</div>
+<p>The control is now <code class="docutils literal notranslate"><span class="pre">u</span></code>, which is the key for the <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code> in
+<a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>. Likewise, all controls and pulses in the
+<a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> are values of <span class="math notranslate nohighlight">\(u(t)\)</span>. To get the values of the physical
+amplitude, use <a class="reference internal" href="krotov.conversions.html#krotov.conversions.discretize" title="krotov.conversions.discretize"><code class="xref py py-func docutils literal notranslate"><span class="pre">discretize()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">krotov.conversions</span><span class="w"> </span><span class="kn">import</span> <span class="n">discretize</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">discretize</span><span class="p">(</span><span class="n">ampl</span><span class="p">,</span> <span class="n">tlist</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">)))</span>
+<span class="go">[0.25 0.25 0.25]</span>
+
+</pre></div>
+</div>
+<p>The same control may occur in several terms of the Hamiltonian, both directly
+and with different parameterizations. This allows for couplings that are
+non-linear in the control.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameterization</p></th>
+<th class="head"><p>Limits</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parameterizations.SquareParameterization" title="krotov.parameterizations.SquareParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">SquareParameterization</span></code></a></p></td>
+<td><p><span class="math notranslate nohighlight">\(0\)</span>, <span class="math notranslate nohighlight">\(\infty\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parameterizations.TanhParameterization" title="krotov.parameterizations.TanhParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">TanhParameterization</span></code></a></p></td>
+<td><p><span class="math notranslate nohighlight">\(\epsilon_{\min}\)</span>, <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parameterizations.TanhSqParameterization" title="krotov.parameterizations.TanhSqParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">TanhSqParameterization</span></code></a></p></td>
+<td><p><span class="math notranslate nohighlight">\(0\)</span>, <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parameterizations.LogisticParameterization" title="krotov.parameterizations.LogisticParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogisticParameterization</span></code></a></p></td>
+<td><p><span class="math notranslate nohighlight">\(\epsilon_{\min}\)</span>, <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parameterizations.LogisticSqParameterization" title="krotov.parameterizations.LogisticSqParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogisticSqParameterization</span></code></a></p></td>
+<td><p><span class="math notranslate nohighlight">\(0\)</span>, <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span></p></td>
+</tr>
+</tbody>
+</table>
+<p>For any other function <span class="math notranslate nohighlight">\(\epsilon(u)\)</span>, define a subclass of
+<a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">PulseParameterization</span></code></a>.</p>
+<p>See <a class="reference internal" href="../../howto.html#howto-limit-amplitude"><span class="std std-ref">How to limit the amplitude of the controls</span></a> for how to use these in an optimization.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<section id="classes">
+<h3>Classes<a class="headerlink" href="#classes" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude" title="krotov.parameterizations.ParameterizedAmplitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ParameterizedAmplitude</span></code></a></p></td>
+<td><p>The amplitude <span class="math notranslate nohighlight">\(\epsilon(t) = \epsilon(u(t))\)</span> for a control <span class="math notranslate nohighlight">\(u(t)\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PulseParameterization</span></code></a></p></td>
+<td><p>Abstract base class for a function <span class="math notranslate nohighlight">\(\epsilon(u)\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parameterizations.SquareParameterization" title="krotov.parameterizations.SquareParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SquareParameterization</span></code></a></p></td>
+<td><p>The parameterization <span class="math notranslate nohighlight">\(\epsilon(u) = u^2\)</span>, for <span class="math notranslate nohighlight">\(\epsilon \ge 0\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parameterizations.TanhParameterization" title="krotov.parameterizations.TanhParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TanhParameterization</span></code></a></p></td>
+<td><p>A parameterization for <span class="math notranslate nohighlight">\(\epsilon_{\min} &lt; \epsilon &lt; \epsilon_{\max}\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parameterizations.TanhSqParameterization" title="krotov.parameterizations.TanhSqParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TanhSqParameterization</span></code></a></p></td>
+<td><p>A parameterization for <span class="math notranslate nohighlight">\(0 \le \epsilon &lt; \epsilon_{\max}\)</span>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.parameterizations.LogisticParameterization" title="krotov.parameterizations.LogisticParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LogisticParameterization</span></code></a></p></td>
+<td><p>A parameterization for <span class="math notranslate nohighlight">\(\epsilon_{\min} &lt; \epsilon &lt; \epsilon_{\max}\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.parameterizations.LogisticSqParameterization" title="krotov.parameterizations.LogisticSqParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LogisticSqParameterization</span></code></a></p></td>
+<td><p>A parameterization for <span class="math notranslate nohighlight">\(0 \le \epsilon &lt; \epsilon_{\max}\)</span>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading"></a></h3>
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parameterizations.ParameterizedAmplitude">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parameterizations.</span></span><span class="sig-name descname"><span class="pre">ParameterizedAmplitude</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">control</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameterization</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#ParameterizedAmplitude"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.ParameterizedAmplitude" title="Link to this definition"></a></dt>
+<dd><p>The amplitude <span class="math notranslate nohighlight">\(\epsilon(t) = \epsilon(u(t))\)</span> for a control <span class="math notranslate nohighlight">\(u(t)\)</span>.</p>
+<p>Use this instead of a control in the nested list for a Hamiltonian or
+Liouvillian. The solvers in QuTiP do not support such a Hamiltonian
+directly. Use <a class="reference internal" href="krotov.objectives.html#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Objective.mesolve()</span></code></a> instead.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">control</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy.ndarray</span></code>, or <code class="docutils literal notranslate"><span class="pre">str</span></code>): value for
+<a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude.control" title="krotov.parameterizations.ParameterizedAmplitude.control"><code class="xref py py-attr docutils literal notranslate"><span class="pre">control</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parameterization</span></code> (<a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">PulseParameterization</span></code></a>): value for
+<a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude.parameterization" title="krotov.parameterizations.ParameterizedAmplitude.parameterization"><code class="xref py py-attr docutils literal notranslate"><span class="pre">parameterization</span></code></a></p></li>
+</ul>
+<p>Two amplitudes with the same <code class="docutils literal notranslate"><span class="pre">control</span></code> are not independent: the
+optimization takes into account how each of them depends on <span class="math notranslate nohighlight">\(u(t)\)</span>.</p>
+<p class="rubric">Initialization</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.ParameterizedAmplitude.control">
+<span class="sig-name descname"><span class="pre">control</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span><a class="headerlink" href="#krotov.parameterizations.ParameterizedAmplitude.control" title="Link to this definition"></a></dt>
+<dd><p>The control <span class="math notranslate nohighlight">\(u(t)\)</span>, in any of the formats for a control that is used
+directly.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.ParameterizedAmplitude.parameterization">
+<span class="sig-name descname"><span class="pre">parameterization</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><span class="pre">krotov.parameterizations.PulseParameterization</span></a></span><a class="headerlink" href="#krotov.parameterizations.ParameterizedAmplitude.parameterization" title="Link to this definition"></a></dt>
+<dd><p>The function <span class="math notranslate nohighlight">\(\epsilon(u)\)</span></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.ParameterizedAmplitude.from_epsilon">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_epsilon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameterization</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#ParameterizedAmplitude.from_epsilon"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.ParameterizedAmplitude.from_epsilon" title="Link to this definition"></a></dt>
+<dd><p>Construct the amplitude from a guess for <span class="math notranslate nohighlight">\(\epsilon(t)\)</span>.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">epsilon</span></code> (<code class="docutils literal notranslate"><span class="pre">callable</span></code> or <code class="docutils literal notranslate"><span class="pre">numpy.ndarray</span></code>): The physical amplitude, as
+a function or an array of values on the time grid. Any value outside
+of the range of the <code class="docutils literal notranslate"><span class="pre">parameterization</span></code> is clipped, with a warning.
+For a function, this happens when the control is evaluated.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parameterization</span></code> (<a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">PulseParameterization</span></code></a>): The function
+<span class="math notranslate nohighlight">\(\epsilon(u)\)</span></p></li>
+</ul>
+<p>Returns a <a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude" title="krotov.parameterizations.ParameterizedAmplitude"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterizedAmplitude</span></code></a> with a new
+<a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude.control" title="krotov.parameterizations.ParameterizedAmplitude.control"><code class="xref py py-attr docutils literal notranslate"><span class="pre">control</span></code></a> that is a function with the same signature as
+<code class="docutils literal notranslate"><span class="pre">epsilon</span></code>, respectively an array.</p>
+<p>For an array, the conversion to <span class="math notranslate nohighlight">\(u(t)\)</span> is for the values on the
+intervals of the time grid, see <a class="reference internal" href="krotov.conversions.html#krotov.conversions.control_onto_interval" title="krotov.conversions.control_onto_interval"><code class="xref py py-func docutils literal notranslate"><span class="pre">control_onto_interval()</span></code></a>. Thus,
+the elements of <a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude.control" title="krotov.parameterizations.ParameterizedAmplitude.control"><code class="xref py py-attr docutils literal notranslate"><span class="pre">control</span></code></a> are not exactly the <span class="math notranslate nohighlight">\(u(t)\)</span> for the
+corresponding elements of <code class="docutils literal notranslate"><span class="pre">epsilon</span></code>.</p>
+<p>Raises:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a>: If <code class="docutils literal notranslate"><span class="pre">epsilon</span></code> is a string or a <code class="docutils literal notranslate"><span class="pre">qutip.Coefficient</span></code></p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>: If <code class="docutils literal notranslate"><span class="pre">epsilon</span></code> is an array with complex values</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">guess</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">E0</span><span class="p">:</span> <span class="n">E0</span> <span class="o">*</span> <span class="n">t</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ampl</span> <span class="o">=</span> <span class="n">ParameterizedAmplitude</span><span class="o">.</span><span class="n">from_epsilon</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">guess</span><span class="p">,</span> <span class="n">TanhParameterization</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%.3f</span><span class="s2">"</span> <span class="o">%</span> <span class="n">ampl</span><span class="o">.</span><span class="n">control</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">E0</span><span class="o">=</span><span class="mf">1.0</span><span class="p">))</span>  <span class="c1"># arctanh(0.5)</span>
+<span class="go">0.549</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.ParameterizedAmplitude.with_control">
+<span class="sig-name descname"><span class="pre">with_control</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">control</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#ParameterizedAmplitude.with_control"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.ParameterizedAmplitude.with_control" title="Link to this definition"></a></dt>
+<dd><p>A new amplitude with the same <a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude.parameterization" title="krotov.parameterizations.ParameterizedAmplitude.parameterization"><code class="xref py py-attr docutils literal notranslate"><span class="pre">parameterization</span></code></a>, but a
+different <code class="docutils literal notranslate"><span class="pre">control</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.ParameterizedAmplitude.__repr__">
+<span class="sig-name descname"><span class="pre">__repr__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#ParameterizedAmplitude.__repr__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.ParameterizedAmplitude.__repr__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parameterizations.PulseParameterization">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parameterizations.</span></span><span class="sig-name descname"><span class="pre">PulseParameterization</span></span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#PulseParameterization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.PulseParameterization" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">abc.ABC</span></code></a></p>
+<p>Abstract base class for a function <span class="math notranslate nohighlight">\(\epsilon(u)\)</span>.</p>
+<p>The function must be real-valued, and must not depend explicitly on time.
+All methods must accept both a number and an array of values.</p>
+<p>For example, for a term that is cubic in the control:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">class</span><span class="w"> </span><span class="nc">CubicParameterization</span><span class="p">(</span><span class="n">PulseParameterization</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">epsilon_of_u</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="n">u</span><span class="o">**</span><span class="mi">3</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">u</span><span class="o">**</span><span class="mi">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">CubicParameterization</span><span class="p">()</span><span class="o">.</span><span class="n">epsilon_of_u</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>
+<span class="go">8.0</span>
+
+</pre></div>
+</div>
+<p>Two instances of the same class with equal attributes are considered the
+same function. Thus, all parameters of the function must be attributes, and
+they must not change after the instantiation.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.PulseParameterization.epsilon_of_u">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">epsilon_of_u</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#PulseParameterization.epsilon_of_u"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.PulseParameterization.epsilon_of_u" title="Link to this definition"></a></dt>
+<dd><p>The physical amplitude <span class="math notranslate nohighlight">\(\epsilon(u)\)</span>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.PulseParameterization.derivative">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">derivative</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#PulseParameterization.derivative"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.PulseParameterization.derivative" title="Link to this definition"></a></dt>
+<dd><p>The derivative <span class="math notranslate nohighlight">\(\partial\epsilon/\partial u\)</span>, as a function of <span class="math notranslate nohighlight">\(u\)</span>
+(not <span class="math notranslate nohighlight">\(\epsilon\)</span>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.PulseParameterization.u_of_epsilon">
+<span class="sig-name descname"><span class="pre">u_of_epsilon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#PulseParameterization.u_of_epsilon"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.PulseParameterization.u_of_epsilon" title="Link to this definition"></a></dt>
+<dd><p>A value <span class="math notranslate nohighlight">\(u\)</span> for the given amplitude <span class="math notranslate nohighlight">\(\epsilon(u)\)</span>.</p>
+<p>This is used only for <a class="reference internal" href="#krotov.parameterizations.ParameterizedAmplitude.from_epsilon" title="krotov.parameterizations.ParameterizedAmplitude.from_epsilon"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ParameterizedAmplitude.from_epsilon()</span></code></a>, and
+does not have to be implemented otherwise.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parameterizations.SquareParameterization">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parameterizations.</span></span><span class="sig-name descname"><span class="pre">SquareParameterization</span></span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#SquareParameterization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.SquareParameterization" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">krotov.parameterizations.PulseParameterization</span></code></a></p>
+<p>The parameterization <span class="math notranslate nohighlight">\(\epsilon(u) = u^2\)</span>, for <span class="math notranslate nohighlight">\(\epsilon \ge 0\)</span>.</p>
+<p>Since <span class="math notranslate nohighlight">\(\partial\epsilon/\partial u = 0\)</span> for <span class="math notranslate nohighlight">\(u=0\)</span>, the optimization cannot
+change a control where it is exactly zero.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.SquareParameterization.epsilon_of_u">
+<span class="sig-name descname"><span class="pre">epsilon_of_u</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#SquareParameterization.epsilon_of_u"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.SquareParameterization.epsilon_of_u" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.SquareParameterization.derivative">
+<span class="sig-name descname"><span class="pre">derivative</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#SquareParameterization.derivative"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.SquareParameterization.derivative" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.SquareParameterization.u_of_epsilon">
+<span class="sig-name descname"><span class="pre">u_of_epsilon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#SquareParameterization.u_of_epsilon"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.SquareParameterization.u_of_epsilon" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhParameterization">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parameterizations.</span></span><span class="sig-name descname"><span class="pre">TanhParameterization</span></span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#TanhParameterization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.TanhParameterization" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">krotov.parameterizations.PulseParameterization</span></code></a></p>
+<p>A parameterization for <span class="math notranslate nohighlight">\(\epsilon_{\min} &lt; \epsilon &lt; \epsilon_{\max}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\epsilon(u)
+= \frac{\epsilon_{\max} - \epsilon_{\min}}{2} \tanh(u)
+  + \frac{\epsilon_{\max} + \epsilon_{\min}}{2}\]</div>
+<p>The derivative <span class="math notranslate nohighlight">\(\partial\epsilon/\partial u\)</span> vanishes as <span class="math notranslate nohighlight">\(\epsilon\)</span>
+approaches one of the limits. Thus, a guess should not be too close to
+them.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">eps_min</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): value for <a class="reference internal" href="#krotov.parameterizations.TanhParameterization.eps_min" title="krotov.parameterizations.TanhParameterization.eps_min"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eps_min</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eps_max</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): value for <a class="reference internal" href="#krotov.parameterizations.TanhParameterization.eps_max" title="krotov.parameterizations.TanhParameterization.eps_max"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eps_max</span></code></a></p></li>
+</ul>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhParameterization.eps_min">
+<span class="sig-name descname"><span class="pre">eps_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#krotov.parameterizations.TanhParameterization.eps_min" title="Link to this definition"></a></dt>
+<dd><p>The lower limit <span class="math notranslate nohighlight">\(\epsilon_{\min}\)</span></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhParameterization.eps_max">
+<span class="sig-name descname"><span class="pre">eps_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#krotov.parameterizations.TanhParameterization.eps_max" title="Link to this definition"></a></dt>
+<dd><p>The upper limit <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhParameterization.epsilon_of_u">
+<span class="sig-name descname"><span class="pre">epsilon_of_u</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#TanhParameterization.epsilon_of_u"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.TanhParameterization.epsilon_of_u" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhParameterization.derivative">
+<span class="sig-name descname"><span class="pre">derivative</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#TanhParameterization.derivative"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.TanhParameterization.derivative" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhParameterization.u_of_epsilon">
+<span class="sig-name descname"><span class="pre">u_of_epsilon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#TanhParameterization.u_of_epsilon"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.TanhParameterization.u_of_epsilon" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhSqParameterization">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parameterizations.</span></span><span class="sig-name descname"><span class="pre">TanhSqParameterization</span></span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#TanhSqParameterization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.TanhSqParameterization" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">krotov.parameterizations.PulseParameterization</span></code></a></p>
+<p>A parameterization for <span class="math notranslate nohighlight">\(0 \le \epsilon &lt; \epsilon_{\max}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\epsilon(u) = \epsilon_{\max} \tanh^2(u)\]</div>
+<p>Since <span class="math notranslate nohighlight">\(\partial\epsilon/\partial u = 0\)</span> for <span class="math notranslate nohighlight">\(u=0\)</span>, the optimization cannot
+change a control where it is exactly zero. The derivative also vanishes as
+<span class="math notranslate nohighlight">\(\epsilon\)</span> approaches <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span>.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">eps_max</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): value for <a class="reference internal" href="#krotov.parameterizations.TanhSqParameterization.eps_max" title="krotov.parameterizations.TanhSqParameterization.eps_max"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eps_max</span></code></a></p></li>
+</ul>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhSqParameterization.eps_max">
+<span class="sig-name descname"><span class="pre">eps_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#krotov.parameterizations.TanhSqParameterization.eps_max" title="Link to this definition"></a></dt>
+<dd><p>The upper limit <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhSqParameterization.epsilon_of_u">
+<span class="sig-name descname"><span class="pre">epsilon_of_u</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#TanhSqParameterization.epsilon_of_u"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.TanhSqParameterization.epsilon_of_u" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhSqParameterization.derivative">
+<span class="sig-name descname"><span class="pre">derivative</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#TanhSqParameterization.derivative"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.TanhSqParameterization.derivative" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.TanhSqParameterization.u_of_epsilon">
+<span class="sig-name descname"><span class="pre">u_of_epsilon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#TanhSqParameterization.u_of_epsilon"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.TanhSqParameterization.u_of_epsilon" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticParameterization">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parameterizations.</span></span><span class="sig-name descname"><span class="pre">LogisticParameterization</span></span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#LogisticParameterization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.LogisticParameterization" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">krotov.parameterizations.PulseParameterization</span></code></a></p>
+<p>A parameterization for <span class="math notranslate nohighlight">\(\epsilon_{\min} &lt; \epsilon &lt; \epsilon_{\max}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\epsilon(u)
+= \frac{\epsilon_{\max} - \epsilon_{\min}}{1 + e^{-k u}} + \epsilon_{\min}\]</div>
+<p>This is the <a class="reference internal" href="#krotov.parameterizations.TanhParameterization" title="krotov.parameterizations.TanhParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">TanhParameterization</span></code></a> with <span class="math notranslate nohighlight">\(u\)</span> scaled by <span class="math notranslate nohighlight">\(k/2\)</span>. Like
+for that function, a guess should not be too close to the limits.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">eps_min</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): value for <a class="reference internal" href="#krotov.parameterizations.LogisticParameterization.eps_min" title="krotov.parameterizations.LogisticParameterization.eps_min"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eps_min</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">eps_max</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): value for <a class="reference internal" href="#krotov.parameterizations.LogisticParameterization.eps_max" title="krotov.parameterizations.LogisticParameterization.eps_max"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eps_max</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">k</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): value for <a class="reference internal" href="#krotov.parameterizations.LogisticParameterization.k" title="krotov.parameterizations.LogisticParameterization.k"><code class="xref py py-attr docutils literal notranslate"><span class="pre">k</span></code></a></p></li>
+</ul>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticParameterization.eps_min">
+<span class="sig-name descname"><span class="pre">eps_min</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#krotov.parameterizations.LogisticParameterization.eps_min" title="Link to this definition"></a></dt>
+<dd><p>The lower limit <span class="math notranslate nohighlight">\(\epsilon_{\min}\)</span></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticParameterization.eps_max">
+<span class="sig-name descname"><span class="pre">eps_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#krotov.parameterizations.LogisticParameterization.eps_max" title="Link to this definition"></a></dt>
+<dd><p>The upper limit <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticParameterization.k">
+<span class="sig-name descname"><span class="pre">k</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#krotov.parameterizations.LogisticParameterization.k" title="Link to this definition"></a></dt>
+<dd><p>1.0</p>
+<p>The steepness <span class="math notranslate nohighlight">\(k\)</span></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticParameterization.epsilon_of_u">
+<span class="sig-name descname"><span class="pre">epsilon_of_u</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#LogisticParameterization.epsilon_of_u"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.LogisticParameterization.epsilon_of_u" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticParameterization.derivative">
+<span class="sig-name descname"><span class="pre">derivative</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#LogisticParameterization.derivative"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.LogisticParameterization.derivative" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticParameterization.u_of_epsilon">
+<span class="sig-name descname"><span class="pre">u_of_epsilon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#LogisticParameterization.u_of_epsilon"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.LogisticParameterization.u_of_epsilon" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticSqParameterization">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">krotov.parameterizations.</span></span><span class="sig-name descname"><span class="pre">LogisticSqParameterization</span></span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#LogisticSqParameterization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.LogisticSqParameterization" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#krotov.parameterizations.PulseParameterization" title="krotov.parameterizations.PulseParameterization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">krotov.parameterizations.PulseParameterization</span></code></a></p>
+<p>A parameterization for <span class="math notranslate nohighlight">\(0 \le \epsilon &lt; \epsilon_{\max}\)</span>.</p>
+<div class="math notranslate nohighlight">
+\[\epsilon(u)
+= \epsilon_{\max} \left( \frac{2}{1 + e^{-k u}} - 1 \right)^2\]</div>
+<p>This is the <a class="reference internal" href="#krotov.parameterizations.TanhSqParameterization" title="krotov.parameterizations.TanhSqParameterization"><code class="xref py py-class docutils literal notranslate"><span class="pre">TanhSqParameterization</span></code></a> with <span class="math notranslate nohighlight">\(u\)</span> scaled by <span class="math notranslate nohighlight">\(k/2\)</span>. Like
+for that function, the optimization cannot change a control where it is
+exactly zero.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">eps_max</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): value for <a class="reference internal" href="#krotov.parameterizations.LogisticSqParameterization.eps_max" title="krotov.parameterizations.LogisticSqParameterization.eps_max"><code class="xref py py-attr docutils literal notranslate"><span class="pre">eps_max</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">k</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>): value for <a class="reference internal" href="#krotov.parameterizations.LogisticSqParameterization.k" title="krotov.parameterizations.LogisticSqParameterization.k"><code class="xref py py-attr docutils literal notranslate"><span class="pre">k</span></code></a></p></li>
+</ul>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticSqParameterization.eps_max">
+<span class="sig-name descname"><span class="pre">eps_max</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#krotov.parameterizations.LogisticSqParameterization.eps_max" title="Link to this definition"></a></dt>
+<dd><p>The upper limit <span class="math notranslate nohighlight">\(\epsilon_{\max}\)</span></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticSqParameterization.k">
+<span class="sig-name descname"><span class="pre">k</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#krotov.parameterizations.LogisticSqParameterization.k" title="Link to this definition"></a></dt>
+<dd><p>1.0</p>
+<p>The steepness <span class="math notranslate nohighlight">\(k\)</span></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticSqParameterization.epsilon_of_u">
+<span class="sig-name descname"><span class="pre">epsilon_of_u</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#LogisticSqParameterization.epsilon_of_u"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.LogisticSqParameterization.epsilon_of_u" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticSqParameterization.derivative">
+<span class="sig-name descname"><span class="pre">derivative</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">u</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#LogisticSqParameterization.derivative"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.LogisticSqParameterization.derivative" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="krotov.parameterizations.LogisticSqParameterization.u_of_epsilon">
+<span class="sig-name descname"><span class="pre">u_of_epsilon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/parameterizations.html#LogisticSqParameterization.u_of_epsilon"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.parameterizations.LogisticSqParameterization.u_of_epsilon" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="krotov.parallelization.html" class="btn btn-neutral float-left" title="krotov.parallelization" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="krotov.propagators.html" class="btn btn-neutral float-right" title="krotov.propagators" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

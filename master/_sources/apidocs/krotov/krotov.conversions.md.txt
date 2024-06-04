@@ -1,0 +1,112 @@
+# {py:mod}`krotov.conversions`
+
+```{py:module} krotov.conversions
+```
+
+```{autodoc2-docstring} krotov.conversions
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`control_onto_interval <krotov.conversions.control_onto_interval>`
+  - ```{autodoc2-docstring} krotov.conversions.control_onto_interval
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`discretize <krotov.conversions.discretize>`
+  - ```{autodoc2-docstring} krotov.conversions.discretize
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`extract_controls <krotov.conversions.extract_controls>`
+  - ```{autodoc2-docstring} krotov.conversions.extract_controls
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`extract_controls_mapping <krotov.conversions.extract_controls_mapping>`
+  - ```{autodoc2-docstring} krotov.conversions.extract_controls_mapping
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`plug_in_pulse_values <krotov.conversions.plug_in_pulse_values>`
+  - ```{autodoc2-docstring} krotov.conversions.plug_in_pulse_values
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`pulse_onto_tlist <krotov.conversions.pulse_onto_tlist>`
+  - ```{autodoc2-docstring} krotov.conversions.pulse_onto_tlist
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`pulse_options_dict_to_list <krotov.conversions.pulse_options_dict_to_list>`
+  - ```{autodoc2-docstring} krotov.conversions.pulse_options_dict_to_list
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} control_onto_interval(control)
+:canonical: krotov.conversions.control_onto_interval
+
+```{autodoc2-docstring} krotov.conversions.control_onto_interval
+:parser: myst
+```
+````
+
+````{py:function} discretize(control, tlist, args=(None, ), kwargs=None, via_midpoints=False)
+:canonical: krotov.conversions.discretize
+
+```{autodoc2-docstring} krotov.conversions.discretize
+:parser: myst
+```
+````
+
+````{py:function} extract_controls(objectives)
+:canonical: krotov.conversions.extract_controls
+
+```{autodoc2-docstring} krotov.conversions.extract_controls
+:parser: myst
+```
+````
+
+````{py:function} extract_controls_mapping(objectives, controls)
+:canonical: krotov.conversions.extract_controls_mapping
+
+```{autodoc2-docstring} krotov.conversions.extract_controls_mapping
+:parser: myst
+```
+````
+
+````{py:function} plug_in_pulse_values(H, pulses, mapping, time_index, conjugate=False)
+:canonical: krotov.conversions.plug_in_pulse_values
+
+```{autodoc2-docstring} krotov.conversions.plug_in_pulse_values
+:parser: myst
+```
+````
+
+````{py:function} pulse_onto_tlist(pulse)
+:canonical: krotov.conversions.pulse_onto_tlist
+
+```{autodoc2-docstring} krotov.conversions.pulse_onto_tlist
+:parser: myst
+```
+````
+
+````{py:function} pulse_options_dict_to_list(pulse_options, controls)
+:canonical: krotov.conversions.pulse_options_dict_to_list
+
+```{autodoc2-docstring} krotov.conversions.pulse_options_dict_to_list
+:parser: myst
+```
+````

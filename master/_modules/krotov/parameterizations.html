@@ -1,0 +1,833 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>krotov.parameterizations &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="../../_static/mycss.css" type="text/css" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../apidocs/krotov/krotov.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="../index.html">Module code</a> &raquo;</li>
+        
+      <li>krotov.parameterizations</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for krotov.parameterizations</h1><div class="highlight"><pre>
+<span></span><span class="sa">r</span><span class="sd">"""Parameterized control amplitudes, e.g., to limit the values of a control.</span>
+
+<span class="sd">Krotov's method places no limits on the values of the optimized controls. A</span>
+<span class="sd">constraint such as $\epsilon(t) \ge 0$ can be realized indirectly, by</span>
+<span class="sd">expressing the physical amplitude $\epsilon(t)$ through an unconstrained</span>
+<span class="sd">control $u(t)$. For example, $\epsilon(t) = u^2(t)$ is never negative.</span>
+
+<span class="sd">To optimize $u(t)$, use a {class}`.ParameterizedAmplitude` instead of a control</span>
+<span class="sd">in the Hamiltonian or Liouvillian:</span>
+
+<span class="sd">```python</span>
+<span class="sd">&gt;&gt;&gt; import qutip</span>
+<span class="sd">&gt;&gt;&gt; from krotov.parameterizations import (</span>
+<span class="sd">...     ParameterizedAmplitude, SquareParameterization</span>
+<span class="sd">... )</span>
+<span class="sd">&gt;&gt;&gt; u = lambda t, args: 0.5</span>
+<span class="sd">&gt;&gt;&gt; ampl = ParameterizedAmplitude(u, SquareParameterization())</span>
+<span class="sd">&gt;&gt;&gt; H = [qutip.sigmaz(), [qutip.sigmax(), ampl]]</span>
+
+<span class="sd">```</span>
+
+<span class="sd">The control is now `u`, which is the key for the `pulse_options` in</span>
+<span class="sd">{func}`.optimize_pulses`. Likewise, all controls and pulses in the</span>
+<span class="sd">{class}`.Result` are values of $u(t)$. To get the values of the physical</span>
+<span class="sd">amplitude, use {func}`.discretize`:</span>
+
+<span class="sd">```python</span>
+<span class="sd">&gt;&gt;&gt; import numpy as np</span>
+<span class="sd">&gt;&gt;&gt; from krotov.conversions import discretize</span>
+<span class="sd">&gt;&gt;&gt; print(discretize(ampl, tlist=np.linspace(0, 10, 3)))</span>
+<span class="sd">[0.25 0.25 0.25]</span>
+
+<span class="sd">```</span>
+
+<span class="sd">The same control may occur in several terms of the Hamiltonian, both directly</span>
+<span class="sd">and with different parameterizations. This allows for couplings that are</span>
+<span class="sd">non-linear in the control.</span>
+
+<span class="sd">| Parameterization                     | Limits                             |</span>
+<span class="sd">| ------------------------------------ | ---------------------------------- |</span>
+<span class="sd">| {class}`.SquareParameterization`     | $0$, $\infty$                      |</span>
+<span class="sd">| {class}`.TanhParameterization`       | $\epsilon_{\min}$, $\epsilon_{\max}$ |</span>
+<span class="sd">| {class}`.TanhSqParameterization`     | $0$, $\epsilon_{\max}$             |</span>
+<span class="sd">| {class}`.LogisticParameterization`   | $\epsilon_{\min}$, $\epsilon_{\max}$ |</span>
+<span class="sd">| {class}`.LogisticSqParameterization` | $0$, $\epsilon_{\max}$             |</span>
+
+<span class="sd">For any other function $\epsilon(u)$, define a subclass of</span>
+<span class="sd">{class}`.PulseParameterization`.</span>
+
+<span class="sd">See {ref}`howto-limit-amplitude` for how to use these in an optimization.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">qutip</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'ParameterizedAmplitude'</span><span class="p">,</span>
+    <span class="s1">'PulseParameterization'</span><span class="p">,</span>
+    <span class="s1">'SquareParameterization'</span><span class="p">,</span>
+    <span class="s1">'TanhParameterization'</span><span class="p">,</span>
+    <span class="s1">'TanhSqParameterization'</span><span class="p">,</span>
+    <span class="s1">'LogisticParameterization'</span><span class="p">,</span>
+    <span class="s1">'LogisticSqParameterization'</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="n">__private__</span> <span class="o">=</span> <span class="p">[]</span>
+
+
+<div class="viewcode-block" id="PulseParameterization">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.PulseParameterization">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PulseParameterization</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Abstract base class for a function $\epsilon(u)$.</span>
+
+<span class="sd">    The function must be real-valued, and must not depend explicitly on time.</span>
+<span class="sd">    All methods must accept both a number and an array of values.</span>
+
+<span class="sd">    For example, for a term that is cubic in the control:</span>
+
+<span class="sd">    ```python</span>
+<span class="sd">    &gt;&gt;&gt; from dataclasses import dataclass</span>
+<span class="sd">    &gt;&gt;&gt; @dataclass(frozen=True)</span>
+<span class="sd">    ... class CubicParameterization(PulseParameterization):</span>
+<span class="sd">    ...     def epsilon_of_u(self, u):</span>
+<span class="sd">    ...         return u**3</span>
+<span class="sd">    ...     def derivative(self, u):</span>
+<span class="sd">    ...         return 3 * u**2</span>
+<span class="sd">    &gt;&gt;&gt; CubicParameterization().epsilon_of_u(2.0)</span>
+<span class="sd">    8.0</span>
+
+<span class="sd">    ```</span>
+
+<span class="sd">    Two instances of the same class with equal attributes are considered the</span>
+<span class="sd">    same function. Thus, all parameters of the function must be attributes, and</span>
+<span class="sd">    they must not change after the instantiation.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="PulseParameterization.epsilon_of_u">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.PulseParameterization.epsilon_of_u">[docs]</a>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">epsilon_of_u</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""The physical amplitude $\epsilon(u)$."""</span></div>
+
+
+<div class="viewcode-block" id="PulseParameterization.derivative">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.PulseParameterization.derivative">[docs]</a>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""The derivative $\partial\epsilon/\partial u$, as a function of $u$</span>
+<span class="sd">        (not $\epsilon$)."""</span></div>
+
+
+<div class="viewcode-block" id="PulseParameterization.u_of_epsilon">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.PulseParameterization.u_of_epsilon">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">u_of_epsilon</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">):</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""A value $u$ for the given amplitude $\epsilon(u)$.</span>
+
+<span class="sd">        This is used only for {meth}`.ParameterizedAmplitude.from_epsilon`, and</span>
+<span class="sd">        does not have to be implemented otherwise.</span>
+<span class="sd">        """</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"</span><span class="si">%s</span><span class="s2"> does not implement u_of_epsilon"</span> <span class="o">%</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="SquareParameterization">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.SquareParameterization">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SquareParameterization</span><span class="p">(</span><span class="n">PulseParameterization</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The parameterization $\epsilon(u) = u^2$, for $\epsilon \ge 0$.</span>
+
+<span class="sd">    Since $\partial\epsilon/\partial u = 0$ for $u=0$, the optimization cannot</span>
+<span class="sd">    change a control where it is exactly zero.</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="SquareParameterization.epsilon_of_u">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.SquareParameterization.epsilon_of_u">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">epsilon_of_u</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">u</span><span class="o">**</span><span class="mi">2</span></div>
+
+
+<div class="viewcode-block" id="SquareParameterization.derivative">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.SquareParameterization.derivative">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">u</span></div>
+
+
+<div class="viewcode-block" id="SquareParameterization.u_of_epsilon">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.SquareParameterization.u_of_epsilon">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">u_of_epsilon</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">_clip</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="bp">self</span><span class="p">))</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TanhParameterization">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.TanhParameterization">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TanhParameterization</span><span class="p">(</span><span class="n">PulseParameterization</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""A parameterization for $\epsilon_{\min} &lt; \epsilon &lt; \epsilon_{\max}$.</span>
+
+<span class="sd">    $$</span>
+<span class="sd">    \epsilon(u)</span>
+<span class="sd">    = \frac{\epsilon_{\max} - \epsilon_{\min}}{2} \tanh(u)</span>
+<span class="sd">      + \frac{\epsilon_{\max} + \epsilon_{\min}}{2}</span>
+<span class="sd">    $$</span>
+
+<span class="sd">    The derivative $\partial\epsilon/\partial u$ vanishes as $\epsilon$</span>
+<span class="sd">    approaches one of the limits. Thus, a guess should not be too close to</span>
+<span class="sd">    them.</span>
+
+<span class="sd">    Arguments:</span>
+
+<span class="sd">    - `eps_min` (`float`): value for {attr}`eps_min`</span>
+<span class="sd">    - `eps_max` (`float`): value for {attr}`eps_max`</span>
+<span class="sd">    """</span>
+
+    <span class="n">eps_min</span><span class="p">:</span> <span class="nb">float</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The lower limit $\epsilon_{\min}$"""</span>
+
+    <span class="n">eps_max</span><span class="p">:</span> <span class="nb">float</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The upper limit $\epsilon_{\max}$"""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">_check_limits</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span>
+
+<div class="viewcode-block" id="TanhParameterization.epsilon_of_u">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.TanhParameterization.epsilon_of_u">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">epsilon_of_u</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_tanh</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TanhParameterization.derivative">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.TanhParameterization.derivative">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">)</span> <span class="o">*</span> <span class="n">_sech_sq</span><span class="p">(</span><span class="n">u</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TanhParameterization.u_of_epsilon">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.TanhParameterization.u_of_epsilon">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">u_of_epsilon</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">):</span>
+        <span class="n">epsilon</span> <span class="o">=</span> <span class="n">_clip</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_arctanh</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="TanhSqParameterization">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.TanhSqParameterization">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TanhSqParameterization</span><span class="p">(</span><span class="n">PulseParameterization</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""A parameterization for $0 \le \epsilon &lt; \epsilon_{\max}$.</span>
+
+<span class="sd">    $$</span>
+<span class="sd">    \epsilon(u) = \epsilon_{\max} \tanh^2(u)</span>
+<span class="sd">    $$</span>
+
+<span class="sd">    Since $\partial\epsilon/\partial u = 0$ for $u=0$, the optimization cannot</span>
+<span class="sd">    change a control where it is exactly zero. The derivative also vanishes as</span>
+<span class="sd">    $\epsilon$ approaches $\epsilon_{\max}$.</span>
+
+<span class="sd">    Arguments:</span>
+
+<span class="sd">    - `eps_max` (`float`): value for {attr}`eps_max`</span>
+<span class="sd">    """</span>
+
+    <span class="n">eps_max</span><span class="p">:</span> <span class="nb">float</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The upper limit $\epsilon_{\max}$"""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">_check_limits</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span>
+
+<div class="viewcode-block" id="TanhSqParameterization.epsilon_of_u">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.TanhSqParameterization.epsilon_of_u">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">epsilon_of_u</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span></div>
+
+
+<div class="viewcode-block" id="TanhSqParameterization.derivative">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.TanhSqParameterization.derivative">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">*</span> <span class="n">_sech_sq</span><span class="p">(</span><span class="n">u</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="TanhSqParameterization.u_of_epsilon">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.TanhSqParameterization.u_of_epsilon">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">u_of_epsilon</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">):</span>
+        <span class="n">epsilon</span> <span class="o">=</span> <span class="n">_clip</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_arctanh_sqrt</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="LogisticParameterization">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.LogisticParameterization">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LogisticParameterization</span><span class="p">(</span><span class="n">PulseParameterization</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""A parameterization for $\epsilon_{\min} &lt; \epsilon &lt; \epsilon_{\max}$.</span>
+
+<span class="sd">    $$</span>
+<span class="sd">    \epsilon(u)</span>
+<span class="sd">    = \frac{\epsilon_{\max} - \epsilon_{\min}}{1 + e^{-k u}} + \epsilon_{\min}</span>
+<span class="sd">    $$</span>
+
+<span class="sd">    This is the {class}`.TanhParameterization` with $u$ scaled by $k/2$. Like</span>
+<span class="sd">    for that function, a guess should not be too close to the limits.</span>
+
+<span class="sd">    Arguments:</span>
+
+<span class="sd">    - `eps_min` (`float`): value for {attr}`eps_min`</span>
+<span class="sd">    - `eps_max` (`float`): value for {attr}`eps_max`</span>
+<span class="sd">    - `k` (`float`): value for {attr}`k`</span>
+<span class="sd">    """</span>
+
+    <span class="n">eps_min</span><span class="p">:</span> <span class="nb">float</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The lower limit $\epsilon_{\min}$"""</span>
+
+    <span class="n">eps_max</span><span class="p">:</span> <span class="nb">float</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The upper limit $\epsilon_{\max}$"""</span>
+
+    <span class="n">k</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="w">    </span><span class="sd">"""The steepness $k$"""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">_check_limits</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span>
+        <span class="n">_check_steepness</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">)</span>
+
+<div class="viewcode-block" id="LogisticParameterization.epsilon_of_u">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.LogisticParameterization.epsilon_of_u">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">epsilon_of_u</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_tanh</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">*</span> <span class="n">u</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LogisticParameterization.derivative">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.LogisticParameterization.derivative">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="n">factor</span> <span class="o">=</span> <span class="mf">0.25</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">factor</span> <span class="o">*</span> <span class="n">_sech_sq</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">*</span> <span class="n">u</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LogisticParameterization.u_of_epsilon">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.LogisticParameterization.u_of_epsilon">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">u_of_epsilon</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">):</span>
+        <span class="n">epsilon</span> <span class="o">=</span> <span class="n">_clip</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">_arctanh</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_min</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="LogisticSqParameterization">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.LogisticSqParameterization">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LogisticSqParameterization</span><span class="p">(</span><span class="n">PulseParameterization</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""A parameterization for $0 \le \epsilon &lt; \epsilon_{\max}$.</span>
+
+<span class="sd">    $$</span>
+<span class="sd">    \epsilon(u)</span>
+<span class="sd">    = \epsilon_{\max} \left( \frac{2}{1 + e^{-k u}} - 1 \right)^2</span>
+<span class="sd">    $$</span>
+
+<span class="sd">    This is the {class}`.TanhSqParameterization` with $u$ scaled by $k/2$. Like</span>
+<span class="sd">    for that function, the optimization cannot change a control where it is</span>
+<span class="sd">    exactly zero.</span>
+
+<span class="sd">    Arguments:</span>
+
+<span class="sd">    - `eps_max` (`float`): value for {attr}`eps_max`</span>
+<span class="sd">    - `k` (`float`): value for {attr}`k`</span>
+<span class="sd">    """</span>
+
+    <span class="n">eps_max</span><span class="p">:</span> <span class="nb">float</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The upper limit $\epsilon_{\max}$"""</span>
+
+    <span class="n">k</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="w">    </span><span class="sd">"""The steepness $k$"""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">_check_limits</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span>
+        <span class="n">_check_steepness</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">)</span>
+
+<div class="viewcode-block" id="LogisticSqParameterization.epsilon_of_u">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.LogisticSqParameterization.epsilon_of_u">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">epsilon_of_u</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">*</span> <span class="n">u</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span></div>
+
+
+<div class="viewcode-block" id="LogisticSqParameterization.derivative">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.LogisticSqParameterization.derivative">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">derivative</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">*</span> <span class="n">u</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">*</span> <span class="n">_sech_sq</span><span class="p">(</span><span class="n">x</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="LogisticSqParameterization.u_of_epsilon">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.LogisticSqParameterization.u_of_epsilon">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">u_of_epsilon</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">):</span>
+        <span class="n">epsilon</span> <span class="o">=</span> <span class="n">_clip</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">_arctanh_sqrt</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">eps_max</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="ParameterizedAmplitude">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.ParameterizedAmplitude">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ParameterizedAmplitude</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The amplitude $\epsilon(t) = \epsilon(u(t))$ for a control $u(t)$.</span>
+
+<span class="sd">    Use this instead of a control in the nested list for a Hamiltonian or</span>
+<span class="sd">    Liouvillian. The solvers in QuTiP do not support such a Hamiltonian</span>
+<span class="sd">    directly. Use {meth}`.Objective.mesolve` instead.</span>
+
+<span class="sd">    Arguments:</span>
+
+<span class="sd">    - `control` (`callable`, `numpy.ndarray`, or `str`): value for</span>
+<span class="sd">      {attr}`control`</span>
+<span class="sd">    - `parameterization` ({class}`.PulseParameterization`): value for</span>
+<span class="sd">      {attr}`parameterization`</span>
+
+<span class="sd">    Two amplitudes with the same `control` are not independent: the</span>
+<span class="sd">    optimization takes into account how each of them depends on $u(t)$.</span>
+<span class="sd">    """</span>
+
+    <span class="n">control</span><span class="p">:</span> <span class="nb">object</span>
+<span class="w">    </span><span class="sd">"""The control $u(t)$, in any of the formats for a control that is used</span>
+<span class="sd">    directly."""</span>
+
+    <span class="n">parameterization</span><span class="p">:</span> <span class="n">PulseParameterization</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The function $\epsilon(u)$"""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">parameterization</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">ParameterizedAmplitude</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"The control must not be a ParameterizedAmplitude"</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">parameterization</span><span class="p">,</span> <span class="n">PulseParameterization</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The parameterization must be a PulseParameterization "</span>
+                <span class="s2">"instance, not </span><span class="si">%r</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">parameterization</span><span class="p">,)</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+            <span class="n">control</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">control</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="n">control</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">str</span><span class="p">))):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The control must be a function, an array, a string, or a "</span>
+                <span class="s2">"qutip.Coefficient, not </span><span class="si">%r</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">control</span><span class="p">,)</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">control</span> <span class="o">=</span> <span class="n">control</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parameterization</span> <span class="o">=</span> <span class="n">parameterization</span>
+
+<div class="viewcode-block" id="ParameterizedAmplitude.from_epsilon">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.ParameterizedAmplitude.from_epsilon">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_epsilon</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">parameterization</span><span class="p">):</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Construct the amplitude from a guess for $\epsilon(t)$.</span>
+
+<span class="sd">        Arguments:</span>
+
+<span class="sd">        - `epsilon` (`callable` or `numpy.ndarray`): The physical amplitude, as</span>
+<span class="sd">          a function or an array of values on the time grid. Any value outside</span>
+<span class="sd">          of the range of the `parameterization` is clipped, with a warning.</span>
+<span class="sd">          For a function, this happens when the control is evaluated.</span>
+<span class="sd">        - `parameterization` ({class}`.PulseParameterization`): The function</span>
+<span class="sd">          $\epsilon(u)$</span>
+
+<span class="sd">        Returns a {class}`.ParameterizedAmplitude` with a new</span>
+<span class="sd">        {attr}`control` that is a function with the same signature as</span>
+<span class="sd">        `epsilon`, respectively an array.</span>
+
+<span class="sd">        For an array, the conversion to $u(t)$ is for the values on the</span>
+<span class="sd">        intervals of the time grid, see {func}`.control_onto_interval`. Thus,</span>
+<span class="sd">        the elements of {attr}`control` are not exactly the $u(t)$ for the</span>
+<span class="sd">        corresponding elements of `epsilon`.</span>
+
+<span class="sd">        Raises:</span>
+
+<span class="sd">        - {exc}`TypeError`: If `epsilon` is a string or a `qutip.Coefficient`</span>
+<span class="sd">        - {exc}`ValueError`: If `epsilon` is an array with complex values</span>
+
+<span class="sd">        ```python</span>
+<span class="sd">        &gt;&gt;&gt; guess = lambda t, E0: E0 * t</span>
+<span class="sd">        &gt;&gt;&gt; ampl = ParameterizedAmplitude.from_epsilon(</span>
+<span class="sd">        ...     guess, TanhParameterization(-1.0, 1.0)</span>
+<span class="sd">        ... )</span>
+<span class="sd">        &gt;&gt;&gt; print("%.3f" % ampl.control(0.5, E0=1.0))  # arctanh(0.5)</span>
+<span class="sd">        0.549</span>
+
+<span class="sd">        ```</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">qutip</span><span class="o">.</span><span class="n">Coefficient</span><span class="p">)):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"epsilon must be a function or an array, not a string or a "</span>
+                <span class="s2">"qutip.Coefficient. Instantiate ParameterizedAmplitude "</span>
+                <span class="s2">"directly, with a string for the control u(t)"</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">epsilon</span><span class="p">):</span>
+            <span class="n">control</span> <span class="o">=</span> <span class="n">_ControlFromEpsilon</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">parameterization</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">epsilon</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The values of epsilon must be real-valued"</span><span class="p">)</span>
+            <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+            <span class="n">control</span> <span class="o">=</span> <span class="n">_array_from_epsilon</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">parameterization</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="n">parameterization</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ParameterizedAmplitude.with_control">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.ParameterizedAmplitude.with_control">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">with_control</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">control</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""A new amplitude with the same {attr}`parameterization`, but a</span>
+<span class="sd">        different `control`."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">(</span><span class="n">control</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameterization</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ParameterizedAmplitude.__repr__">
+<a class="viewcode-back" href="../../apidocs/krotov/krotov.parameterizations.html#krotov.parameterizations.ParameterizedAmplitude.__repr__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"</span><span class="si">%s</span><span class="s2">(</span><span class="si">%r</span><span class="s2">, </span><span class="si">%r</span><span class="s2">)"</span> <span class="o">%</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">control</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">parameterization</span><span class="p">,</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_ControlFromEpsilon</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The control $u(t)$ for a function `epsilon`.</span>
+
+<span class="sd">    This is a class instead of a closure so that it can be pickled. Otherwise,</span>
+<span class="sd">    it behaves like a function: a copy is the same object, and thus still the</span>
+<span class="sd">    same control.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epsilon</span><span class="p">,</span> <span class="n">parameterization</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">epsilon</span> <span class="o">=</span> <span class="n">epsilon</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parameterization</span> <span class="o">=</span> <span class="n">parameterization</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__signature__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Required for passing any `args` to `epsilon`</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">epsilon</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc_info</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="s2">"No signature"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc_info</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="n">epsilon</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">epsilon</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameterization</span><span class="o">.</span><span class="n">u_of_epsilon</span><span class="p">(</span><span class="n">epsilon</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__copy__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__deepcopy__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">memo</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"&lt;control for epsilon=</span><span class="si">%r</span><span class="s2">&gt;"</span> <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">epsilon</span><span class="p">,)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_array_from_epsilon</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">parameterization</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The control $u(t)$ for an array `epsilon` of values on the time grid.</span>
+
+<span class="sd">    The optimization converts the control to a pulse on the intervals of the</span>
+<span class="sd">    time grid with `control_onto_interval`. That conversion is numerically</span>
+<span class="sd">    stable only if the values are smooth: after any jump, the pulse alternates</span>
+<span class="sd">    between two values. Near the limits of the `parameterization`, $u$ changes</span>
+<span class="sd">    rapidly even if `epsilon` is smooth. Therefore, we have to calculate $u$</span>
+<span class="sd">    from the pulse for `epsilon`.</span>
+<span class="sd">    """</span>
+    <span class="c1"># `conversions` depends on this module</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.conversions</span><span class="w"> </span><span class="kn">import</span> <span class="n">control_onto_interval</span><span class="p">,</span> <span class="n">pulse_onto_tlist</span>
+
+    <span class="n">f</span> <span class="o">=</span> <span class="n">parameterization</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">u_of_epsilon</span><span class="p">(</span><span class="n">epsilon</span><span class="p">)</span>  <span class="c1"># may show a warning</span>
+    <span class="n">epsilon</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">epsilon_of_u</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+    <span class="n">pulse</span> <span class="o">=</span> <span class="n">control_onto_interval</span><span class="p">(</span><span class="n">epsilon</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">u_of_epsilon</span><span class="p">(</span><span class="n">pulse</span><span class="p">)</span>
+        <span class="n">tolerance</span> <span class="o">=</span> <span class="mf">1e-8</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">epsilon</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">epsilon_of_u</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">-</span> <span class="n">pulse</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">tolerance</span><span class="p">):</span>
+            <span class="c1"># The pulse may exceed the limits even if `epsilon` does not. The</span>
+            <span class="c1"># average of neighboring points is always within the limits.</span>
+            <span class="n">pulse</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">epsilon</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">epsilon</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+            <span class="n">u</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">u_of_epsilon</span><span class="p">(</span><span class="n">pulse</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pulse_onto_tlist</span><span class="p">(</span><span class="n">u</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_same_parameterization</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Whether `a` and `b` (which may be `None`) are the same function."""</span>
+    <span class="c1"># A dataclass with an array as an attribute does not support `==`</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="ow">is</span> <span class="n">b</span> <span class="ow">or</span> <span class="p">(</span>
+        <span class="nb">type</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_is_equal</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">__getstate__</span><span class="p">(),</span> <span class="n">b</span><span class="o">.</span><span class="n">__getstate__</span><span class="p">())</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_equal</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Compare attributes that may contain numpy arrays."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">_is_equal</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">==</span> <span class="n">b</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">_is_equal</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">a</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="ow">is</span> <span class="n">b</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">a</span> <span class="o">==</span> <span class="n">b</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_real</span><span class="p">(</span><span class="n">ampl</span><span class="p">,</span> <span class="n">u</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raise a `ValueError` if the amplitude is complex for the values `u`."""</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">ampl</span><span class="o">.</span><span class="n">parameterization</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">epsilon_of_u</span><span class="p">(</span><span class="n">u</span><span class="p">))</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="n">u</span><span class="p">)):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"The amplitude </span><span class="si">%r</span><span class="s2"> must be real-valued. Use separate amplitudes "</span>
+            <span class="s2">"with the same control for the real and imaginary part"</span> <span class="o">%</span> <span class="p">(</span><span class="n">ampl</span><span class="p">,)</span>
+        <span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_control</span><span class="p">(</span><span class="n">item</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The control for a time-dependent coefficient in a Hamiltonian."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">ParameterizedAmplitude</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">item</span><span class="o">.</span><span class="n">control</span>
+    <span class="k">return</span> <span class="n">item</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_parameterization</span><span class="p">(</span><span class="n">item</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The parameterization for a coefficient, or `None` if the coefficient is</span>
+<span class="sd">    the control itself."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">ParameterizedAmplitude</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">item</span><span class="o">.</span><span class="n">parameterization</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_replace_control</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">control</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Replace the control in a time-dependent coefficient."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">ParameterizedAmplitude</span><span class="p">):</span>
+        <span class="c1"># The `control` may be a placeholder, which `__init__` would reject</span>
+        <span class="n">item</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+        <span class="n">item</span><span class="o">.</span><span class="n">control</span> <span class="o">=</span> <span class="n">control</span>
+        <span class="k">return</span> <span class="n">item</span>
+    <span class="k">return</span> <span class="n">control</span>
+
+
+<span class="n">_EPS</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">float_info</span><span class="o">.</span><span class="n">epsilon</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_limits</span><span class="p">(</span><span class="n">eps_min</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">([</span><span class="n">eps_min</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">and</span> <span class="n">eps_min</span> <span class="o">&lt;</span> <span class="n">eps_max</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"The limits must be finite, with </span><span class="si">%r</span><span class="s2"> &lt; </span><span class="si">%r</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">eps_min</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_steepness</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="ow">and</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The steepness k must be positive, not </span><span class="si">%r</span><span class="s2">"</span> <span class="o">%</span> <span class="n">k</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_clip</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">eps_min</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">,</span> <span class="n">parameterization</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Clip `epsilon` to the given limits.</span>
+
+<span class="sd">    Must be called directly from `u_of_epsilon`, for the `stacklevel`.</span>
+<span class="sd">    """</span>
+    <span class="c1"># Shape functions may have rounding errors around zero</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="mf">1e-10</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">eps_max</span><span class="p">):</span>
+        <span class="n">tolerance</span> <span class="o">*=</span> <span class="n">eps_max</span> <span class="o">-</span> <span class="n">eps_min</span>
+    <span class="k">elif</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">epsilon</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">tolerance</span> <span class="o">*=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">epsilon</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">epsilon</span> <span class="o">&lt;</span> <span class="n">eps_min</span> <span class="o">-</span> <span class="n">tolerance</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span>
+        <span class="n">epsilon</span> <span class="o">&gt;</span> <span class="n">eps_max</span> <span class="o">+</span> <span class="n">tolerance</span>
+    <span class="p">):</span>
+        <span class="c1"># A function is evaluated separately for every point in time. Python</span>
+        <span class="c1"># shows the warning only once if the message is always the same.</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Values outside the range of </span><span class="si">%r</span><span class="s2"> are clipped"</span> <span class="o">%</span> <span class="n">parameterization</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">eps_min</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_tanh</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">eps_min</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">):</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">eps_min</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">eps_max</span> <span class="o">-</span> <span class="n">eps_min</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">tanh</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">eps_min</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">)</span>  <span class="c1"># eliminate rounding errors</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_arctanh</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">eps_min</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">):</span>
+    <span class="n">val</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">epsilon</span> <span class="o">-</span> <span class="n">eps_min</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">eps_max</span> <span class="o">-</span> <span class="n">eps_min</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">arctanh</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span> <span class="o">+</span> <span class="n">_EPS</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">_EPS</span><span class="p">))</span>  <span class="c1"># finite</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_arctanh_sqrt</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span> <span class="n">eps_max</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">arctanh</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">epsilon</span> <span class="o">/</span> <span class="n">eps_max</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">_EPS</span><span class="p">)))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sech_sq</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="c1"># The limit of 300 avoids an overflow</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">cosh</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="mi">300</span><span class="p">,</span> <span class="mi">300</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

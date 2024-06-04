@@ -1,0 +1,78 @@
+# {py:mod}`krotov.second_order`
+
+```{py:module} krotov.second_order
+```
+
+```{autodoc2-docstring} krotov.second_order
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`Sigma <krotov.second_order.Sigma>`
+  - ```{autodoc2-docstring} krotov.second_order.Sigma
+    :parser: myst
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`numerical_estimate_A <krotov.second_order.numerical_estimate_A>`
+  - ```{autodoc2-docstring} krotov.second_order.numerical_estimate_A
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} Sigma
+:canonical: krotov.second_order.Sigma
+
+Bases: {py:obj}`abc.ABC`
+
+```{autodoc2-docstring} krotov.second_order.Sigma
+:parser: myst
+```
+
+````{py:method} __call__(t)
+:canonical: krotov.second_order.Sigma.__call__
+:abstractmethod:
+
+```{autodoc2-docstring} krotov.second_order.Sigma.__call__
+:parser: myst
+```
+
+````
+
+````{py:method} refresh(forward_states, forward_states0, chi_states, chi_norms, optimized_pulses, guess_pulses, objectives, result)
+:canonical: krotov.second_order.Sigma.refresh
+:abstractmethod:
+
+```{autodoc2-docstring} krotov.second_order.Sigma.refresh
+:parser: myst
+```
+
+````
+
+`````
+
+````{py:function} numerical_estimate_A(forward_states, forward_states0, chi_states, chi_norms, Delta_J_T)
+:canonical: krotov.second_order.numerical_estimate_A
+
+```{autodoc2-docstring} krotov.second_order.numerical_estimate_A
+:parser: myst
+```
+````

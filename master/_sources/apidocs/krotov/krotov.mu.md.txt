@@ -1,0 +1,34 @@
+# {py:mod}`krotov.mu`
+
+```{py:module} krotov.mu
+```
+
+```{autodoc2-docstring} krotov.mu
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`derivative_wrt_pulse <krotov.mu.derivative_wrt_pulse>`
+  - ```{autodoc2-docstring} krotov.mu.derivative_wrt_pulse
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} derivative_wrt_pulse(objectives, i_objective, pulses, pulses_mapping, i_pulse, time_index)
+:canonical: krotov.mu.derivative_wrt_pulse
+
+```{autodoc2-docstring} krotov.mu.derivative_wrt_pulse
+:parser: myst
+```
+````

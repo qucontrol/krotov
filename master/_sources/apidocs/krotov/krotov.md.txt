@@ -1,0 +1,71 @@
+# API
+
+```{py:module} krotov
+```
+
+```{autodoc2-docstring} krotov
+:parser: myst
+:allowtitles:
+```
+
+## Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`Objective <krotov.objectives.Objective>`
+  - ```{autodoc2-docstring} krotov.objectives.Objective
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`Result <krotov.result.Result>`
+  - ```{autodoc2-docstring} krotov.result.Result
+    :parser: myst
+    :summary:
+    ```
+````
+
+## Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`ensemble_objectives <krotov.objectives.ensemble_objectives>`
+  - ```{autodoc2-docstring} krotov.objectives.ensemble_objectives
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`gate_objectives <krotov.objectives.gate_objectives>`
+  - ```{autodoc2-docstring} krotov.objectives.gate_objectives
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`optimize_pulses <krotov.optimize.optimize_pulses>`
+  - ```{autodoc2-docstring} krotov.optimize.optimize_pulses
+    :parser: myst
+    :summary:
+    ```
+````
+
+## Submodules
+
+```{toctree}
+:maxdepth: 1
+
+krotov._dynamics
+krotov.convergence
+krotov.conversions
+krotov.functionals
+krotov.info_hooks
+krotov.mu
+krotov.objectives
+krotov.optimize
+krotov.parallelization
+krotov.parameterizations
+krotov.propagators
+krotov.result
+krotov.second_order
+krotov.shapes
+```

@@ -1,0 +1,34 @@
+# {py:mod}`krotov.optimize`
+
+```{py:module} krotov.optimize
+```
+
+```{autodoc2-docstring} krotov.optimize
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`optimize_pulses <krotov.optimize.optimize_pulses>`
+  - ```{autodoc2-docstring} krotov.optimize.optimize_pulses
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} optimize_pulses(objectives, pulse_options, tlist, *, propagator, chi_constructor, mu=None, sigma=None, iter_start=0, iter_stop=5000, check_convergence=None, info_hook=None, modify_params_after_iter=None, storage='array', parallel_map=None, store_all_pulses=False, continue_from=None, skip_initial_forward_propagation=False, norm=None, overlap=None, limit_thread_pool=None)
+:canonical: krotov.optimize.optimize_pulses
+
+```{autodoc2-docstring} krotov.optimize.optimize_pulses
+:parser: myst
+```
+````

@@ -1,0 +1,161 @@
+# {py:mod}`krotov.parallelization`
+
+```{py:module} krotov.parallelization
+```
+
+```{autodoc2-docstring} krotov.parallelization
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`Consumer <krotov.parallelization.Consumer>`
+  - ```{autodoc2-docstring} krotov.parallelization.Consumer
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`FwPropStepTask <krotov.parallelization.FwPropStepTask>`
+  - ```{autodoc2-docstring} krotov.parallelization.FwPropStepTask
+    :parser: myst
+    :summary:
+    ```
+````
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`set_parallelization <krotov.parallelization.set_parallelization>`
+  - ```{autodoc2-docstring} krotov.parallelization.set_parallelization
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`parallel_map <krotov.parallelization.parallel_map>`
+  - ```{autodoc2-docstring} krotov.parallelization.parallel_map
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`parallel_map_fw_prop_step <krotov.parallelization.parallel_map_fw_prop_step>`
+  - ```{autodoc2-docstring} krotov.parallelization.parallel_map_fw_prop_step
+    :parser: myst
+    :summary:
+    ```
+````
+
+### Data
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`USE_LOKY <krotov.parallelization.USE_LOKY>`
+  - ```{autodoc2-docstring} krotov.parallelization.USE_LOKY
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`USE_THREADPOOL_LIMITS <krotov.parallelization.USE_THREADPOOL_LIMITS>`
+  - ```{autodoc2-docstring} krotov.parallelization.USE_THREADPOOL_LIMITS
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:data} USE_LOKY
+:canonical: krotov.parallelization.USE_LOKY
+:value: >
+   False
+
+```{autodoc2-docstring} krotov.parallelization.USE_LOKY
+:parser: myst
+```
+
+````
+
+````{py:data} USE_THREADPOOL_LIMITS
+:canonical: krotov.parallelization.USE_THREADPOOL_LIMITS
+:value: >
+   True
+
+```{autodoc2-docstring} krotov.parallelization.USE_THREADPOOL_LIMITS
+:parser: myst
+```
+
+````
+
+````{py:function} set_parallelization(use_loky=False, start_method=None, loky_pickler=None, use_threadpool_limits=True)
+:canonical: krotov.parallelization.set_parallelization
+
+```{autodoc2-docstring} krotov.parallelization.set_parallelization
+:parser: myst
+```
+````
+
+````{py:function} parallel_map(task, values, task_args=None, task_kwargs=None, num_cpus=None, progress_bar=None)
+:canonical: krotov.parallelization.parallel_map
+
+```{autodoc2-docstring} krotov.parallelization.parallel_map
+:parser: myst
+```
+````
+
+`````{py:class} Consumer(task_queue, result_queue, data)
+:canonical: krotov.parallelization.Consumer
+
+Bases: {py:obj}`multiprocessing.Process`
+
+```{autodoc2-docstring} krotov.parallelization.Consumer
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.parallelization.Consumer.__init__
+:parser: myst
+```
+
+````{py:method} run()
+:canonical: krotov.parallelization.Consumer.run
+
+```{autodoc2-docstring} krotov.parallelization.Consumer.run
+:parser: myst
+```
+
+````
+
+`````
+
+````{py:class} FwPropStepTask(i_state, pulse_vals, time_index)
+:canonical: krotov.parallelization.FwPropStepTask
+
+```{autodoc2-docstring} krotov.parallelization.FwPropStepTask
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.parallelization.FwPropStepTask.__init__
+:parser: myst
+```
+
+````
+
+````{py:function} parallel_map_fw_prop_step(shared, values, task_args)
+:canonical: krotov.parallelization.parallel_map_fw_prop_step
+
+```{autodoc2-docstring} krotov.parallelization.parallel_map_fw_prop_step
+:parser: myst
+```
+````

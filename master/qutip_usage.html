@@ -1,0 +1,210 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Using Krotov with QuTiP &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="_static/mycss.css" type="text/css" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "macros": {"tr": "\\operatorname{tr}", "diag": "\\operatorname{diag}", "abs": "\\operatorname{abs}", "pop": "\\operatorname{pop}", "ee": "\\text{e}", "ii": "\\text{i}", "aux": "\\text{aux}", "opt": "\\text{opt}", "tgt": "\\text{tgt}", "init": "\\text{init}", "lab": "\\text{lab}", "rwa": "\\text{rwa}", "bra": ["\\langle#1\\vert", 1], "ket": ["\\vert#1\\rangle", 1], "Bra": ["\\left\\langle#1\\right\\vert", 1], "Braket": ["\\left\\langle #1\\vphantom{#2} \\mid #2\\vphantom{#1}\\right\\rangle", 2], "ketbra": ["\\vert#1\\rangle\\!\\langle#2\\vert", 2], "Ket": ["\\left\\vert#1\\right\\rangle", 1], "mat": ["\\mathbf{#1}", 1], "op": ["\\hat{#1}", 1], "Op": ["\\hat{#1}", 1], "dd": "\\,\\text{d}", "daggered": "^{\\dagger}", "transposed": "^{\\text{T}}", "Liouville": "\\mathcal{L}", "DynMap": "\\mathcal{E}", "identity": "\\mathbf{1}", "Norm": ["\\left\\lVert#1\\right\\rVert", 1], "norm": ["\\lVert#1\\rVert", 1], "Abs": ["\\left\\vert#1\\right\\vert", 1], "avg": ["\\langle#1\\rangle", 1], "Avg": ["\\left\\langle#1\\right\\rangle", 1], "AbsSq": ["\\left\\vert#1\\right\\vert^2", 1], "Re": "\\operatorname{Re}", "Im": "\\operatorname{Im}", "Real": "\\mathbb{R}", "Complex": "\\mathbb{C}", "Integer": "\\mathbb{N}"}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Other Optimization Methods" href="other_methods.html" />
+    <link rel="prev" title="Krotov’s Method" href="krotovs_method.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="apidocs/krotov/krotov.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="index.html">Docs</a> &raquo;</li>
+        
+      <li>Using Krotov with QuTiP</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="using-krotov-with-qutip">
+<span id="id1"></span><h1>Using Krotov with QuTiP<a class="headerlink" href="#using-krotov-with-qutip" title="Link to this heading"></a></h1>
+<p>The <a class="reference internal" href="apidocs/krotov/krotov.html#module-krotov" title="krotov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov</span></code></a> package is designed around <a class="reference external" href="https://qutip.org">QuTiP</a>, the “Quantum Toolbox in Python”. This means that all operators and states are expressed as <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> quantum objects. The <a class="reference internal" href="apidocs/krotov/krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> interface for Krotov’s optimization method is closely linked to the interface of QuTiP’s central <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">mesolve()</span></code></a> routine for simulating the system dynamics of a closed or open quantum system. In particular, when setting up an optimization, the (time-dependent) system Hamiltonian should be represented by a nested list. That is, a Hamiltonian of the form <span class="math notranslate nohighlight">\(\Op{H} = \Op{H}_0 + \epsilon(t) \Op{H}_1\)</span> is represented as <code class="docutils literal notranslate"><span class="pre">H</span> <span class="pre">=</span> <span class="pre">[H0,</span> <span class="pre">[H1,</span> <span class="pre">eps]]</span></code> where <code class="docutils literal notranslate"><span class="pre">H0</span></code> and <code class="docutils literal notranslate"><span class="pre">H1</span></code> are <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Qobj</span></code></a> operators, and <code class="docutils literal notranslate"><span class="pre">eps</span></code> is a function with signature <code class="docutils literal notranslate"><span class="pre">eps(t,</span> <span class="pre">args)</span></code> or <code class="docutils literal notranslate"><span class="pre">eps(t,</span> <span class="pre">**kwargs)</span></code>, or an array of control values with the length of the time grid (<code class="docutils literal notranslate"><span class="pre">tlist</span></code> parameter in <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">mesolve()</span></code></a>). The operator can depend on multiple controls, resulting in expressions of the form <code class="docutils literal notranslate"><span class="pre">H</span> <span class="pre">=</span> <span class="pre">[H0,</span> <span class="pre">[H1,</span> <span class="pre">eps1],</span> <span class="pre">[H2,</span> <span class="pre">eps2],</span> <span class="pre">...]</span></code>.</p>
+<p>The central routine provided by the <a class="reference internal" href="apidocs/krotov/krotov.html#module-krotov" title="krotov"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov</span></code></a> package is <a class="reference internal" href="apidocs/krotov/krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>. It takes as input a list of objectives, each of which is an instance of <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective" title="krotov.objectives.Objective"><code class="xref py py-class docutils literal notranslate"><span class="pre">Objective</span></code></a>. Each objective has an <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_state</span></code></a>, which is a <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">qutip.Qobj</span></code></a> representing a Hilbert space state or density matrix, a <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.target" title="krotov.objectives.Objective.target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">target</span></code></a> (usually the target state that the <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.initial_state" title="krotov.objectives.Objective.initial_state"><code class="xref py py-attr docutils literal notranslate"><span class="pre">initial_state</span></code></a> should evolve into when the objective is fulfilled), and a Hamiltonian <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a> in the nested-list format described above. For dissipative dynamics, <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.H" title="krotov.objectives.Objective.H"><code class="xref py py-attr docutils literal notranslate"><span class="pre">H</span></code></a> should be a Liouvillian, which can be obtained from the Hamiltonian and a set of Lindblad operators via <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.liouvillian" title="krotov.objectives.liouvillian"><code class="xref py py-func docutils literal notranslate"><span class="pre">krotov.objectives.liouvillian()</span></code></a>. The Liouvillian again is in nested list format to express time dependencies. Alternatively, each objective could also directly include a list <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.c_ops" title="krotov.objectives.Objective.c_ops"><code class="xref py py-attr docutils literal notranslate"><span class="pre">c_ops</span></code></a> of collapse (Lindblad) operators, where each collapse operator is a <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/quantumobject.html#qutip.core.qobj.Qobj" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Qobj</span></code></a> operator. However, this only makes sense if the time propagation routine takes the collapse operators into account explicitly, such as in the Monte Carlo <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mcsolve.mcsolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">mcsolve()</span></code></a>. Otherwise, the use of <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.c_ops" title="krotov.objectives.Objective.c_ops"><code class="xref py py-attr docutils literal notranslate"><span class="pre">c_ops</span></code></a> is strongly discouraged.</p>
+<p>If the control function (<code class="docutils literal notranslate"><span class="pre">eps</span></code> in the above example) relies on static parameters, a dict <code class="docutils literal notranslate"><span class="pre">args</span></code> with the values of these parameters can be specified via the <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code> argument in <a class="reference internal" href="apidocs/krotov/krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>. See <a class="reference internal" href="howto.html#howto-use-args"><span class="std std-ref">How to use args in time-dependent control fields</span></a>.</p>
+<p>The control may also be in QuTiP’s string format, or any other <code class="docutils literal notranslate"><span class="pre">qutip.Coefficient</span></code>, see <a class="reference external" href="https://qutip.readthedocs.io/en/stable/guide/dynamics/dynamics-time.html">QuTiP’s documentation on time dependence</a>. This allows optimizing an existing system without rewriting its Hamiltonian. The string is also the key for the <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">qutip</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">krotov</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">eps</span> <span class="o">=</span> <span class="s1">'E0 * sin(pi * t / 5)**2'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">H</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">qutip</span><span class="o">.</span><span class="n">sigmaz</span><span class="p">(),</span> <span class="p">[</span><span class="n">qutip</span><span class="o">.</span><span class="n">sigmax</span><span class="p">(),</span> <span class="n">eps</span><span class="p">]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">objective</span> <span class="o">=</span> <span class="n">krotov</span><span class="o">.</span><span class="n">Objective</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">initial_state</span><span class="o">=</span><span class="n">qutip</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">target</span><span class="o">=</span><span class="n">qutip</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">H</span><span class="o">=</span><span class="n">H</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">krotov</span><span class="o">.</span><span class="n">optimize_pulses</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="n">objective</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">pulse_options</span><span class="o">=</span><span class="p">{</span>
+<span class="gp">... </span>        <span class="n">eps</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">lambda_a</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">update_shape</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">{</span><span class="s1">'E0'</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">})</span>
+<span class="gp">... </span>    <span class="p">},</span>
+<span class="gp">... </span>    <span class="n">tlist</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span>
+<span class="gp">... </span>    <span class="n">propagator</span><span class="o">=</span><span class="s1">'auto'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">chi_constructor</span><span class="o">=</span><span class="n">krotov</span><span class="o">.</span><span class="n">functionals</span><span class="o">.</span><span class="n">chis_ss</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">iter_stop</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p>If the same string occurs more than once in the Hamiltonian, or in the Hamiltonians of different objectives, it is a single control. For independent controls with the same guess, convert the string with <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/time_dep.html#qutip.core.coefficient.coefficient" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.coefficient()</span></code></a>, separately for each control. As for an array, the key for a <code class="docutils literal notranslate"><span class="pre">qutip.Coefficient</span></code> in the <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code> is <code class="docutils literal notranslate"><span class="pre">id(eps)</span></code>.</p>
+<p>In order to simulate the dynamics of the guess control, you can use <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Objective.mesolve()</span></code></a>, which delegates to <a class="reference external" href="https://qutip.readthedocs.io/en/stable/apidoc/solver.html#qutip.solver.mesolve.mesolve" title="(in QuTiP: Quantum Toolbox in Python v5.4)"><code class="xref py py-func docutils literal notranslate"><span class="pre">qutip.mesolve()</span></code></a>. There is also a related method <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.propagate" title="krotov.objectives.Objective.propagate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Objective.propagate()</span></code></a> that uses a different sampling of the control values, see <a class="reference internal" href="apidocs/krotov/krotov.propagators.html#module-krotov.propagators" title="krotov.propagators"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a>.</p>
+<p>The optimization routine will automatically extract all controls that it can find in the objectives, and iteratively calculate updates to all controls in order to meet all <code class="docutils literal notranslate"><span class="pre">objectives</span></code> simultaneously. The result of the optimization will be in the returned <a class="reference internal" href="apidocs/krotov/krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> object, with a list of the optimized controls in <a class="reference internal" href="apidocs/krotov/krotov.result.html#krotov.result.Result.optimized_controls" title="krotov.result.Result.optimized_controls"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimized_controls</span></code></a>. The <a class="reference internal" href="apidocs/krotov/krotov.result.html#krotov.result.Result.optimized_objectives" title="krotov.result.Result.optimized_objectives"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optimized_objectives</span></code></a> property contains a copy of the objectives with the <a class="reference internal" href="apidocs/krotov/krotov.result.html#krotov.result.Result.optimized_controls" title="krotov.result.Result.optimized_controls"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimized_controls</span></code></a> plugged into the Hamiltonian or Liouvillian and/or collapse operators. The dynamics under the optimized controls can then again be simulated through <a class="reference internal" href="apidocs/krotov/krotov.objectives.html#krotov.objectives.Objective.mesolve" title="krotov.objectives.Objective.mesolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Objective.mesolve()</span></code></a>.</p>
+<p>While the guess controls that are in the <code class="docutils literal notranslate"><span class="pre">objectives</span></code> on input may be functions, strings, or an array of control values on the time grid, the output <a class="reference internal" href="apidocs/krotov/krotov.result.html#krotov.result.Result.optimized_controls" title="krotov.result.Result.optimized_controls"><code class="xref py py-attr docutils literal notranslate"><span class="pre">optimized_controls</span></code></a> will always be an array of control values.</p>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="krotovs_method.html" class="btn btn-neutral float-left" title="Krotov’s Method" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="other_methods.html" class="btn btn-neutral float-right" title="Other Optimization Methods" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

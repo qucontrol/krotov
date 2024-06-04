@@ -1,0 +1,13 @@
+---
+orphan: true
+---
+
+# {py:mod}`krotov._dynamics`
+
+```{py:module} krotov._dynamics
+```
+
+```{autodoc2-docstring} krotov._dynamics
+:parser: myst
+:allowtitles:
+```

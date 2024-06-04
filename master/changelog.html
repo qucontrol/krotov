@@ -1,0 +1,349 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Changelog &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="_static/mycss.css" type="text/css" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Credits" href="authors.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="apidocs/krotov/krotov.html">API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="authors.html">Credits</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Changelog</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#unreleased">Unreleased</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v1-3-0-2024-06-03">v1.3.0 - 2024-06-03</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v1-2-1-2021-01-13">v1.2.1 - 2021-01-13</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v1-2-0-2020-08-17">v1.2.0 - 2020-08-17</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v1-1-0-2020-03-24">v1.1.0 - 2020-03-24</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v1-0-0-2019-12-16">v1.0.0 - 2019-12-16</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-5-0-2019-12-04">v0.5.0 - 2019-12-04</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-4-1-2019-10-11">v0.4.1 - 2019-10-11</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-4-0-2019-10-08">v0.4.0 - 2019-10-08</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-3-0-2019-03-01">v0.3.0 - 2019-03-01</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-2-0-2019-02-14">v0.2.0 - 2019-02-14</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#v0-1-0-2018-12-24">v0.1.0 - 2018-12-24</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="index.html">Docs</a> &raquo;</li>
+        
+      <li>Changelog</li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="changelog">
+<h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading"></a></h1>
+<p>All notable changes to this project will be documented in this file.</p>
+<p>The format is based on <a class="reference external" href="https://keepachangelog.com/en/1.0.0/">Keep a Changelog</a>, and this project adheres to <a class="reference external" href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<section id="unreleased">
+<h2><a class="reference external" href="https://github.com/qucontrol/krotov/compare/v1.3.0..HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Removed: Support for QuTiP 4. The package now requires QuTiP 5.1 or later. Result files that were written with <code class="docutils literal notranslate"><span class="pre">Result.dump</span></code> under QuTiP 4 cannot be loaded. See the <a class="reference external" href="https://qutip.readthedocs.io/en/stable/changelog.html">QuTiP changelog</a> for how to adapt your own code to QuTiP 5. [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Removed: Support for Python 3.7 through 3.10. The minimum supported Python version is now Python 3.11.</p></li>
+<li><p>Removed: <code class="docutils literal notranslate"><span class="pre">krotov.objectives.FIX_QUTIP_932</span></code>. The underlying QuTiP issue is resolved, so that code setting this variable can simply be deleted. [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Changed: The package requires at least <code class="docutils literal notranslate"><span class="pre">numpy</span></code> 1.26 and <code class="docutils literal notranslate"><span class="pre">scipy</span></code> 1.12 [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Changed: <code class="docutils literal notranslate"><span class="pre">Objective.mesolve</span></code> converts array controls to a piecewise-constant QuTiP <code class="docutils literal notranslate"><span class="pre">Coefficient</span></code> on all platforms. The <code class="docutils literal notranslate"><span class="pre">options</span></code> keyword argument must now be a dict, as for <code class="docutils literal notranslate"><span class="pre">qutip.mesolve</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Changed: <code class="docutils literal notranslate"><span class="pre">Objective.propagate</span></code> returns a QuTiP 5 <code class="docutils literal notranslate"><span class="pre">Result</span></code> object [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Changed: The documentation is now written in Markdown, and the page names no longer start with a number</p></li>
+<li><p>Changed: With Python 3.14 and later, multi-process parallelization on Linux no longer “forks” the current process by default, so that functions defined in a notebook or as a <code class="docutils literal notranslate"><span class="pre">lambda</span></code> may fail to transfer to the subprocesses. Call <code class="docutils literal notranslate"><span class="pre">krotov.parallelization.set_parallelization(start_method='fork')</span></code> for the earlier behavior [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Changed: After a keyboard interrupt (<code class="docutils literal notranslate"><span class="pre">Ctrl-C</span></code>, or “Interrupt Kernel” in a Jupyter notebook), <code class="docutils literal notranslate"><span class="pre">optimize_pulses</span></code> returns the <code class="docutils literal notranslate"><span class="pre">Result</span></code> from the last completed iteration, with the <code class="docutils literal notranslate"><span class="pre">message</span></code> <code class="docutils literal notranslate"><span class="pre">&quot;Interrupted</span> <span class="pre">by</span> <span class="pre">user&quot;</span></code>, instead of raising a <code class="docutils literal notranslate"><span class="pre">KeyboardInterrupt</span></code>. Thus, the code after the optimization now runs also after an interrupt. To stop a script, check <code class="docutils literal notranslate"><span class="pre">result.message</span></code>. Interrupting before the end of the initial forward propagation still raises a <code class="docutils literal notranslate"><span class="pre">KeyboardInterrupt</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/128">#128</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/150">#150</a>]</p></li>
+<li><p>Added: Support for Python 3.13, 3.14, and 3.15 [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Added: Propagators that hold their state while stepping through the time grid, with the methods <code class="docutils literal notranslate"><span class="pre">'cheby'</span></code>, <code class="docutils literal notranslate"><span class="pre">'taylor'</span></code>, <code class="docutils literal notranslate"><span class="pre">'expm'</span></code>, and <code class="docutils literal notranslate"><span class="pre">'qutip'</span></code>. Use these by passing the name of a method, or <code class="docutils literal notranslate"><span class="pre">'auto'</span></code>, as <code class="docutils literal notranslate"><span class="pre">propagator</span></code> to <code class="docutils literal notranslate"><span class="pre">optimize_pulses</span></code> and <code class="docutils literal notranslate"><span class="pre">Objective.propagate</span></code>. This reduces the runtime of an optimization by an order of magnitude compared to <code class="docutils literal notranslate"><span class="pre">propagator=krotov.propagators.expm</span></code> for typical systems. Propagator functions continue to work as before [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/119">#119</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/136">#136</a>]</p></li>
+<li><p>Added: <code class="docutils literal notranslate"><span class="pre">krotov.propagators.init_prop</span></code> and the abstract base class <code class="docutils literal notranslate"><span class="pre">PWCPropagator</span></code> for stepping through a propagation manually, and for implementing custom propagation methods [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/119">#119</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/136">#136</a>]</p></li>
+<li><p>Added: Control functions can have the signature <code class="docutils literal notranslate"><span class="pre">f(t,</span> <span class="pre">E0,</span> <span class="pre">...)</span></code> recommended by QuTiP 5, in addition to <code class="docutils literal notranslate"><span class="pre">f(t,</span> <span class="pre">args)</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Added: The controls in the <code class="docutils literal notranslate"><span class="pre">objectives</span></code> can be in QuTiP’s string format, e.g. <code class="docutils literal notranslate"><span class="pre">'E0</span> <span class="pre">*</span> <span class="pre">sin(t)'</span></code>, or any other <code class="docutils literal notranslate"><span class="pre">qutip.Coefficient</span></code> object [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/2">#2</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/148">#148</a>]</p></li>
+<li><p>Added: Amplitude constraints, e.g., for a control that must be positive or within given limits, by using a <code class="docutils literal notranslate"><span class="pre">krotov.parameterizations.ParameterizedAmplitude</span></code> in the Hamiltonian. This also allows for a non-linear coupling to a control [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/23">#23</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/149">#149</a>]</p></li>
+<li><p>Fixed: <code class="docutils literal notranslate"><span class="pre">Objective.mesolve</span></code> ignored the <code class="docutils literal notranslate"><span class="pre">c_ops</span></code> argument on Windows and macOS [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/135">#135</a>]</p></li>
+<li><p>Fixed: <code class="docutils literal notranslate"><span class="pre">krotov.mu.derivative_wrt_pulse</span></code> did not return the commutator for a Hamiltonian in combination with density matrices [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/136">#136</a>]</p></li>
+<li><p>Fixed: <code class="docutils literal notranslate"><span class="pre">krotov.info_hooks.print_debug_information</span></code> crashed for a list of propagators [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/136">#136</a>]</p></li>
+<li><p>Fixed: <code class="docutils literal notranslate"><span class="pre">optimize_pulses</span></code> raised a <code class="docutils literal notranslate"><span class="pre">ZeroDivisionError</span></code> if a state returned by the <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> was zero, e.g., with <code class="docutils literal notranslate"><span class="pre">krotov.functionals.chis_ss</span></code> for an initial state that evolves into a state orthogonal to its <code class="docutils literal notranslate"><span class="pre">target</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/137">#137</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/143">#143</a>]</p></li>
+<li><p>Fixed: The second-order update with a propagator function raised an exception for density matrices of composite systems [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/138">#138</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/144">#144</a>]</p></li>
+<li><p>Fixed: A control function that occurs in several terms of a Hamiltonian was treated as several independent controls if an earlier term contained an array as a control. Also, if the control was a method of an object, <code class="docutils literal notranslate"><span class="pre">extract_controls_mapping</span></code> found only one of the terms [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/139">#139</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/145">#145</a>]</p></li>
+<li><p>Fixed: <code class="docutils literal notranslate"><span class="pre">krotov.objectives.ensemble_objectives</span></code> dropped custom attributes such as <code class="docutils literal notranslate"><span class="pre">weight</span></code>. This changes the result of an ensemble optimization with weighted objectives. Delete the attribute from the new objectives to get the earlier behavior [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/140">#140</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/146">#146</a>]</p></li>
+<li><p>Fixed: The objectives in <code class="docutils literal notranslate"><span class="pre">Result.optimized_objectives</span></code> and from <code class="docutils literal notranslate"><span class="pre">Result.objectives_with_controls</span></code> did not have custom attributes such as <code class="docutils literal notranslate"><span class="pre">weight</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/140">#140</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/146">#146</a>]</p></li>
+<li><p>Fixed: <code class="docutils literal notranslate"><span class="pre">krotov.conversions.discretize</span></code> modified the global warning filters, so that any later <code class="docutils literal notranslate"><span class="pre">ComplexWarning</span></code> was raised as an exception [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/141">#141</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/147">#147</a>]</p></li>
+<li><p>Fixed: When <code class="docutils literal notranslate"><span class="pre">optimize_pulses</span></code> ended with an exception, low-level numerical libraries remained limited to a single thread [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/128">#128</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/150">#150</a>]</p></li>
+<li><p>Fixed: With <code class="docutils literal notranslate"><span class="pre">krotov.parallelization.parallel_map_fw_prop_step</span></code>, a script could hang at exit if the optimization ended with an exception or an interrupt [<a class="reference external" href="https://github.com/qucontrol/krotov/pull/150">#150</a>]</p></li>
+<li><p>Fixed: On Linux, with <code class="docutils literal notranslate"><span class="pre">threadpoolctl</span></code> 3.6 or earlier, <code class="docutils literal notranslate"><span class="pre">optimize_pulses</span></code> often ignored a keyboard interrupt when using the <code class="docutils literal notranslate"><span class="pre">krotov.propagators.expm</span></code> propagator [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/128">#128</a>, <a class="reference external" href="https://github.com/qucontrol/krotov/pull/150">#150</a>]</p></li>
+</ul>
+</section>
+<section id="v1-3-0-2024-06-03">
+<span id="v130---2024-06-03"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v1.3.0">v1.3.0</a> - 2024-06-03<a class="headerlink" href="#v1-3-0-2024-06-03" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fixed: <code class="docutils literal notranslate"><span class="pre">∫gₐdt</span></code> and total functional were reported incorrectly [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/96">#96</a>] (thanks to <a class="reference external" href="https://github.com/daviehh">&#64;daviehh</a>)</p></li>
+<li><p>Fixed: Restrict <code class="docutils literal notranslate"><span class="pre">qutip</span></code> to version 4. Support for <code class="docutils literal notranslate"><span class="pre">qutip</span> <span class="pre">5.0</span></code> will be added in a later release</p></li>
+<li><p>Changed: Dropped support for Python 3.5 and Python 3.6</p></li>
+<li><p>Changed: The documentation will no longer be provided in PDF format</p></li>
+<li><p>Changed: Development is now organized around <a class="reference external" href="https://hatch.pypa.io/latest/">hatch</a> instead of <a class="reference external" href="https://tox.wiki/en/latest/">tox</a></p></li>
+</ul>
+</section>
+<section id="v1-2-1-2021-01-13">
+<span id="v121---2021-01-13"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v1.2.1">v1.2.1</a> - 2021-01-13<a class="headerlink" href="#v1-2-1-2021-01-13" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fixed: Crash when initializing discretized numpy-array controls [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/79">#79</a>] (thanks to <a class="reference external" href="https://github.com/loganbvh">&#64;loganbvh</a>)</p></li>
+<li><p>Fixed: Corrected definition of co-states in Dissipative Qubit Reset example [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/80">#80</a>] (thanks to <a class="reference external" href="https://www.bifi.es/~acastro/">Alberto Castro</a>)</p></li>
+<li><p>Changed: Switched Testing and Documentation deployment from Travis to Github Actions [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/82">#82</a>]</p></li>
+</ul>
+</section>
+<section id="v1-2-0-2020-08-17">
+<span id="v120---2020-08-17"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v1.2.0">v1.2.0</a> - 2020-08-17<a class="headerlink" href="#v1-2-0-2020-08-17" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added: <code class="docutils literal notranslate"><span class="pre">via_midpoints</span></code> argument to <code class="docutils literal notranslate"><span class="pre">krotov.conversions.discretize</span></code> function</p></li>
+<li><p>Changed: Controls and update shapes are now discretized in a way that ensures numerical stability [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/74">#74</a>] (thanks to <a class="reference external" href="https://github.com/zachmanson">&#64;zachmanson</a>)</p></li>
+<li><p>Changed: Replaced <code class="docutils literal notranslate"><span class="pre">uniseg</span></code> dependency with <code class="docutils literal notranslate"><span class="pre">grapheme</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/76">#76</a>]</p></li>
+</ul>
+<p>Note: due to the changes in the time discretization of the controls and update shapes, this version will generally not reproduce optimization results from previous versions to machine precision.</p>
+</section>
+<section id="v1-1-0-2020-03-24">
+<span id="v110---2020-03-24"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v1.1.0">v1.1.0</a> - 2020-03-24<a class="headerlink" href="#v1-1-0-2020-03-24" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added: Support for Python 3.8</p></li>
+<li><p>Added: Support for QuTiP 4.5.0</p></li>
+<li><p>Added: Support for parallelization with <a class="reference external" href="https://loky.readthedocs.io/">loky</a> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/72">#72</a>]</p></li>
+<li><p>Added: <code class="docutils literal notranslate"><span class="pre">krotov.parallelization.set_parallelization</span></code> function</p></li>
+<li><p>Added: <code class="docutils literal notranslate"><span class="pre">krotov.parallelization.parallel_map</span></code> function (improved implementation of QuTiP’s <code class="docutils literal notranslate"><span class="pre">parallel_map</span></code>)</p></li>
+<li><p>Added: Ability to use <a class="reference external" href="https://github.com/joblib/threadpoolctl">threadpoolctl</a> to limit unwanted threading</p></li>
+<li><p>Added: <code class="docutils literal notranslate"><span class="pre">limit_thread_pool</span></code> option to <code class="docutils literal notranslate"><span class="pre">krotov.optimize_pulses</span></code></p></li>
+<li><p>Changed: <code class="docutils literal notranslate"><span class="pre">krotov.propagators.expm</span></code> now guarantees single-threaded execution</p></li>
+</ul>
+</section>
+<section id="v1-0-0-2019-12-16">
+<span id="v100---2019-12-16"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v1.0.0">v1.0.0</a> - 2019-12-16<a class="headerlink" href="#v1-0-0-2019-12-16" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Changed: Citation info now points to <a class="reference external" href="https://scipost.org/SciPostPhys.7.6.080">SciPost paper</a> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/61">#61</a>]</p></li>
+<li><p>Added: parameters <code class="docutils literal notranslate"><span class="pre">col_formats</span></code> and <code class="docutils literal notranslate"><span class="pre">col_headers</span></code> to customize the output of <code class="docutils literal notranslate"><span class="pre">krotov.info_hooks.print_table</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/65">#65</a>]</p></li>
+<li><p>Added: info-hooks now have access to the additional arguments <code class="docutils literal notranslate"><span class="pre">propagator</span></code>, <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code>, <code class="docutils literal notranslate"><span class="pre">mu</span></code>, <code class="docutils literal notranslate"><span class="pre">sigma</span></code>, <code class="docutils literal notranslate"><span class="pre">iter_start</span></code>, and <code class="docutils literal notranslate"><span class="pre">iter_stop</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/66">#66</a>]</p></li>
+<li><p>Added: parameter <code class="docutils literal notranslate"><span class="pre">keep_original_objectives</span></code> to <code class="docutils literal notranslate"><span class="pre">krotov.objectives.ensemble_objectives</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/67">#67</a>]</p></li>
+<li><p>Added: “Related Software” in the documentation</p></li>
+<li><p>Changed: Documentation is now hosted on <a class="reference external" href="https://qucontrol.github.io/krotov">gh-pages</a> and deployed by <a class="reference external" href="https://drdoctr.github.io">Doctr</a> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/68">#68</a>]</p></li>
+</ul>
+</section>
+<section id="v0-5-0-2019-12-04">
+<span id="v050---2019-12-04"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v0.5.0">v0.5.0</a> - 2019-12-04<a class="headerlink" href="#v0-5-0-2019-12-04" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Changed: Documentation now contains all information from https://arxiv.org/abs/1902.11284v5</p></li>
+<li><p>Added: Allow to pass <code class="docutils literal notranslate"><span class="pre">args</span></code> to time-dependent control functions [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/56">#56</a>] (thanks to <a class="reference external" href="https://github.com/timohillmann">&#64;timohillmann</a>)</p></li>
+<li><p>Changed: Renamed <code class="docutils literal notranslate"><span class="pre">krotov.structural_conversions</span></code> to <code class="docutils literal notranslate"><span class="pre">krotov.conversions</span></code></p></li>
+<li><p>Fixed: Crash when <code class="docutils literal notranslate"><span class="pre">krotov.optimize_pulses</span></code> is called with <code class="docutils literal notranslate"><span class="pre">iter_stop=0</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/58">#58</a>]</p></li>
+<li><p>Added: <code class="docutils literal notranslate"><span class="pre">krotov.result.Result</span></code> is now exposed at the top level of the API, as <code class="docutils literal notranslate"><span class="pre">krotov.Result</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/59">#59</a>] (thanks to <a class="reference external" href="https://github.com/nathanshammah">&#64;nathanshammah</a>)</p></li>
+<li><p>Added: str-representation of <code class="docutils literal notranslate"><span class="pre">krotov.result.Result</span></code> now includes the total running time [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/60">#60</a>] (thanks to <a class="reference external" href="https://github.com/nathanshammah">&#64;nathanshammah</a>)</p></li>
+</ul>
+</section>
+<section id="v0-4-1-2019-10-11">
+<span id="v041---2019-10-11"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v0.4.1">v0.4.1</a> - 2019-10-11<a class="headerlink" href="#v0-4-1-2019-10-11" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Changed: Documentation now contains all information from https://arxiv.org/abs/1902.11284v4 [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/54">#54</a>]</p></li>
+<li><p>Added: a PDF of the documentation is now available at https://github.com/qucontrol/krotov/tree/master/docs/pdf [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/52">#52</a>] (thanks to <a class="reference external" href="https://github.com/TejasAvinashShetty">&#64;TejasAvinashShetty</a>)</p></li>
+</ul>
+</section>
+<section id="v0-4-0-2019-10-08">
+<span id="v040---2019-10-08"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v0.4.0">v0.4.0</a> - 2019-10-08<a class="headerlink" href="#v0-4-0-2019-10-08" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added: Support for Python 3.7</p></li>
+<li><p>Changed: The <code class="docutils literal notranslate"><span class="pre">'shape'</span></code> key in <code class="docutils literal notranslate"><span class="pre">pulse_options</span></code> was renamed to <code class="docutils literal notranslate"><span class="pre">'update_shape'</span></code>, to further avoid confusion between pulse shapes and update shapes.</p></li>
+<li><p>Changed: The <code class="docutils literal notranslate"><span class="pre">.adjoint</span></code> property of <code class="docutils literal notranslate"><span class="pre">Objective</span></code> is now a method</p></li>
+<li><p>Added: Ability to not use QuTiP <code class="docutils literal notranslate"><span class="pre">Qobj</span></code> objects, but arbitrary low-level objects instead.</p></li>
+<li><p>Changed: Printing an <code class="docutils literal notranslate"><span class="pre">Objective</span></code> now uses internal counters and a symbolic notation to identify objects shared between different objectives. [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/43">#43</a>]</p></li>
+<li><p>Changed: <code class="docutils literal notranslate"><span class="pre">gate_objectives</span></code> now takes into account if target states are (reshuffled) basis states and does not create unnecessary new copies.</p></li>
+<li><p>Fixed: Two <code class="docutils literal notranslate"><span class="pre">Objective</span></code> instances that contain numpy arrays as controls can now be compared with <code class="docutils literal notranslate"><span class="pre">==</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/44">#44</a>]</p></li>
+<li><p>Fixed: Custom attributes (such as <code class="docutils literal notranslate"><span class="pre">weight</span></code>) are now preserved when copying an <code class="docutils literal notranslate"><span class="pre">Objective</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/44">#44</a>]</p></li>
+<li><p>Fixed: Calling <code class="docutils literal notranslate"><span class="pre">copy.deepcopy</span></code> on an <code class="docutils literal notranslate"><span class="pre">Objective</span></code> now preserves control functions [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/44">#44</a>]</p></li>
+<li><p>Changed: The <code class="docutils literal notranslate"><span class="pre">Objective.mesolve</span></code> and <code class="docutils literal notranslate"><span class="pre">Objective.propagate</span></code> methods can now receive arguments <code class="docutils literal notranslate"><span class="pre">H</span></code> and <code class="docutils literal notranslate"><span class="pre">c_ops</span></code> to override the respective attributes of the objectives. This make is easier to analyze perform a robustness analysis, where the result of an optimization should be propagated under a perturbed Hamiltonian.</p></li>
+<li><p>Changed: The <code class="docutils literal notranslate"><span class="pre">print_table</span></code> and <code class="docutils literal notranslate"><span class="pre">print_debug_information</span></code> info-hooks now flush their output buffers after each iteration. As a result, when writing to a file, that file can be watched with <code class="docutils literal notranslate"><span class="pre">tail</span> <span class="pre">-f</span></code>.</p></li>
+<li><p>Changed: Redefine <code class="docutils literal notranslate"><span class="pre">tau_vals</span></code> as their complex conjugate, fixing a bug in <code class="docutils literal notranslate"><span class="pre">chis_ss</span></code> and <code class="docutils literal notranslate"><span class="pre">chis_sm</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/46">#46</a>]</p></li>
+<li><p>Fixed: Correctly calculate ∂H/∂ϵ if ϵ occurs in H multiple times [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/47">#47</a>] (thanks to <a class="reference external" href="https://github.com/uiofgh">&#64;uiofgh</a>)</p></li>
+<li><p>Fixed: Correctly calculate ∂H/∂ϵ=0 if the specific ϵ currently being updated does not occur in H [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/48">#48</a>]</p></li>
+<li><p>Added: Method <code class="docutils literal notranslate"><span class="pre">objectives_with_controls</span></code> for <code class="docutils literal notranslate"><span class="pre">Result</span></code> object.</p></li>
+</ul>
+</section>
+<section id="v0-3-0-2019-03-01">
+<span id="v030---2019-03-01"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v0.3.0">v0.3.0</a> - 2019-03-01<a class="headerlink" href="#v0-3-0-2019-03-01" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added: Preprint citation information (<code class="docutils literal notranslate"><span class="pre">krotov.__arxiv__</span></code>, <code class="docutils literal notranslate"><span class="pre">krotov.__citation__</span></code>, <code class="docutils literal notranslate"><span class="pre">krotov.__bibtex__</span></code>)</p></li>
+<li><p>Added: Ability to continue from a previous optimization [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/26">#26</a>]</p></li>
+<li><p>Added: Parameter <code class="docutils literal notranslate"><span class="pre">out</span></code> to <code class="docutils literal notranslate"><span class="pre">print_table</span></code> info-hook</p></li>
+<li><p>Added: Parameter <code class="docutils literal notranslate"><span class="pre">finalize</span></code> to <code class="docutils literal notranslate"><span class="pre">Result.load</span></code></p></li>
+<li><p>Added: Ability to dump optimization result every so many iterations (<code class="docutils literal notranslate"><span class="pre">dump_result</span></code> check-convergence routine)</p></li>
+<li><p>Added: <code class="docutils literal notranslate"><span class="pre">re-entrant</span></code> option for <code class="docutils literal notranslate"><span class="pre">DensityMatrixODEPropagator</span></code></p></li>
+<li><p>Fixed: Discretize controls to float values [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/41">#41</a>]</p></li>
+<li><p>Fixed: Fix overlap for non-Hermitian operators [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/39">#39</a>]</p></li>
+<li><p>Fixed: Interface for passing <code class="docutils literal notranslate"><span class="pre">tau_vals</span></code> to <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/36">#36</a>]</p></li>
+<li><p>Added: function <code class="docutils literal notranslate"><span class="pre">above_value</span></code> for convergence check [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/35">#35</a>]</p></li>
+</ul>
+</section>
+<section id="v0-2-0-2019-02-14">
+<span id="v020---2019-02-14"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v0.2.0">v0.2.0</a> - 2019-02-14<a class="headerlink" href="#v0-2-0-2019-02-14" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added: Implementation of all the standard functionals</p></li>
+<li><p>Added: The <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> receives additional information, including ∫gₐ(t)dt [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/32">#32</a>]</p></li>
+<li><p>Added: Initialization of objectives for gate optimization in Liouville space</p></li>
+<li><p>Added: A new propagator <code class="docutils literal notranslate"><span class="pre">DensityMatrixODEPropagator</span></code> for faster density matrix propagation</p></li>
+<li><p>Added: Support for “stateful” propagators by subclassing from <code class="docutils literal notranslate"><span class="pre">krotov.propagators.Propagator</span></code></p></li>
+<li><p>Changed: more flexibility for parallelization [<a class="reference external" href="https://github.com/qucontrol/krotov/issues/29">#29</a>]</p></li>
+<li><p>Added: Support for the second-order pulse update</p></li>
+<li><p>Changed: The options for the controls (λₐ, update-shape) are now passed through a simplified <code class="docutils literal notranslate"><span class="pre">dict</span></code> interface, instead of a custom <code class="docutils literal notranslate"><span class="pre">PulseOptions</span></code> class.</p></li>
+</ul>
+</section>
+<section id="v0-1-0-2018-12-24">
+<span id="v010---2018-12-24"></span><h2><a class="reference external" href="https://github.com/qucontrol/krotov/releases/tag/v0.1.0">v0.1.0</a> - 2018-12-24<a class="headerlink" href="#v0-1-0-2018-12-24" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Initial release with complete implementation of first-order Krotov’s method</p></li>
+<li><p>Support for state-to-state and gate optimization, for both closed and open systems</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="authors.html" class="btn btn-neutral float-left" title="Credits" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

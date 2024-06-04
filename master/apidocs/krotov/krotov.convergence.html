@@ -1,0 +1,541 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>krotov.convergence &mdash; Krotov 1.3.0+dev (3fd92a1) documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" href="../../_static/mycss.css" type="text/css" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=11b03e4c"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/docs-versions-menu.js?v=2187e224"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "macros": {"tr": "\\operatorname{tr}", "diag": "\\operatorname{diag}", "abs": "\\operatorname{abs}", "pop": "\\operatorname{pop}", "ee": "\\text{e}", "ii": "\\text{i}", "aux": "\\text{aux}", "opt": "\\text{opt}", "tgt": "\\text{tgt}", "init": "\\text{init}", "lab": "\\text{lab}", "rwa": "\\text{rwa}", "bra": ["\\langle#1\\vert", 1], "ket": ["\\vert#1\\rangle", 1], "Bra": ["\\left\\langle#1\\right\\vert", 1], "Braket": ["\\left\\langle #1\\vphantom{#2} \\mid #2\\vphantom{#1}\\right\\rangle", 2], "ketbra": ["\\vert#1\\rangle\\!\\langle#2\\vert", 2], "Ket": ["\\left\\vert#1\\right\\rangle", 1], "mat": ["\\mathbf{#1}", 1], "op": ["\\hat{#1}", 1], "Op": ["\\hat{#1}", 1], "dd": "\\,\\text{d}", "daggered": "^{\\dagger}", "transposed": "^{\\text{T}}", "Liouville": "\\mathcal{L}", "DynMap": "\\mathcal{E}", "identity": "\\mathbf{1}", "Norm": ["\\left\\lVert#1\\right\\rVert", 1], "norm": ["\\lVert#1\\rVert", 1], "Abs": ["\\left\\vert#1\\right\\vert", 1], "avg": ["\\langle#1\\rangle", 1], "Avg": ["\\left\\langle#1\\right\\rangle", 1], "AbsSq": ["\\left\\vert#1\\right\\vert^2", 1], "Re": "\\operatorname{Re}", "Im": "\\operatorname{Im}", "Real": "\\mathbb{R}", "Complex": "\\mathbb{C}", "Integer": "\\mathbb{N}"}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="krotov.conversions" href="krotov.conversions.html" />
+    <link rel="prev" title="krotov._dynamics" href="krotov._dynamics.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+  <a href="../../index.html" class="icon icon-home">
+    Krotov
+  </a>
+
+  <div class="version">
+    v1.3.0+dev
+  </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../overview.html">Krotov Python Package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../features.html">Features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../examples.html">Examples</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How-to Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../howto.html">How-Tos</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../krotovs_method.html">Krotov’s Method</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../qutip_usage.html">Using Krotov with QuTiP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../other_methods.html">Other Optimization Methods</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../related_software.html">Related Software</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="krotov.html">API</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#classes">Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="krotov.html#functions">Functions</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="krotov.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="krotov._dynamics.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov._dynamics</span></code></a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#module-contents">Module Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.conversions.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.conversions</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.functionals.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.functionals</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.info_hooks.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.info_hooks</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.mu.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.mu</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.objectives.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.objectives</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.optimize.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.optimize</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parallelization.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parallelization</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.parameterizations.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.parameterizations</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.propagators.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.propagators</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.result.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.result</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.second_order.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.second_order</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="krotov.shapes.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.shapes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../bibliography.html">References</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../authors.html">Credits</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../changelog.html">Changelog</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Krotov</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div role="navigation" aria-label="breadcrumbs navigation">
+
+  <ul class="wy-breadcrumbs">
+    
+      <li><a href="../../index.html">Docs</a> &raquo;</li>
+        
+          <li><a href="krotov.html">API</a> &raquo;</li>
+        
+      <li><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></li>
+    
+    
+      <li class="wy-breadcrumbs-aside">
+        
+            
+        
+      </li>
+    
+  </ul>
+
+  
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="module-krotov.convergence">
+<span id="krotov-convergence"></span><h1><a class="reference internal" href="#module-krotov.convergence" title="krotov.convergence"><code class="xref py py-mod docutils literal notranslate"><span class="pre">krotov.convergence</span></code></a><a class="headerlink" href="#module-krotov.convergence" title="Link to this heading"></a></h1>
+<p>Routines for <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> in <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> function may be used to determine whether an optimization
+is converged, and thus can be stopped before the maximum number of iterations
+(<code class="docutils literal notranslate"><span class="pre">iter_stop</span></code>) is reached. A function suitable for <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> must
+receive a <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> object, and return a value that evaluates as <code class="docutils literal notranslate"><span class="pre">True</span></code>
+or <code class="docutils literal notranslate"><span class="pre">False</span></code> in a Boolean context, indicating whether the optimization has
+converged or not.</p>
+<p>The <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> object that the <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> function receives as
+an argument will be up-to-date for the current iteration. That is, it will
+already contain the current values from the <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> of
+<a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> in <a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a>, the current
+<a class="reference internal" href="krotov.result.html#krotov.result.Result.tau_vals" title="krotov.result.Result.tau_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.tau_vals</span></code></a>, etc. The <a class="reference internal" href="krotov.result.html#krotov.result.Result.optimized_controls" title="krotov.result.Result.optimized_controls"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.optimized_controls</span></code></a> attribute
+will contain the current optimized pulses (defined on the intervals of
+<a class="reference internal" href="krotov.result.html#krotov.result.Result.tlist" title="krotov.result.Result.tlist"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.tlist</span></code></a>).</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> function must not modify the <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> object it
+receives in any way. The proper place for custom modifications after each
+iteration in <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> is through the <code class="docutils literal notranslate"><span class="pre">modify_params_after_iter</span></code>
+routine (e.g., dynamically adjusting <span class="math notranslate nohighlight">\(\lambda_a\)</span> if convergence is too slow or
+pulse updates are too large).</p>
+<p>It is recommended that a <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> function returns <code class="docutils literal notranslate"><span class="pre">None</span></code> (which is
+<code class="docutils literal notranslate"><span class="pre">False</span></code> in a Boolean context) if the optimization has not yet converged. If the
+optimization has converged, <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> should return a message string
+(which is <code class="docutils literal notranslate"><span class="pre">True</span></code> in a Boolean context). The returned string will be included in
+the final <a class="reference internal" href="krotov.result.html#krotov.result.Result.message" title="krotov.result.Result.message"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.message</span></code></a>.</p>
+<p>A typical usage for <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> is ending the optimization when the
+error falls below a specified limit. Such a <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> function can be
+generated by <a class="reference internal" href="#krotov.convergence.value_below" title="krotov.convergence.value_below"><code class="xref py py-func docutils literal notranslate"><span class="pre">value_below()</span></code></a>. Often, this “error” is the value of the
+functional <span class="math notranslate nohighlight">\(J_T\)</span>. However, it is up to the user to ensure that the explicit
+value of <span class="math notranslate nohighlight">\(J_T\)</span> can be calculated; <span class="math notranslate nohighlight">\(J_T\)</span> in Krotov’s method is completely
+implicit, and enters the optimization only indirectly via the <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code>
+passed to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>. A specific <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> implies the
+minimization of the functional <span class="math notranslate nohighlight">\(J_T\)</span> from which <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code> was derived.
+A convergence check based on the <em>explicit</em> value of <span class="math notranslate nohighlight">\(J_T\)</span> can be realized by
+passing an <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> that returns the value of <span class="math notranslate nohighlight">\(J_T\)</span>. This value is then
+stored in <a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a>, which is where <a class="reference internal" href="#krotov.convergence.value_below" title="krotov.convergence.value_below"><code class="xref py py-func docutils literal notranslate"><span class="pre">value_below()</span></code></a> looks
+for it.</p>
+<p>An <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> could also calculate and return an arbitrary measure of
+<em>success</em>, not related to <span class="math notranslate nohighlight">\(J_T\)</span> (e.g., a fidelity, or a concurrence). Since we
+expect the optimization (the minimization of <span class="math notranslate nohighlight">\(J_T\)</span>) to maximize a fidelity, a
+convergence check might want to look at whether the calculated value is <em>above</em>
+some threshold. This can be done via <a class="reference internal" href="#krotov.convergence.value_above" title="krotov.convergence.value_above"><code class="xref py py-func docutils literal notranslate"><span class="pre">value_above()</span></code></a>.</p>
+<p>In addition to looking at the <em>value</em> of some figure of merit, one might want
+to stop the optimization when there is an insufficient improvement between
+iterations. The <a class="reference internal" href="#krotov.convergence.delta_below" title="krotov.convergence.delta_below"><code class="xref py py-func docutils literal notranslate"><span class="pre">delta_below()</span></code></a> function generates a <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code>
+function for this purpose. Multiple convergence conditions (“stop optimization
+when <span class="math notranslate nohighlight">\(J_T\)</span> reaches <span class="math notranslate nohighlight">\(10^{-5}\)</span>, or if <span class="math notranslate nohighlight">\(\Delta J_T &lt; 10^{-6}\)</span>”) can be defined via
+<a class="reference internal" href="#krotov.convergence.Or" title="krotov.convergence.Or"><code class="xref py py-func docutils literal notranslate"><span class="pre">Or()</span></code></a>.</p>
+<p>While Krotov’s method is guaranteed to monotonically converge in the continuous
+limit, this no longer strictly holds when time is discretized (in particular if
+<span class="math notranslate nohighlight">\(\lambda_a\)</span> is too small). You can use <a class="reference internal" href="#krotov.convergence.check_monotonic_error" title="krotov.convergence.check_monotonic_error"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_monotonic_error()</span></code></a> or
+<a class="reference internal" href="#krotov.convergence.check_monotonic_fidelity" title="krotov.convergence.check_monotonic_fidelity"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_monotonic_fidelity()</span></code></a> as a <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> function that stops
+the optimization when monotonic convergence is lost.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> routine may also be used to store the current state of
+the optimization to disk, as a side effect. This is achieved by the routine
+<a class="reference internal" href="#krotov.convergence.dump_result" title="krotov.convergence.dump_result"><code class="xref py py-func docutils literal notranslate"><span class="pre">dump_result()</span></code></a>, which can be chained with other convergence checks with
+<a class="reference internal" href="#krotov.convergence.Or" title="krotov.convergence.Or"><code class="xref py py-func docutils literal notranslate"><span class="pre">Or()</span></code></a>. Dumping the current state of the optimization at regular intervals
+protects against losing the results of a long-running optimization in the event
+of a crash.</p>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<section id="functions">
+<h3>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h3>
+<table class="autosummary longtable docutils align-left">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.convergence.Or" title="krotov.convergence.Or"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Or</span></code></a></p></td>
+<td><p>Chain multiple <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> functions together in a logical Or.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.convergence.value_below" title="krotov.convergence.value_below"><code class="xref py py-obj docutils literal notranslate"><span class="pre">value_below</span></code></a></p></td>
+<td><p>Constructor for a routine that checks if a value is below <code class="docutils literal notranslate"><span class="pre">limit</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.convergence.value_above" title="krotov.convergence.value_above"><code class="xref py py-obj docutils literal notranslate"><span class="pre">value_above</span></code></a></p></td>
+<td><p>Constructor for a routine that checks if a value is above <code class="docutils literal notranslate"><span class="pre">limit</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.convergence.delta_below" title="krotov.convergence.delta_below"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delta_below</span></code></a></p></td>
+<td><p>Constructor for a routine that checks if <span class="math notranslate nohighlight">\(\Abs{v_1-v_0} &lt; \varepsilon\)</span>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.convergence.check_monotonic_error" title="krotov.convergence.check_monotonic_error"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_monotonic_error</span></code></a></p></td>
+<td><p>Check for monotonic convergence with respect to the error.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#krotov.convergence.check_monotonic_fidelity" title="krotov.convergence.check_monotonic_fidelity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_monotonic_fidelity</span></code></a></p></td>
+<td><p>Check for monotonic convergence with respect to the fidelity.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#krotov.convergence.dump_result" title="krotov.convergence.dump_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dump_result</span></code></a></p></td>
+<td><p>Return a function for dumping the result every so many iterations.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="api">
+<h3>API<a class="headerlink" href="#api" title="Link to this heading"></a></h3>
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.convergence.Or">
+<span class="sig-prename descclassname"><span class="pre">krotov.convergence.</span></span><span class="sig-name descname"><span class="pre">Or</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">funcs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/convergence.html#Or"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.convergence.Or" title="Link to this definition"></a></dt>
+<dd><p>Chain multiple <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> functions together in a logical Or.</p>
+<p>Each parameter must be a function suitable to pass to
+<a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> as <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code>. It must receive a
+<a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> object and should return <code class="docutils literal notranslate"><span class="pre">None</span></code> or a string message.</p>
+<p>Returns a function <code class="docutils literal notranslate"><span class="pre">check_convergence(result)</span></code> that returns the result of
+the first “non-passing” function in <code class="docutils literal notranslate"><span class="pre">*funcs</span></code>. A “non-passing” result is one
+that evaluates to <code class="docutils literal notranslate"><span class="pre">True</span></code> in a Boolean context (should be a string message).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.convergence.value_below">
+<span class="sig-prename descclassname"><span class="pre">krotov.convergence.</span></span><span class="sig-name descname"><span class="pre">value_below</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">limit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('info_vals',</span> <span class="pre">glom.T[-1])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/convergence.html#value_below"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.convergence.value_below" title="Link to this definition"></a></dt>
+<dd><p>Constructor for a routine that checks if a value is below <code class="docutils literal notranslate"><span class="pre">limit</span></code>.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">limit</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">str</span></code>): A float value (or str-representation of a
+float) against which to compare the value extracted from
+<a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">spec</span></code>: A specification of the <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> attribute from which to
+extract the value to compare against <code class="docutils literal notranslate"><span class="pre">limit</span></code>. Defaults to a specification
+extracting the last value in <a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a> (returned by the
+<code class="docutils literal notranslate"><span class="pre">info_hook</span></code> passed to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>). This should be some kind
+of error measure, e.g., the value of the functional <span class="math notranslate nohighlight">\(J_T\)</span> that is being
+minimized.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code> (<code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): A name identifying the checked value, used for
+the message returned by the <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> routine. Defaults to
+<code class="docutils literal notranslate"><span class="pre">str(spec)</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>: Keyword arguments to pass to <a class="reference external" href="https://glom.readthedocs.io/en/latest/api.html#glom.glom" title="(in glom v25.12)"><code class="xref py py-func docutils literal notranslate"><span class="pre">glom.glom()</span></code></a> (see the note
+below)</p></li>
+</ul>
+<p>Returns a function <code class="docutils literal notranslate"><span class="pre">check_convergence(result)</span></code> that extracts the value
+specified by <code class="docutils literal notranslate"><span class="pre">spec</span></code> from the <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> object, and checks it against
+<code class="docutils literal notranslate"><span class="pre">limit</span></code>. If the value is below the <code class="docutils literal notranslate"><span class="pre">limit</span></code>, it returns an appropriate
+message string. Otherwise, it returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">spec</span></code> can be a callable that receives <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> and returns the
+value to check against the limit. You should also pass a <code class="docutils literal notranslate"><span class="pre">name</span></code> like
+<code class="docutils literal notranslate"><span class="pre">'J_T'</span></code>, or <code class="docutils literal notranslate"><span class="pre">'error'</span></code> as a label for the value. For more advanced use
+cases, <code class="docutils literal notranslate"><span class="pre">spec</span></code> can be a <a class="reference external" href="https://glom.readthedocs.io/en/latest/api.html#glom.glom" title="(in glom v25.12)"><code class="xref py py-func docutils literal notranslate"><span class="pre">glom.glom()</span></code></a> specification that extracts the
+value to check from the <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> object as
+<code class="docutils literal notranslate"><span class="pre">glom.glom(result,</span> <span class="pre">spec,</span> <span class="pre">**kwargs)</span></code>.</p>
+</div>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span> <span class="o">=</span> <span class="n">value_below</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">limit</span><span class="o">=</span><span class="s1">'1e-4'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">spec</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>  <span class="c1"># same as the default spec</span>
+<span class="gp">... </span>    <span class="n">name</span><span class="o">=</span><span class="s1">'J_T'</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">krotov</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">Result</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># returns None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">9e-5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="go">'J_T &lt; 1e-4'</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.convergence.value_above">
+<span class="sig-prename descclassname"><span class="pre">krotov.convergence.</span></span><span class="sig-name descname"><span class="pre">value_above</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">limit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('info_vals',</span> <span class="pre">glom.T[-1])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/convergence.html#value_above"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.convergence.value_above" title="Link to this definition"></a></dt>
+<dd><p>Constructor for a routine that checks if a value is above <code class="docutils literal notranslate"><span class="pre">limit</span></code>.</p>
+<p>Like <a class="reference internal" href="#krotov.convergence.value_below" title="krotov.convergence.value_below"><code class="xref py py-func docutils literal notranslate"><span class="pre">value_below()</span></code></a>, but for checking whether an extracted value is
+<em>above</em>, not below a value. By default, it looks at the last value in
+<a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a>, under the assumption that the <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> passed
+to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a> returns some figure of merit we expect to be
+maximized, like a fidelity. Note that an <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> is free to return an
+arbitrary value, not necessarily the value of the functional <span class="math notranslate nohighlight">\(J_T\)</span> that the
+optimization is minimizing (specified implicitly via the <code class="docutils literal notranslate"><span class="pre">chi_constructor</span></code>
+argument to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>).</p>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span> <span class="o">=</span> <span class="n">value_above</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">limit</span><span class="o">=</span><span class="s1">'0.999'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">spec</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">name</span><span class="o">=</span><span class="s1">'Fidelity'</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">krotov</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">Result</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># returns None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="mf">1e-6</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="go">'Fidelity &gt; 0.999'</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.convergence.delta_below">
+<span class="sig-prename descclassname"><span class="pre">krotov.convergence.</span></span><span class="sig-name descname"><span class="pre">delta_below</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">limit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('info_vals',</span> <span class="pre">glom.T[-1])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('info_vals',</span> <span class="pre">glom.T[-2])</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">absolute_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/convergence.html#delta_below"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.convergence.delta_below" title="Link to this definition"></a></dt>
+<dd><p>Constructor for a routine that checks if <span class="math notranslate nohighlight">\(\Abs{v_1-v_0} &lt; \varepsilon\)</span>.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">limit</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">str</span></code>): A float value (or str-representation of a
+float) for <span class="math notranslate nohighlight">\(\varepsilon\)</span></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">spec1</span></code>: A <a class="reference external" href="https://glom.readthedocs.io/en/latest/api.html#glom.glom" title="(in glom v25.12)"><code class="xref py py-func docutils literal notranslate"><span class="pre">glom.glom()</span></code></a> specification of the <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a>
+attribute from which to extract <span class="math notranslate nohighlight">\(v_1\)</span>. Defaults to a spec extracting the
+last value in <a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">spec0</span></code>: A <a class="reference external" href="https://glom.readthedocs.io/en/latest/api.html#glom.glom" title="(in glom v25.12)"><code class="xref py py-func docutils literal notranslate"><span class="pre">glom.glom()</span></code></a> specification of the <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a>
+attribute from which to extract <span class="math notranslate nohighlight">\(v_0\)</span>. Defaults to a spec extracting the
+last-but-one value in <a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">absolute_value</span></code> (<code class="docutils literal notranslate"><span class="pre">bool</span></code>): If <code class="docutils literal notranslate"><span class="pre">False</span></code>, check for
+<span class="math notranslate nohighlight">\(v_1 - v_0 &lt; \varepsilon\)</span>, instead of the absolute value</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code> (<code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>): A name identifying the delta, used for the
+message returned by the <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> routine. Defaults to
+<code class="docutils literal notranslate"><span class="pre">&quot;Δ({spec1},{spec0})&quot;</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>: Keyword arguments to pass to <a class="reference external" href="https://glom.readthedocs.io/en/latest/api.html#glom.glom" title="(in glom v25.12)"><code class="xref py py-func docutils literal notranslate"><span class="pre">glom.glom()</span></code></a></p></li>
+</ul>
+<p>Returns a function <code class="docutils literal notranslate"><span class="pre">check_convergence(result)</span></code> that returns a message
+string if the condition is fulfilled, and <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>You can use <a class="reference internal" href="#krotov.convergence.delta_below" title="krotov.convergence.delta_below"><code class="xref py py-func docutils literal notranslate"><span class="pre">delta_below()</span></code></a> to implement a check for strict monotonic
+convergence, e.g., when <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> returns the optimization error, by
+flipping <code class="docutils literal notranslate"><span class="pre">spec0</span></code> and <code class="docutils literal notranslate"><span class="pre">spec1</span></code>, setting <code class="docutils literal notranslate"><span class="pre">limit</span></code> to zero, and setting
+<code class="docutils literal notranslate"><span class="pre">absolute_value</span></code> to <code class="docutils literal notranslate"><span class="pre">False</span></code>. See <a class="reference internal" href="#krotov.convergence.check_monotonic_error" title="krotov.convergence.check_monotonic_error"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_monotonic_error()</span></code></a>.</p>
+</div>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span> <span class="o">=</span> <span class="n">delta_below</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="s1">'1e-4'</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'ΔJ_T'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">krotov</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">Result</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">9e-1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1e-1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">4e-4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">2e-4</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1e-7</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="go">'ΔJ_T &lt; 1e-4'</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.convergence.check_monotonic_error">
+<span class="sig-prename descclassname"><span class="pre">krotov.convergence.</span></span><span class="sig-name descname"><span class="pre">check_monotonic_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/convergence.html#check_monotonic_error"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.convergence.check_monotonic_error" title="Link to this definition"></a></dt>
+<dd><p>Check for monotonic convergence with respect to the error.</p>
+<p>Check that the last value in <a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a> is smaller than the
+last-but-one value. If yes, return <code class="docutils literal notranslate"><span class="pre">None</span></code>. If no, return an appropriate
+error message.</p>
+<p>This assumes that the <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> passed to <a class="reference internal" href="krotov.optimize.html#krotov.optimize.optimize_pulses" title="krotov.optimize.optimize_pulses"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize_pulses()</span></code></a>
+returns the value of the functional <span class="math notranslate nohighlight">\(J_T\)</span> (or another quantity that we
+expect to be minimized), which is then available in
+<a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a>.</p>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">krotov</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">Result</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">9e-1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_monotonic_error</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">1e-1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_monotonic_error</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">2e-1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_monotonic_error</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="go">'Loss of monotonic convergence; error decrease &lt; 0'</span>
+
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>Use <a class="reference internal" href="#krotov.convergence.check_monotonic_fidelity" title="krotov.convergence.check_monotonic_fidelity"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_monotonic_fidelity()</span></code></a> for when <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> returns a
+“fidelity”, that is, a measure that should <em>increase</em> in each iteration.</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.convergence.check_monotonic_fidelity">
+<span class="sig-prename descclassname"><span class="pre">krotov.convergence.</span></span><span class="sig-name descname"><span class="pre">check_monotonic_fidelity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/convergence.html#check_monotonic_fidelity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.convergence.check_monotonic_fidelity" title="Link to this definition"></a></dt>
+<dd><p>Check for monotonic convergence with respect to the fidelity.</p>
+<p>This is like <a class="reference internal" href="#krotov.convergence.check_monotonic_error" title="krotov.convergence.check_monotonic_error"><code class="xref py py-func docutils literal notranslate"><span class="pre">check_monotonic_error()</span></code></a>, but looking for a monotonic
+<em>increase</em> in the values in <a class="reference internal" href="krotov.result.html#krotov.result.Result.info_vals" title="krotov.result.Result.info_vals"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Result.info_vals</span></code></a>. Thus, it is assumed
+that the <code class="docutils literal notranslate"><span class="pre">info_hook</span></code> returns a fidelity (to be maximized), not an error
+(like <span class="math notranslate nohighlight">\(J_T\)</span>, to be minimized).</p>
+<p>Example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">r</span> <span class="o">=</span> <span class="n">krotov</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">Result</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_monotonic_fidelity</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_monotonic_fidelity</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>  <span class="c1"># None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">r</span><span class="o">.</span><span class="n">info_vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mf">0.15</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">check_monotonic_fidelity</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+<span class="go">'Loss of monotonic convergence; fidelity increase &lt; 0'</span>
+
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="krotov.convergence.dump_result">
+<span class="sig-prename descclassname"><span class="pre">krotov.convergence.</span></span><span class="sig-name descname"><span class="pre">dump_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">every</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/krotov/convergence.html#dump_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#krotov.convergence.dump_result" title="Link to this definition"></a></dt>
+<dd><p>Return a function for dumping the result every so many iterations.</p>
+<p>For long-running optimizations, it can be useful to dump the current state
+of the optimization every once in a while, so that the result is not lost
+in the event of a crash or unexpected shutdown. This function returns a
+routine that can be passed as a <code class="docutils literal notranslate"><span class="pre">check_convergence</span></code> routine that does
+nothing except to dump the current <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> object to a file (cf.
+<a class="reference internal" href="krotov.result.html#krotov.result.Result.dump" title="krotov.result.Result.dump"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Result.dump()</span></code></a>). Failure to write the dump file stops the
+optimization.</p>
+<p>Arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">filename</span></code> (<code class="docutils literal notranslate"><span class="pre">str</span></code>): Name of the file to dump to. This may include a field
+<code class="docutils literal notranslate"><span class="pre">{iter}</span></code> which will be formatted with the most recent iteration number,
+via <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str.format" title="(in Python v3.15)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">str.format()</span></code></a>. Existing files will be overwritten.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">every</span></code> (<code class="docutils literal notranslate"><span class="pre">int</span></code>): Dump the <a class="reference internal" href="krotov.result.html#krotov.result.Result" title="krotov.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a> every so many iterations</p></li>
+</ul>
+<p>Raises:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code>: If <code class="docutils literal notranslate"><span class="pre">every</span></code> is not a positive number</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Choose <code class="docutils literal notranslate"><span class="pre">every</span></code> so that dumping does not happen more than once every few
+minutes, at most. Dumping after every single iteration may slow down the
+optimization due to I/O overhead.</p>
+</div>
+<p>Examples:</p>
+<ul>
+<li><p>Dump every 10 iterations to the same file <code class="docutils literal notranslate"><span class="pre">oct_result.dump</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span> <span class="o">=</span> <span class="n">dump_result</span><span class="p">(</span><span class="s1">'oct_result.dump'</span><span class="p">)</span>
+
+</pre></div>
+</div>
+</li>
+<li><p>Dump every 100 iterations to files <code class="docutils literal notranslate"><span class="pre">oct_result_000100.dump</span></code>,
+<code class="docutils literal notranslate"><span class="pre">oct_result_000200.dump</span></code>, etc.:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">check_convergence</span> <span class="o">=</span> <span class="n">dump_result</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s1">'oct_result_</span><span class="si">{iter:06d}</span><span class="s1">.dump'</span><span class="p">,</span> <span class="n">every</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+
+</pre></div>
+</div>
+</li>
+</ul>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="krotov._dynamics.html" class="btn btn-neutral float-left" title="krotov._dynamics" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="krotov.conversions.html" class="btn btn-neutral float-right" title="krotov.conversions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2027, Michael Goerz et al..
+      <span class="lastupdated">Last updated on Jan 02, 2027.
+      </span></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

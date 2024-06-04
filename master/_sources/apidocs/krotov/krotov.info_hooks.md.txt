@@ -1,0 +1,60 @@
+# {py:mod}`krotov.info_hooks`
+
+```{py:module} krotov.info_hooks
+```
+
+```{autodoc2-docstring} krotov.info_hooks
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`chain <krotov.info_hooks.chain>`
+  - ```{autodoc2-docstring} krotov.info_hooks.chain
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`print_debug_information <krotov.info_hooks.print_debug_information>`
+  - ```{autodoc2-docstring} krotov.info_hooks.print_debug_information
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`print_table <krotov.info_hooks.print_table>`
+  - ```{autodoc2-docstring} krotov.info_hooks.print_table
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} chain(*hooks)
+:canonical: krotov.info_hooks.chain
+
+```{autodoc2-docstring} krotov.info_hooks.chain
+:parser: myst
+```
+````
+
+````{py:function} print_debug_information(*, objectives, adjoint_objectives, backward_states, forward_states, forward_states0, guess_pulses, optimized_pulses, g_a_integrals, lambda_vals, shape_arrays, fw_states_T, tlist, tau_vals, start_time, stop_time, iteration, info_vals, shared_data, propagator, chi_constructor, mu, sigma, iter_start, iter_stop, out=sys.stdout)
+:canonical: krotov.info_hooks.print_debug_information
+
+```{autodoc2-docstring} krotov.info_hooks.print_debug_information
+:parser: myst
+```
+````
+
+````{py:function} print_table(*, J_T, show_g_a_int_per_pulse=False, J_T_prev=None, unicode=True, col_formats=('%d', '%.2e', '%.2e', '%.2e', '%.2e', '%.2e', '%.2e', '%d'), col_headers=None, out=sys.stdout)
+:canonical: krotov.info_hooks.print_table
+
+```{autodoc2-docstring} krotov.info_hooks.print_table
+:parser: myst
+```
+````

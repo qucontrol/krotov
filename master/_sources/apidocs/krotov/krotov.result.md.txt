@@ -1,0 +1,258 @@
+# {py:mod}`krotov.result`
+
+```{py:module} krotov.result
+```
+
+```{autodoc2-docstring} krotov.result
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Classes
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`Result <krotov.result.Result>`
+  - ```{autodoc2-docstring} krotov.result.Result
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+`````{py:class} Result()
+:canonical: krotov.result.Result
+
+```{autodoc2-docstring} krotov.result.Result
+:parser: myst
+```
+
+```{rubric} Initialization
+```
+
+```{autodoc2-docstring} krotov.result.Result.__init__
+:parser: myst
+```
+
+````{py:attribute} objectives
+:canonical: krotov.result.Result.objectives
+:type: list[Objective]
+
+```{autodoc2-docstring} krotov.result.Result.objectives
+:parser: myst
+```
+
+````
+
+````{py:attribute} tlist
+:canonical: krotov.result.Result.tlist
+:type: numpy.ndarray
+
+```{autodoc2-docstring} krotov.result.Result.tlist
+:parser: myst
+```
+
+````
+
+````{py:attribute} iters
+:canonical: krotov.result.Result.iters
+:type: list[int]
+
+```{autodoc2-docstring} krotov.result.Result.iters
+:parser: myst
+```
+
+````
+
+````{py:attribute} iter_seconds
+:canonical: krotov.result.Result.iter_seconds
+:type: list[int]
+
+```{autodoc2-docstring} krotov.result.Result.iter_seconds
+:parser: myst
+```
+
+````
+
+````{py:attribute} info_vals
+:canonical: krotov.result.Result.info_vals
+:type: list
+
+```{autodoc2-docstring} krotov.result.Result.info_vals
+:parser: myst
+```
+
+````
+
+````{py:attribute} tau_vals
+:canonical: krotov.result.Result.tau_vals
+:type: list[list[complex]]
+
+```{autodoc2-docstring} krotov.result.Result.tau_vals
+:parser: myst
+```
+
+````
+
+````{py:attribute} guess_controls
+:canonical: krotov.result.Result.guess_controls
+:type: list[numpy.ndarray]
+
+```{autodoc2-docstring} krotov.result.Result.guess_controls
+:parser: myst
+```
+
+````
+
+````{py:attribute} optimized_controls
+:canonical: krotov.result.Result.optimized_controls
+:type: list[numpy.ndarray]
+
+```{autodoc2-docstring} krotov.result.Result.optimized_controls
+:parser: myst
+```
+
+````
+
+````{py:attribute} controls_mapping
+:canonical: krotov.result.Result.controls_mapping
+:type: list
+
+```{autodoc2-docstring} krotov.result.Result.controls_mapping
+:parser: myst
+```
+
+````
+
+````{py:attribute} all_pulses
+:canonical: krotov.result.Result.all_pulses
+:type: list
+
+```{autodoc2-docstring} krotov.result.Result.all_pulses
+:parser: myst
+```
+
+````
+
+````{py:attribute} states
+:canonical: krotov.result.Result.states
+:type: list[qutip.Qobj]
+
+```{autodoc2-docstring} krotov.result.Result.states
+:parser: myst
+```
+
+````
+
+````{py:attribute} start_local_time
+:canonical: krotov.result.Result.start_local_time
+:type: time.struct_time
+
+```{autodoc2-docstring} krotov.result.Result.start_local_time
+:parser: myst
+```
+
+````
+
+````{py:attribute} end_local_time
+:canonical: krotov.result.Result.end_local_time
+:type: time.struct_time
+
+```{autodoc2-docstring} krotov.result.Result.end_local_time
+:parser: myst
+```
+
+````
+
+````{py:attribute} message
+:canonical: krotov.result.Result.message
+:type: str
+
+```{autodoc2-docstring} krotov.result.Result.message
+:parser: myst
+```
+
+````
+
+````{py:attribute} time_fmt
+:canonical: krotov.result.Result.time_fmt
+:value: >
+   '%Y-%m-%d %H:%M:%S'
+
+```{autodoc2-docstring} krotov.result.Result.time_fmt
+:parser: myst
+```
+
+````
+
+````{py:method} __str__()
+:canonical: krotov.result.Result.__str__
+
+````
+
+````{py:method} __repr__()
+:canonical: krotov.result.Result.__repr__
+
+````
+
+````{py:property} start_local_time_str
+:canonical: krotov.result.Result.start_local_time_str
+
+```{autodoc2-docstring} krotov.result.Result.start_local_time_str
+:parser: myst
+```
+
+````
+
+````{py:property} end_local_time_str
+:canonical: krotov.result.Result.end_local_time_str
+
+```{autodoc2-docstring} krotov.result.Result.end_local_time_str
+:parser: myst
+```
+
+````
+
+````{py:property} optimized_objectives
+:canonical: krotov.result.Result.optimized_objectives
+
+```{autodoc2-docstring} krotov.result.Result.optimized_objectives
+:parser: myst
+```
+
+````
+
+````{py:method} objectives_with_controls(controls)
+:canonical: krotov.result.Result.objectives_with_controls
+
+```{autodoc2-docstring} krotov.result.Result.objectives_with_controls
+:parser: myst
+```
+
+````
+
+````{py:method} load(filename, objectives=None, finalize=False)
+:canonical: krotov.result.Result.load
+:classmethod:
+
+```{autodoc2-docstring} krotov.result.Result.load
+:parser: myst
+```
+
+````
+
+````{py:method} dump(filename)
+:canonical: krotov.result.Result.dump
+
+```{autodoc2-docstring} krotov.result.Result.dump
+:parser: myst
+```
+
+````
+
+`````

@@ -1,0 +1,99 @@
+# {py:mod}`krotov.shapes`
+
+```{py:module} krotov.shapes
+```
+
+```{autodoc2-docstring} krotov.shapes
+:parser: myst
+:allowtitles:
+```
+
+## Module Contents
+
+### Functions
+
+````{list-table}
+:class: autosummary longtable
+:align: left
+
+* - {py:obj}`qutip_callback <krotov.shapes.qutip_callback>`
+  - ```{autodoc2-docstring} krotov.shapes.qutip_callback
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`zero_shape <krotov.shapes.zero_shape>`
+  - ```{autodoc2-docstring} krotov.shapes.zero_shape
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`one_shape <krotov.shapes.one_shape>`
+  - ```{autodoc2-docstring} krotov.shapes.one_shape
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`flattop <krotov.shapes.flattop>`
+  - ```{autodoc2-docstring} krotov.shapes.flattop
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`box <krotov.shapes.box>`
+  - ```{autodoc2-docstring} krotov.shapes.box
+    :parser: myst
+    :summary:
+    ```
+* - {py:obj}`blackman <krotov.shapes.blackman>`
+  - ```{autodoc2-docstring} krotov.shapes.blackman
+    :parser: myst
+    :summary:
+    ```
+````
+
+### API
+
+````{py:function} qutip_callback(func, **kwargs)
+:canonical: krotov.shapes.qutip_callback
+
+```{autodoc2-docstring} krotov.shapes.qutip_callback
+:parser: myst
+```
+````
+
+````{py:function} zero_shape(t)
+:canonical: krotov.shapes.zero_shape
+
+```{autodoc2-docstring} krotov.shapes.zero_shape
+:parser: myst
+```
+````
+
+````{py:function} one_shape(t)
+:canonical: krotov.shapes.one_shape
+
+```{autodoc2-docstring} krotov.shapes.one_shape
+:parser: myst
+```
+````
+
+````{py:function} flattop(t, t_start, t_stop, t_rise, t_fall=None, func='blackman')
+:canonical: krotov.shapes.flattop
+
+```{autodoc2-docstring} krotov.shapes.flattop
+:parser: myst
+```
+````
+
+````{py:function} box(t, t_start, t_stop)
+:canonical: krotov.shapes.box
+
+```{autodoc2-docstring} krotov.shapes.box
+:parser: myst
+```
+````
+
+````{py:function} blackman(t, t_start, t_stop, a=0.16)
+:canonical: krotov.shapes.blackman
+
+```{autodoc2-docstring} krotov.shapes.blackman
+:parser: myst
+```
+````
