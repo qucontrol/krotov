@@ -6,16 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-* Removed: Support for QuTiP 4. The package now requires QuTiP 5.1 or later. Result files that were written with `Result.dump` under QuTiP 4 cannot be loaded. See the [QuTiP changelog](https://qutip.readthedocs.io/en/stable/changelog.html) for how to adapt your own code to QuTiP 5.
+* Removed: Support for QuTiP 4. The package now requires QuTiP 5.1 or later. Result files that were written with `Result.dump` under QuTiP 4 cannot be loaded. See the [QuTiP changelog](https://qutip.readthedocs.io/en/stable/changelog.html) for how to adapt your own code to QuTiP 5. [[#135]]
 * Removed: Support for Python 3.7 through 3.10. The minimum supported Python version is now Python 3.11.
-* Removed: `krotov.objectives.FIX_QUTIP_932`. The underlying QuTiP issue is resolved, so that code setting this variable can simply be deleted.
-* Changed: The package requires at least `numpy` 1.26 and `scipy` 1.12
-* Changed: `Objective.mesolve` converts array controls to a piecewise-constant QuTiP `Coefficient` on all platforms. The `options` keyword argument must now be a dict, as for `qutip.mesolve`
-* Changed: `Objective.propagate` returns a QuTiP 5 `Result` object
+* Removed: `krotov.objectives.FIX_QUTIP_932`. The underlying QuTiP issue is resolved, so that code setting this variable can simply be deleted. [[#135]]
+* Changed: The package requires at least `numpy` 1.26 and `scipy` 1.12 [[#135]]
+* Changed: `Objective.mesolve` converts array controls to a piecewise-constant QuTiP `Coefficient` on all platforms. The `options` keyword argument must now be a dict, as for `qutip.mesolve` [[#135]]
+* Changed: `Objective.propagate` returns a QuTiP 5 `Result` object [[#135]]
 * Changed: The documentation is now written in Markdown, and the page names no longer start with a number
-* Added: Support for Python 3.13, 3.14, and 3.15
-* Added: Control functions can have the signature `f(t, E0, ...)` recommended by QuTiP 5, in addition to `f(t, args)`
-* Fixed: `Objective.mesolve` ignored the `c_ops` argument on Windows and macOS
+* Changed: With Python 3.14 and later, multi-process parallelization on Linux no longer "forks" the current process by default, so that functions defined in a notebook or as a `lambda` may fail to transfer to the subprocesses. Call `krotov.parallelization.set_parallelization(start_method='fork')` for the earlier behavior [[#135]]
+* Added: Support for Python 3.13, 3.14, and 3.15 [[#135]]
+* Added: Control functions can have the signature `f(t, E0, ...)` recommended by QuTiP 5, in addition to `f(t, args)` [[#135]]
+* Fixed: `Objective.mesolve` ignored the `c_ops` argument on Windows and macOS [[#135]]
 
 ## [v1.3.0] - 2024-06-03
 
@@ -162,3 +163,4 @@ Note: due to the changes in the time discretization of the controls and update s
 [#80]: https://github.com/qucontrol/krotov/issues/80
 [#82]: https://github.com/qucontrol/krotov/issues/82
 [#96]: https://github.com/qucontrol/krotov/issues/96
+[#135]: https://github.com/qucontrol/krotov/pull/135
