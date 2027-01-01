@@ -61,12 +61,18 @@ motion:
   Hamiltonian and there are Lindblad operators in `c_ops`, or the `H` attribute
   contains a super-operator $\Liouville$ directly (the case discussed above).
 
+Any operator that is used as a state is assumed to be a density matrix. Thus,
+propagating an operator $\Op{U}$ with the equation of motion
+$\dot{\Op{U}} = -i \Op{H} \Op{U}$ requires a custom `mu`.
+
 Alternative implementations of `mu` must have the same signature as
 {func}`.derivative_wrt_pulse`, but should only be required in rare
 circumstances, such as when the derivative still depends on the control values
 or on the states (or if you can provide a more efficient problem-specific
 implementation).
 """
+
+import qutip
 
 __all__ = ['derivative_wrt_pulse']
 __private__ = []
@@ -102,7 +108,9 @@ def derivative_wrt_pulse(
 
     - the {attr}`.Objective.H` attribute of the objective contains a
       Hamiltonian, and there are no {attr}`.Objective.c_ops` (Schrödinger
-      equation: the abstract H in ∂H/∂ϵ is the Hamiltonian directly)
+      equation: the abstract H in ∂H/∂ϵ is the Hamiltonian directly). If the
+      states are density matrices, the abstract H is the commutator with the
+      Hamiltonian, i.e., $i \Liouville$ as below without any $\Op{L}_i$.
 
     - the {attr}`.Objective.H` attribute of the objective contains a
       Hamiltonian $\Op{H}$, and there are Lindblad operators $\Op{L}_i$ in
@@ -138,4 +146,9 @@ def derivative_wrt_pulse(
             raise NotImplementedError(
                 "Time-dependent collapse operators not implemented"
             )
+    if mu.type == 'oper':
+        state_type = getattr(objective.initial_state, 'type', None)
+        if state_type == 'oper':
+            # ∂(iL)/∂ϵ is the commutator with ∂H/∂ϵ
+            return 1j * qutip.liouvillian(mu)
     return mu

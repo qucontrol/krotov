@@ -1,5 +1,6 @@
 """Routines that can be passed as `info_hook` to {func}`.optimize_pulses`."""
 
+import functools
 import sys
 import time
 
@@ -26,6 +27,18 @@ def _qobj_nbytes(qobj):
         )
     except AttributeError:  # not a Qobj
         return 0
+
+
+def _propagator_name(propagator):
+    """Name for the `propagator` passed to `optimize_pulses`."""
+    if isinstance(propagator, str):
+        return propagator
+    if isinstance(propagator, functools.partial):
+        propagator = propagator.func
+    try:
+        return propagator.__name__
+    except AttributeError:
+        return propagator.__class__.__name__
 
 
 def chain(*hooks):
@@ -150,7 +163,7 @@ def print_debug_information(
     - `shared_data` (`dict`): Dict of data shared between any
       `modify_params_after_iter` and any `info_hook` functions chained together
       via {func}`.chain`
-    - `propagator` (callable or `list` of callables): The `propagator`
+    - `propagator` (callable, `str`, or a `list` of these): The `propagator`
       function(s) used by {func}`.optimize_pulses`
     - `chi_constructor` (callable): The `chi_constructor` function used by
       {func}`.optimize_pulses`
@@ -189,17 +202,11 @@ def print_debug_information(
         out.write("    adjoint objectives:\n")
         for i, obj in enumerate(adjoint_objectives):
             out.write("        %d:%s\n" % (i + 1, obj))
-        try:
-            if isinstance(propagator, (list, tuple)):
-                out.write(
-                    "    propagator: ("
-                    + (f.__name__ for f in propagator)
-                    + ")\n"
-                )
-            else:
-                out.write("    propagator: %s\n" % propagator.__name__)
-        except AttributeError:  # pragma: nocover
-            pass
+        if isinstance(propagator, (list, tuple)):
+            names = ", ".join(_propagator_name(p) for p in propagator)
+            out.write("    propagator: (%s)\n" % names)
+        else:
+            out.write("    propagator: %s\n" % _propagator_name(propagator))
         try:
             out.write("    chi_constructor: %s\n" % chi_constructor.__name__)
         except AttributeError:  # pragma: nocover

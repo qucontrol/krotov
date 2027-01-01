@@ -44,6 +44,11 @@ communication overhead as much as possible. However, the internal caching is
 valid only under the assumption that the `propagator` function does not have
 side effects.
 
+The third function is used only if the `propagator` is a function. For the
+propagation methods that are referred to by name (see
+{mod}`krotov.propagators`), a single time step takes much less time than any
+inter-process communication, so that the propagation (3) always runs in serial.
+
 In general,
 
 ```python
@@ -460,7 +465,7 @@ def parallel_map_fw_prop_step(shared, values, task_args):
     Returns the list of propagated states, one for each objective.
     """
     # `shared` is the original task function
-    # (krotov.optimize._forward_propagation_step), but here we abuse it
+    # (krotov._dynamics._forward_propagation_step), but here we abuse it
     # as a shared namespace, between calls to `my_map`, by setting custom
     # data attributes on it
     if USE_LOKY:

@@ -335,9 +335,11 @@ nbsphinx_prolog = nbsphinx_prolog.replace("<<GIT_TAG>>", git_tag)
 # QuTiP documents its objects under the name of the submodule that defines them.
 # The documentation of `krotov` uses the public name.
 QUTIP_ALIASES = {
+    'qutip.MESolver': 'qutip.solver.mesolve.MESolver',
     'qutip.Qobj': 'qutip.core.qobj.Qobj',
     'qutip.Qobj.norm': 'qutip.core.qobj.Qobj.norm',
     'qutip.Qobj.overlap': 'qutip.core.qobj.Qobj.overlap',
+    'qutip.SESolver': 'qutip.solver.sesolve.SESolver',
     'qutip.gates.cnot': 'qutip.core.gates.cnot',
     'qutip.liouvillian': 'qutip.core.superoperator.liouvillian',
     'qutip.mcsolve': 'qutip.solver.mcsolve.mcsolve',
