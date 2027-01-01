@@ -199,9 +199,7 @@ class Objective:
             c_ops=[_nested_list_shallow_copy(c) for c in self.c_ops],
         )
         # restore custom attributes (like 'weight')
-        for attr in self.__dict__:
-            if attr not in self._default_attribs:
-                setattr(new_objective, attr, getattr(self, attr))
+        self._copy_custom_attributes(new_objective)
         return new_objective
 
     def __deepcopy__(self, memo):
@@ -254,11 +252,14 @@ class Objective:
             target=_adjoint(self.target, ignore_errors=True),
             c_ops=[_adjoint(op) for op in self.c_ops],
         )
-        # copy custom attributes (like 'weight')
+        self._copy_custom_attributes(adjoint_objective)
+        return adjoint_objective
+
+    def _copy_custom_attributes(self, other):
+        """Copy custom attributes (like 'weight') to another objective."""
         for attr in self.__dict__:
             if attr not in self._default_attribs:
-                setattr(adjoint_objective, attr, getattr(self, attr))
-        return adjoint_objective
+                setattr(other, attr, getattr(self, attr))
 
     def mesolve(
         self,
@@ -1167,21 +1168,22 @@ def ensemble_objectives(objectives, Hs, *, keep_original_objectives=True):
     objectives per element of `Hs` where the `H` attribute of each objective is
     replaced by that element. Alternatively, for
     `keep_original_objectives=False`, returns a list of $n m$ new objectives
-    without the original objectives.
+    without the original objectives. The copies keep any custom attributes of
+    the original objectives, such as a `weight`.
     """
     new_objectives = []
     if keep_original_objectives:
         new_objectives = copy.copy(objectives)
     for H in Hs:
         for obj in objectives:
-            new_objectives.append(
-                Objective(
-                    H=H,
-                    initial_state=obj.initial_state,
-                    target=obj.target,
-                    c_ops=obj.c_ops,
-                )
+            new_objective = Objective(
+                H=H,
+                initial_state=obj.initial_state,
+                target=obj.target,
+                c_ops=obj.c_ops,
             )
+            obj._copy_custom_attributes(new_objective)
+            new_objectives.append(new_objective)
     return new_objectives
 
 

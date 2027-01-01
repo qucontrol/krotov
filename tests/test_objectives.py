@@ -493,6 +493,56 @@ def test_ensemble_objectives(transmon_ham_and_states):
     assert (ensemble_objectives[9].H[1][0] - (1.05 * H1)).norm() < 1e-15
 
 
+def test_ensemble_objectives_custom_attributes():
+    """Test that the objectives for an ensemble have the same `weight` as the
+    original objectives."""
+    X, Y, Z = qutip.sigmax(), qutip.sigmay(), qutip.sigmaz()
+    psi0, psi1 = qutip.basis(2, 0), qutip.basis(2, 1)
+    objectives = [
+        krotov.Objective(initial_state=psi0, target=psi1, H=X),
+        krotov.Objective(initial_state=psi1, target=psi0, H=X),
+    ]
+    objectives[0].weight = 0.5
+    ensemble = krotov.objectives.ensemble_objectives(objectives, [Y, Z])
+    assert [obj.H for obj in ensemble] == [X, X, Y, Y, Z, Z]
+    weights = [getattr(obj, 'weight', None) for obj in ensemble]
+    assert weights == [0.5, None] * 3
+    ensemble = krotov.objectives.ensemble_objectives(
+        objectives, [Y, Z], keep_original_objectives=False
+    )
+    assert [getattr(obj, 'weight', None) for obj in ensemble] == [
+        0.5,
+        None,
+    ] * 2
+
+
+def test_optimized_objectives_custom_attributes():
+    """Test that the objectives with the optimized controls have the same
+    `weight` as the original objectives."""
+    eps = lambda t, args: 0.2
+    H = [qutip.sigmaz(), [qutip.sigmax(), eps]]
+    psi0, psi1 = qutip.basis(2, 0), qutip.basis(2, 1)
+    objectives = [
+        krotov.Objective(initial_state=psi0, target=psi1, H=H),
+        krotov.Objective(initial_state=psi1, target=psi0, H=H),
+    ]
+    objectives[0].weight = 0.5
+    result = krotov.optimize_pulses(
+        objectives,
+        {eps: dict(lambda_a=1.0, update_shape=1)},
+        np.linspace(0, 1, 11),
+        propagator='auto',
+        chi_constructor=krotov.functionals.chis_re,
+        iter_stop=1,
+    )
+    for new_objectives in (
+        result.optimized_objectives,
+        result.objectives_with_controls(result.guess_controls),
+    ):
+        weights = [getattr(obj, 'weight', None) for obj in new_objectives]
+        assert weights == [0.5, None]
+
+
 def test_gate_objectives_pe():
     """Test gate objectives for a PE optimization"""
     from qutip import identity, ket, sigmax, sigmaz, tensor
