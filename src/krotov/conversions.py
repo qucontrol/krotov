@@ -106,6 +106,17 @@ def _bind_args(control, args):
     return lambda t: control(t, **kwargs)
 
 
+def _as_float_array(values):
+    """Convert the iterable `values` to an array of floats.
+
+    Complex values raise a `TypeError` or a `ComplexWarning` (as an exception).
+    """
+    with warnings.catch_warnings():
+        # see https://stackoverflow.com/q/54814133/152544
+        warnings.simplefilter("error", np.exceptions.ComplexWarning)
+        return np.array([float(value) for value in values], dtype=np.float64)
+
+
 def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
     """Discretize the given `control` onto the `tlist` time grid.
 
@@ -149,10 +160,6 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
     {ref}`time-discretization`.
     :::
     """
-    warnings.filterwarnings(
-        action="error", category=np.exceptions.ComplexWarning
-    )
-    # see https://stackoverflow.com/q/54814133/152544
     if callable(control):
         if kwargs is None:
             kwargs = {}
@@ -169,14 +176,12 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
             )
             return pulse_onto_tlist(pulse_on_midpoints)
         else:
-            # relies on np.exceptions.ComplexWarning being thrown as an error
-            return np.array(
-                [float(control(t, *args, **kwargs)) for t in tlist],
-                dtype=np.float64,
-            )
+            # This must be a generator, not a list: the `control` may reuse the
+            # same array for all of its return values, and a complex value may
+            # also be discarded inside of the `control`.
+            return _as_float_array(control(t, *args, **kwargs) for t in tlist)
     elif isinstance(control, (np.ndarray, list)):
-        # relies on np.exceptions.ComplexWarning being thrown as an error
-        control = np.array([float(v) for v in control], dtype=np.float64)
+        control = _as_float_array(control)
         if len(control) != len(tlist):
             raise ValueError(
                 "If control is an array, it must of the same length as tlist"
