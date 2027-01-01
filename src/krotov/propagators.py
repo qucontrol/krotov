@@ -1,66 +1,67 @@
-r"""Routines that can be passed as `propagator` to :func:`.optimize_pulses`
+r"""Routines that can be passed as `propagator` to {func}`.optimize_pulses`.
 
 The numerical effort involved in the optimization is almost entirely within the
 simulation of the system dynamics. In every iteration and for every objective,
-the system must be "propagated" once forwards in time and once backwards in
-time, see also :mod:`krotov.parallelization`.
+the system must be "propagated" once forward in time and once backward in time,
+see also {mod}`krotov.parallelization`.
 
 The implementation of this time propagation must be inside the user-supplied
-routine `propagator` that is passed to :func:`.optimize_pulses` and must
+routine `propagator` that is passed to {func}`.optimize_pulses` and must
 calculate the propagation over a single time step. In particular,
-:func:`qutip.mesolve.mesolve` is not automatically used for simulating any
-dynamics within the optimization.  The signature for any `propagator`
-must be the same as the "reference" :func:`expm` propagator:
+{func}`qutip.mesolve.mesolve` is not automatically used for simulating any
+dynamics within the optimization. The signature for any `propagator` must be
+the same as the "reference" {func}`.expm` propagator:
 
-    >>> str(inspect.signature(krotov.propagators.expm))
-    '(H, state, dt, c_ops=None, backwards=False, initialize=False)'
+```python
+>>> str(inspect.signature(krotov.propagators.expm))
+'(H, state, dt, c_ops=None, backwards=False, initialize=False)'
 
-The arguments are as follows (cf. :class:`Propagator`):
+```
 
-* `H` is the system Hamiltonian or Liouvillian, in a nested-list format similar
-  to that used by :func:`qutip.mesolve.mesolve`, e.g., for a Hamiltonian
+The arguments are as follows (cf. {class}`.Propagator`):
+
+- `H` is the system Hamiltonian or Liouvillian, in a nested-list format similar
+  to that used by {func}`qutip.mesolve.mesolve`, e.g., for a Hamiltonian
   $\Op{H} = \Op{H}_0 + c \Op{H}_1$, where $c$ is the value of a control field
-  at a particular point in time, `propagator` would receive a list ``[H0, [H1,
-  c]]`` where ``H0`` and ``H1`` are :class:`qutip.Qobj` operators.
-  The nested-list for `H` used here, with scalar values for the controls, is
-  obtained internally from the format used by :func:`~qutip.mesolve.mesolve`,
+  at a particular point in time, `propagator` would receive a list
+  `[H0, [H1, c]]` where `H0` and `H1` are {class}`qutip.Qobj` operators. The
+  nested list for `H` used here, with scalar values for the controls, is
+  obtained internally from the format used by {func}`~qutip.mesolve.mesolve`,
   with time-dependent controls over the entire time grid, via
-  :func:`krotov.conversions.plug_in_pulse_values`.
-* `state` is the :class:`qutip.Qobj` state that should be propagated, either a
+  {func}`.plug_in_pulse_values`.
+- `state` is the {class}`qutip.Qobj` state that should be propagated, either a
   Hilbert space state, or a density matrix.
-* `dt` is the time step (a float). It is always positive, even for
-  ``backwards=True``.
-* `c_ops` is None, or a list of collapse (Lindblad) operators, where each list
-  element is a :class:`qutip.Qobj` instance (or possibly a nested list, for
-  time-dependent Lindblad operators. Note that is generally preferred for `H`
-  to be a Liouvillian, for dissipative dynamics.
-* `backwards` (:class:`bool`): If passed as `True`, the `propagator` should
-  propagate backwards in time. In Hilbert space, this means using -`dt` instead
-  of `dt`. In Liouville space, there is no difference between forward and
-  backward propagation. In the context of Krotov's method, the backward
-  propagation uses the conjugate Hamiltonian, respectively Liouvillian.
-  However, the `propagator` routine does not need to be aware of this fact: it
-  will receive the appropriate `H` and `c_ops`.
-* `initialize` (:class:`bool`): A flag to indicate the beginning of a
-  propagation over a time grid. If False in subsequent calls, the `propagator`
-  may assume that the input `state` is the result of the previous call to
-  `propagator`.
+- `dt` is the time step (a float). It is always positive, even for
+  `backwards=True`.
+- `c_ops` is `None`, or a list of collapse (Lindblad) operators, where each
+  list element is a {class}`qutip.Qobj` instance (or possibly a nested list,
+  for time-dependent Lindblad operators). Note that it is generally preferred
+  for `H` to be a Liouvillian, for dissipative dynamics.
+- `backwards` (`bool`): If passed as `True`, the `propagator` should propagate
+  backward in time. In Hilbert space, this means using `-dt` instead of `dt`.
+  In Liouville space, there is no difference between forward and backward
+  propagation. In the context of Krotov's method, the backward propagation uses
+  the conjugate Hamiltonian, respectively Liouvillian. However, the
+  `propagator` routine does not need to be aware of this fact: it will receive
+  the appropriate `H` and `c_ops`.
+- `initialize` (`bool`): A flag to indicate the beginning of a propagation over
+  a time grid. If `False` in subsequent calls, the `propagator` may assume that
+  the input `state` is the result of the previous call to `propagator`.
 
-.. warning::
-    The routines in this module are provided with no guarantee to be either
-    general or efficient. The :func:`expm` propagator is exact to machine
-    precision, but generally extremely slow.  For "production use", it is
-    recommended to supply a problem-specific `propagator` that is highly
-    optimized for speed. You might consider the use of Cython_. This is key to
-    minimize the runtime of the optimization.
+:::{warning}
+The routines in this module are provided with no guarantee to be either general
+or efficient. The {func}`.expm` propagator is exact to machine precision, but
+generally extremely slow. For "production use", it is recommended to supply a
+problem-specific `propagator` that is highly optimized for speed. You might
+consider the use of [Cython](https://cython.org). This is key to minimize the
+runtime of the optimization.
+:::
 
 The `initialize` flag enables "stateful" propagators that cache data between
 calls. This can significantly improve numerical efficiency.
-:class:`DensityMatrixODEPropagator` is an example for such a propagator. In
+{class}`.DensityMatrixODEPropagator` is an example for such a propagator. In
 general, any stateful `propagator` should be an instance of
-:class:`Propagator`.
-
-.. _Cython: https://cython.org
+{class}`.Propagator`.
 """
 
 from abc import ABC, abstractmethod
@@ -70,7 +71,6 @@ import qutip
 import scipy
 import threadpoolctl
 from qutip.core.superoperator import stack_columns, unstack_columns
-
 
 __all__ = ['expm', 'Propagator', 'DensityMatrixODEPropagator']
 
@@ -122,59 +122,62 @@ def expm(H, state, dt, c_ops=None, backwards=False, initialize=False):
 
 
 class Propagator(ABC):
-    """Abstract base class for stateful propagators"""
+    """Abstract base class for stateful propagators."""
 
     @abstractmethod
     def __call__(
         self, H, state, dt, c_ops=None, backwards=False, initialize=False
     ):
-        """Evaluation of a single propagation step
+        """Evaluate a single propagation step.
 
-        Args:
-            H (list): A Hamiltonian or Liouvillian in qutip's nested-list
-                format, with a scalar value in the place of a time-dependency.
-                For example, ``[H0, [H1, u]]`` for a drift Hamiltonian ``H0``,
-                a control Hamiltonian ``H1``, and a scalar value ``u`` that is
-                a time-dependent control evaluated for a particular point in
-                time.
-            state (qutip.Qobj): The state to propagate
-            dt (float): The time step over which to propagate
-            c_ops (list or None): A list of Lindblad operators. Using explicit
-                Lindblad operators should be avoided: it is usually more
-                efficient to convert them into a Lindbladian, passed as `H`
-            backwards (bool): Whether the propagation is forward in time or
-                backward in time
-            initialize (bool): Whether the propagator should (re-)initialize
-                for a new propagation, when the propagator is used to advance
-                on a time grid, `initialize` should be passed as True for the
-                initial time step (0 to `dt` in a forward propagation, or T to
-                T-dt for a backward propagation), and False otherwise.
+        Arguments:
 
-        Note:
-            A propagator may assume the propagation to be "sequential"
-            when `initialize` is False. That is, the state to propagate is the
-            result of the previous call to the propagator.
+        - `H` (`list`): A Hamiltonian or Liouvillian in QuTiP's nested-list
+          format, with a scalar value in the place of a time-dependency. For
+          example, `[H0, [H1, u]]` for a drift Hamiltonian `H0`, a control
+          Hamiltonian `H1`, and a scalar value `u` that is a time-dependent
+          control evaluated for a particular point in time.
+        - `state` ({class}`qutip.Qobj`): The state to propagate
+        - `dt` (`float`): The time step over which to propagate
+        - `c_ops` (`list` or `None`): A list of Lindblad operators. Using
+          explicit Lindblad operators should be avoided: it is usually more
+          efficient to convert them into a Lindbladian, passed as `H`.
+        - `backwards` (`bool`): Whether the propagation is forward in time or
+          backward in time
+        - `initialize` (`bool`): Whether the propagator should (re-)initialize
+          for a new propagation. When the propagator is used to advance on a
+          time grid, `initialize` should be passed as `True` for the initial
+          time step (0 to `dt` in a forward propagation, or `T` to `T-dt` for a
+          backward propagation), and `False` otherwise.
+
+        Returns the propagated state ({class}`qutip.Qobj`).
+
+        :::{note}
+        A propagator may assume the propagation to be "sequential" when
+        `initialize` is `False`. That is, the state to propagate is the result
+        of the previous call to the propagator.
+        :::
         """
         pass
 
 
 class DensityMatrixODEPropagator(Propagator):
-    """Propagator for density matrix evolution under a Lindbladian
+    """Propagator for density matrix evolution under a Lindbladian.
 
-    See :class:`qutip.solver.Options` for all arguments except `reentrant`.
-    Passing True for the `reentrant` re-initializes the propagator in every
-    time step.
+    See {class}`qutip.solver.Options` for all arguments except `reentrant`.
+    Passing `True` for `reentrant` re-initializes the propagator in every time
+    step.
 
-    Warning:
-        By default, the propagator is not "re-entrant". That is, you cannot use
-        more than one instance of :class:`DensityMatrixODEPropagator` in the
-        same process at the same time. This limitation is due to
-        :class:`scipy.integrate.ode` with the "zvode" integrator not being
-        re-entrant. Passing ``reentrant=True`` side-steps this problem by
-        re-initializating :class:`scipy.integrate.ode` in every time step. This
-        makes it possible to use :class:`DensityMatrixODEPropagator` in the
-        optimization of multiple objectives, but creates a significant
-        overhead.
+    :::{warning}
+    By default, the propagator is not "re-entrant". That is, you cannot use
+    more than one instance of {class}`.DensityMatrixODEPropagator` in the same
+    process at the same time. This limitation is due to
+    {class}`scipy.integrate.ode` with the "zvode" integrator not being
+    re-entrant. Passing `reentrant=True` side-steps this problem by
+    re-initializing {class}`scipy.integrate.ode` in every time step. This makes
+    it possible to use {class}`.DensityMatrixODEPropagator` in the optimization
+    of multiple objectives, but creates a significant overhead.
+    :::
     """
 
     def __init__(
@@ -207,34 +210,36 @@ class DensityMatrixODEPropagator(Propagator):
     def __call__(
         self, H, state, dt, c_ops=None, backwards=False, initialize=False
     ):
-        """Evaluation of a single propagation step
+        """Evaluate a single propagation step.
 
-        Args:
-            H (list): A Liouvillian superoperator in qutip's nested-list
-                format, with a scalar value in the place of a time-dependency.
-                For example, ``[L0, [L1, u]]`` for a drift Liouvillian ``L0``,
-                a control Liouvillian ``H1``, and a scalar value ``u`` that is
-                a time-dependent control evaluated for a particular point in
-                time. If `initialize` is False, only the control values are
-                taken into account; any operators are assumed to be identical
-                to the internally cached values of `H` during initialization.
-            state (qutip.Qobj): The density matrix to propagate. The passed
-                value is ignored unless `initialize` is given as True.
-                Otherwise, it is assumed that `state` matches the (internally
-                stored) state that was the result from the previous propagation
-                step.
-            dt (float): The time step over which to propagate
-            c_ops (list or None): An empty list, or None. Since this propagator
-                assumes a full Liouvillian, it cannot be combined with Lindblad
-                operators.
-            backwards (bool): Whether the propagation is forward in time or
-                backward in time. Since the equation of motion for a
-                Liouvillian and conjugate Liouvillian is the same, this
-                parameter has no effect. Instead, for the backward propagation,
-                the conjugate Liouvillian must be passed for `L`.
-            initialize (bool): Whether to (re-)initialize for a new
-                propagation. This caches `H` (except for the control values)
-                and `state` internally.
+        Arguments:
+
+        - `H` (`list`): A Liouvillian superoperator in QuTiP's nested-list
+          format, with a scalar value in the place of a time-dependency. For
+          example, `[L0, [L1, u]]` for a drift Liouvillian `L0`, a control
+          Liouvillian `L1`, and a scalar value `u` that is a time-dependent
+          control evaluated for a particular point in time. If `initialize` is
+          `False`, only the control values are taken into account; any
+          operators are assumed to be identical to the internally cached values
+          of `H` during initialization.
+        - `state` ({class}`qutip.Qobj`): The density matrix to propagate. The
+          passed value is ignored unless `initialize` is given as `True`.
+          Otherwise, it is assumed that `state` matches the (internally stored)
+          state that was the result from the previous propagation step.
+        - `dt` (`float`): The time step over which to propagate
+        - `c_ops` (`list` or `None`): An empty list, or `None`. Since this
+          propagator assumes a full Liouvillian, it cannot be combined with
+          Lindblad operators.
+        - `backwards` (`bool`): Whether the propagation is forward in time or
+          backward in time. Since the equation of motion for a Liouvillian and
+          conjugate Liouvillian is the same, this parameter has no effect.
+          Instead, for the backward propagation, the conjugate Liouvillian must
+          be passed for `H`.
+        - `initialize` (`bool`): Whether to (re-)initialize for a new
+          propagation. This caches `H` (except for the control values) and
+          `state` internally.
+
+        Returns the propagated density matrix ({class}`qutip.Qobj`).
         """
         # H is really an L, but it's a very bad idea for a subclass not to
         # follow the interface of the parent (including argument names).

@@ -1,11 +1,11 @@
 """Routines for formulating objectives.
 
-Objectives, represented as an :class:`Objective` instance, describe the
-*physical* objective of an optimization, e.g. a state-to-state transformation,
+Objectives, represented as an {class}`.Objective` instance, describe the
+*physical* objective of an optimization, e.g., a state-to-state transformation,
 or a quantum gate. This is distinct from the *mathematical* formulation of an
-optimization functional (:mod:`krotov.functionals`). For the same physical
+optimization functional ({mod}`krotov.functionals`). For the same physical
 objective, there are usually several different functionals whose minimization
-achieve that objective.
+achieves that objective.
 """
 
 import copy
@@ -28,35 +28,35 @@ from .conversions import (
     plug_in_pulse_values,
 )
 
-
 __all__ = [
     'Objective',
     'gate_objectives',
     'ensemble_objectives',
     'liouvillian',
+    'FIX_QUTIP_932',
 ]
+__private__ = []
 
 
 FIX_QUTIP_932 = sys.platform != "linux"
-"""Workaround for `QuTiP issue 932`_.
+"""Workaround for
+[QuTiP issue 932](https://github.com/qutip/qutip/issues/932).
 
-If True, in :meth:`Objective.mesolve`, replace any array controls with an
-equivalent function. This results in a signficant slowdown of the propagation,
-as it circumvents the use of Cython. Defaults to False on Linux, and True on
-any non-Linux system.
-
-.. _QuTiP issue 932: https://github.com/qutip/qutip/issues/932
+If `True`, in {meth}`.Objective.mesolve`, replace any array controls with an
+equivalent function. This results in a significant slowdown of the propagation,
+as it circumvents the use of Cython. Defaults to `False` on Linux, and `True`
+on any non-Linux system.
 """
 
 
 def _adjoint(op, ignore_errors=False):
-    """Calculate adjoint of an object, specifically an operator in QuTiP
-    nested-list format.
+    """Calculate the adjoint of an object.
 
-    Controls are not modified.
+    Specifically, `op` may be an operator in QuTiP nested-list format. Controls
+    are not modified.
 
-    If the adjoint of `op` cannot be calculated, raise a :exc:`ValueError` or
-    return `op` unchanged if `ignore_errors` is True.
+    If the adjoint of `op` cannot be calculated, raise a {exc}`ValueError` or
+    return `op` unchanged if `ignore_errors` is `True`.
     """
     if isinstance(op, list):
         adjoint_op = []
@@ -67,7 +67,7 @@ def _adjoint(op, ignore_errors=False):
                         return op
                     else:
                         raise ValueError(
-                            "%s is not the in the expected format of the "
+                            "%s is not in the expected format of the "
                             "two-element list '[operator, control]'" % item
                         )
                 adjoint_op.append([_adjoint(item[0]), item[1]])
@@ -97,51 +97,60 @@ def _adjoint(op, ignore_errors=False):
 class Objective:
     """A single objective for optimization with Krotov's method.
 
-    Args:
-        initial_state (qutip.Qobj): value for :attr:`initial_state`
-        H (qutip.Qobj or list): value for :attr:`H`
-        target (qutip.Qobj or None): value for :attr:`target`
-        c_ops (list or None): value for :attr:`c_ops`
+    Arguments:
 
-    Example:
-
-        >>> H0 = - 0.5 * qutip.operators.sigmaz()
-        >>> H1 = qutip.operators.sigmax()
-        >>> eps = lambda t, args: ampl0
-        >>> H = [H0, [H1, eps]]
-        >>> krotov.Objective(
-        ...     initial_state=qutip.ket('0'), target=qutip.ket('1'), H=H
-        ... )
-        Objective[|Ψ₀(2)⟩ to |Ψ₁(2)⟩ via [H₀[2,2], [H₁[2,2], u₁(t)]]]
+    - `initial_state` ({class}`qutip.Qobj`): value for {attr}`initial_state`
+    - `H` ({class}`qutip.Qobj` or `list`): value for {attr}`H`
+    - `target` ({class}`qutip.Qobj` or `None`): value for {attr}`target`
+    - `c_ops` (`list` or `None`): value for {attr}`c_ops`
 
     Raises:
-        ValueError: If any arguments have an invalid type or structure. This
-            can be surpressed by setting the :attr:`type_checking` class
-            attribute to False.
 
-    Note:
-        Giving collapse operators via :attr:`c_ops` only makes sense if the
-        `propagator` passed to :func:`.optimize_pulses` takes them into account
-        explicitly. It is strongly recommended to set :attr:`H` as a Lindblad
-        operator instead, see :func:`liouvillian`.
+    - {exc}`ValueError`: If any arguments have an invalid type or structure.
+      This can be suppressed by setting the {attr}`type_checking` class
+      attribute to `False`.
 
-    Attributes:
-        H (qutip.Qobj or list): The (time-dependent) Hamiltonian or
-            Liouvillian in nested-list format, cf.
-            :func:`qutip.mesolve.mesolve`. This includes the control fields.
-        initial_state (qutip.Qobj): The initial state, as a Hilbert space
-            state, or a density matrix.
-        target: An object describing the "target" of the optimization, for the
-            dynamics starting from :attr:`initial_state`. Usually, this will be
-            the target state (the state into which :attr:`initial_state` should
-            evolve). More generally, it can be an arbitrary object meeting the
-            conventions of a specific `chi_constructor` function that will be
-            passed to :func:`.optimize_pulses`.
-        c_ops (list or None): List of collapse operators, cf.
-            :func:`~qutip.mesolve.mesolve`, in lieu of :attr:`H` being a
-            Liouvillian.
+    For example:
 
+    ```python
+    >>> H0 = - 0.5 * qutip.operators.sigmaz()
+    >>> H1 = qutip.operators.sigmax()
+    >>> eps = lambda t, args: ampl0
+    >>> H = [H0, [H1, eps]]
+    >>> krotov.Objective(
+    ...     initial_state=qutip.ket('0'), target=qutip.ket('1'), H=H
+    ... )
+    Objective[|Ψ₀(2)⟩ to |Ψ₁(2)⟩ via [H₀[2,2], [H₁[2,2], u₁(t)]]]
+
+    ```
+
+    :::{note}
+    Giving collapse operators via {attr}`c_ops` only makes sense if the
+    `propagator` passed to {func}`.optimize_pulses` takes them into account
+    explicitly. It is strongly recommended to set {attr}`H` as a Liouvillian
+    instead, see {func}`.liouvillian`.
+    :::
     """
+
+    initial_state: 'qutip.Qobj'
+    """The initial state, as a Hilbert space state, or a density matrix."""
+
+    H: 'qutip.Qobj | list'
+    """The (time-dependent) Hamiltonian or Liouvillian in nested-list format,
+    cf. {func}`qutip.mesolve.mesolve`. This includes the control fields."""
+
+    target: object
+    """An object describing the "target" of the optimization, for the dynamics
+    starting from {attr}`initial_state`.
+
+    Usually, this will be the target state (the state into which
+    {attr}`initial_state` should evolve). More generally, it can be an
+    arbitrary object meeting the conventions of a specific `chi_constructor`
+    function that will be passed to {func}`.optimize_pulses`."""
+
+    c_ops: list
+    """List of collapse operators, cf. {func}`qutip.mesolve.mesolve`, in lieu
+    of {attr}`H` being a Liouvillian."""
 
     _counter = defaultdict(int)
     _counter['u{count}(t)'] = 1  # it's nicer to start counting controls from 1
@@ -149,14 +158,16 @@ class Objective:
     _default_attribs = ['initial_state', 'H', 'target', 'c_ops']
 
     str_use_unicode = True
-    """Whether the string representation of an :class:`Objective` may use
-    unicode symbols, cf. :meth:`summarize` (class attribute)."""
+    """Whether the string representation of an {class}`.Objective` may use
+    unicode symbols, cf. {meth}`summarize` (class attribute)."""
 
     type_checking = True
-    """By default, instantiating :class:`Objective` with invalid types raises a
-    :exc:`ValueError`. Setting this to False disables type checks in the
+    """Whether to check the types of the arguments (class attribute).
+
+    By default, instantiating {class}`.Objective` with invalid types raises a
+    {exc}`ValueError`. Setting this to `False` disables type checks in the
     initializer, allowing certain advanced use cases such as using plain numpy
-    objects instead of QuTiP objects (class attribute)."""
+    objects instead of QuTiP objects."""
 
     def __init__(self, *, initial_state, H, target, c_ops=None):
         if c_ops is None:
@@ -239,12 +250,11 @@ class Objective:
             return not result
 
     def adjoint(self):
-        """The :class:`Objective` containing the adjoint of all components.
+        """The {class}`.Objective` containing the adjoint of all components.
 
-        This does not affect the controls in :attr:`H`: these are
-        assumed to be real-valued. Also, :attr:`.Objective.target` will be left
-        unchanged if its adjoint cannot be calculated (if it is not a target
-        state).
+        This does not affect the controls in {attr}`H`: these are assumed to be
+        real-valued. Also, {attr}`target` will be left unchanged if its adjoint
+        cannot be calculated (if it is not a target state).
         """
         adjoint_objective = Objective(
             H=_adjoint(self.H),
@@ -269,35 +279,35 @@ class Objective:
         args=None,
         **kwargs,
     ):
-        """Run :func:`qutip.mesolve.mesolve` on the system of the objective.
+        """Run {func}`qutip.mesolve.mesolve` on the system of the objective.
 
-        Solve the dynamics for the :attr:`H` and :attr:`c_ops` of the
-        objective, starting from the objective's :attr:`initial_state`, by
-        delegating to :func:`qutip.mesolve.mesolve`. Both the initial state and
+        Solve the dynamics for the {attr}`H` and {attr}`c_ops` of the
+        objective, starting from the objective's {attr}`initial_state`, by
+        delegating to {func}`qutip.mesolve.mesolve`. Both the initial state and
         the dynamical generator for the propagation can be overridden by
         passing `rho0` and `H`/`c_ops`.
 
-        Args:
-            tlist (numpy.ndarray): array of time grid points on which the
-                states are defined
-            rho0 (qutip.Qobj or None): The initial state for the propagation.
-                If None, the :attr:`initial_state` attribute is used.
-            H (qutip.Qobj or None): The dynamical generator (Hamiltonian or
-                Liouvillian) for the propagation. If None, the :attr:`H`
-                attribute is used.
-            c_ops (list or None): List of collapse (Lindblad) operators. If
-                None, the :attr:`c_ops` attribute is used.
-            e_ops (list or None): A list of operators whose expectation values
-                to calculate, for every point in `tlist`. See
-                :func:`qutip.mesolve.mesolve`.
-            args (dict or None): dictionary of parameters for time-dependent
-                Hamiltonians and collapse operators
-            **kwargs: All further arguments will be passed to
-                :func:`qutip.mesolve.mesolve`.
+        Arguments:
 
-        Returns:
-            qutip.solver.Result: Result of the propagation, see
-            :func:`qutip.mesolve.mesolve` for details.
+        - `tlist` (`numpy.ndarray`): array of time grid points on which the
+          states are defined
+        - `rho0` ({class}`qutip.Qobj` or `None`): The initial state for the
+          propagation. If `None`, the {attr}`initial_state` attribute is used.
+        - `H` ({class}`qutip.Qobj` or `None`): The dynamical generator
+          (Hamiltonian or Liouvillian) for the propagation. If `None`, the
+          {attr}`H` attribute is used.
+        - `c_ops` (`list` or `None`): List of collapse (Lindblad) operators. If
+          `None`, the {attr}`c_ops` attribute is used.
+        - `e_ops` (`list` or `None`): A list of operators whose expectation
+          values to calculate, for every point in `tlist`. See
+          {func}`qutip.mesolve.mesolve`.
+        - `args` (`dict` or `None`): dictionary of parameters for
+          time-dependent Hamiltonians and collapse operators
+        - `**kwargs`: All further arguments will be passed to
+          {func}`qutip.mesolve.mesolve`.
+
+        Returns the result of the propagation ({class}`qutip.solver.Result`),
+        see {func}`qutip.mesolve.mesolve` for details.
         """
         if rho0 is None:
             rho0 = self.initial_state
@@ -346,27 +356,34 @@ class Objective:
         """Propagate the system of the objective over the entire time grid.
 
         Solve the dynamics for the `H` and `c_ops` of the objective. If `rho0`
-        is not given, the `initial_state` will be propagated. This is similar
-        to the :meth:`mesolve` method, but instead of using
-        :func:`qutip.mesolve.mesolve`, the `propagate` function is used to go
+        is not given, the {attr}`initial_state` will be propagated. This is
+        similar to the {meth}`mesolve` method, but instead of using
+        {func}`qutip.mesolve.mesolve`, the `propagator` function is used to go
         between points on the time grid. This function is the same as what is
-        passed to :func:`.optimize_pulses`. The crucial difference between this
-        and :meth:`mesolve` is in the time discretization convention. While
-        :meth:`mesolve` uses piecewise-constant controls centered around the
+        passed to {func}`.optimize_pulses`. The crucial difference between this
+        and {meth}`mesolve` is in the time discretization convention. While
+        {meth}`mesolve` uses piecewise-constant controls centered around the
         values in `tlist` (the control field switches in the middle between two
-        points in `tlist`), :meth:`propagate` uses piecewise-constant controls
+        points in `tlist`), {meth}`propagate` uses piecewise-constant controls
         on the intervals of `tlist` (the control field switches on the points
-        in `tlist`). The function `expect` is used to calculate expecation
-        values; it receives two parameters, an operator from `e_ops` and a
-        state, and must returnd the expectation value of the operator.
+        in `tlist`).
 
-        Comparing the result of :meth:`mesolve` and :meth:`propagate` allows to
-        estimate the "time discretization error". If the error is significant,
-        a shorter time step shoud be used.
+        Comparing the result of {meth}`mesolve` and {meth}`propagate` allows
+        estimating the "time discretization error". If the error is
+        significant, a shorter time step should be used.
 
-        Returns:
-            qutip.solver.Result: Result of the propagation, using the same
-            structure as :meth:`mesolve`.
+        Arguments:
+
+        - `propagator` (`callable`): The function that propagates a state by a
+          single time step, see {mod}`krotov.propagators`
+        - `expect` (`callable`): The function used to calculate expectation
+          values. It receives two parameters, an operator from `e_ops` and a
+          state, and must return the expectation value of the operator.
+
+        All other arguments are the same as in {meth}`mesolve`.
+
+        Returns the result of the propagation ({class}`qutip.solver.Result`),
+        using the same structure as {meth}`mesolve`.
         """
         if H is None:
             H = self.H
@@ -422,7 +439,7 @@ class Objective:
     def reset_symbol_counters(cls):
         """Reset the internal symbol counters used for printing objectives.
 
-        See :meth:`summarize`.
+        See {meth}`summarize`.
         """
         cls._counter = defaultdict(int)
         cls._counter['u{count}(t)'] = 1
@@ -431,72 +448,77 @@ class Objective:
     def summarize(self, use_unicode=True, reset_symbol_counters=False):
         """Return a one-line summary of the objective as a string.
 
-        Args:
-            use_unicode(bool): If False, only use ascii symbols in the output
-            reset_symbol_counters(bool): If True, reset the internal object
-                counters (see :meth:`reset_symbol_counters`) before calculating
-                the result
+        Arguments:
 
-        The :meth:`summarize` method (which is also used for the :func:`repr`
-        and ``__str__`` of an :class:`Objective`) keeps per-process internal
+        - `use_unicode` (`bool`): If `False`, only use ASCII symbols in the
+          output
+        - `reset_symbol_counters` (`bool`): If `True`, reset the internal
+          object counters (see {meth}`reset_symbol_counters`) before
+          calculating the result
+
+        The {meth}`summarize` method (which is also used for the {func}`repr`
+        and `__str__` of an {class}`.Objective`) keeps per-process internal
         counters for the various categories of objects that may occur as
-        attributes of an :class:`Objective` (kets, bras, Hermitian operators,
-        non-Hermitian Operators, density matrices, Liouvillians, Lindblad
-        operators, numpy arrays, control functions). This allows to keep track
+        attributes of an {class}`.Objective` (kets, bras, Hermitian operators,
+        non-Hermitian operators, density matrices, Liouvillians, Lindblad
+        operators, numpy arrays, control functions). This allows keeping track
         of objects across multiple objectives. The counters can be reset with
-        :meth:`reset_symbol_counters`.
+        {meth}`reset_symbol_counters`.
 
-        The ouput uses various unicode symbols (or ascii-equivalents, if
-        `use_unicode` is False):
+        The output uses various unicode symbols (or ASCII equivalents, if
+        `use_unicode` is `False`):
 
-        - 'Ψ' ('Psi') for :class:`qutip.Qobj` quantum states (kets or bras)
-        - 'ρ' ('rho') for :class:`qutip.Qobj` operators that occur as initial
+        - `Ψ` (`Psi`) for {class}`qutip.Qobj` quantum states (kets or bras)
+        - `ρ` (`rho`) for {class}`qutip.Qobj` operators that occur as initial
           or target states (density matrices)
-        - 'L' for Lindblad operators (elements of :attr:`c_ops`)
-        - 'H' for Hermitian :class:`qutip.Qobj` operators (Hamiltonians)
-        - 'A' for non-Hermitian :class:`qutip.Qobj` operators in :attr:`H`
-        - '𝓛' ('Lv') for :class:`qutip.Qobj` super-operators (Liouvillians)
-        - 'a' for numpy arrays (of any dimension)
-        - 'u' for (callable) control functions.
+        - `L` for Lindblad operators (elements of {attr}`c_ops`)
+        - `H` for Hermitian {class}`qutip.Qobj` operators (Hamiltonians)
+        - `A` for non-Hermitian {class}`qutip.Qobj` operators in {attr}`H`
+        - `𝓛` (`Lv`) for {class}`qutip.Qobj` super-operators (Liouvillians)
+        - `a` for numpy arrays (of any dimension)
+        - `u` for (callable) control functions
 
-        Example:
+        For example:
 
-            >>> from qutip import ket, tensor, sigmaz, sigmax, sigmap, identity
-            >>> u1 = lambda t, args: 1.0
-            >>> u2 = lambda t, args: 1.0
-            >>> a1 = np.random.random(100) + 1j*np.random.random(100)
-            >>> a2 = np.random.random(100) + 1j*np.random.random(100)
-            >>> H = [
-            ...     tensor(sigmaz(), identity(2)) +
-            ...     tensor(identity(2), sigmaz()),
-            ...     [tensor(sigmax(), identity(2)), u1],
-            ...     [tensor(identity(2), sigmax()), u2]]
-            >>> C1 = [[tensor(identity(2), sigmap()), a1]]
-            >>> C2 = [[tensor(sigmap(), identity(2)), a2]]
-            >>> ket00 = ket((0,0))
-            >>> ket11 = ket((1,1))
-            >>> obj = Objective(
-            ...     initial_state=ket00,
-            ...     target=ket11,
-            ...     H=H
-            ... )
-            >>> obj.reset_symbol_counters()
-            >>> obj.summarize()
-            '|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via [H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]]'
-            >>> obj = Objective(
-            ...     initial_state=ket00,
-            ...     target=ket11,
-            ...     H=H,
-            ...     c_ops=[C1, C2]
-            ... )
-            >>> obj.summarize()
-            '|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via {H:[H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₀[2⊗2,2⊗2], a₀[100]]],[[L₁[2⊗2,2⊗2], a₁[100]]])}'
-            >>> obj.summarize(use_unicode=False)
-            '|Psi0(2*2)> to |Psi1(2*2)> via {H:[H0[2*2,2*2], [H1[2*2,2*2], u1(t)], [H2[2*2,2*2], u2(t)]], c_ops:([[L0[2*2,2*2], a0[100]]],[[L1[2*2,2*2], a1[100]]])}'
-            >>> copy.deepcopy(obj).summarize()  # different objects!
-            '|Ψ₂(2⊗2)⟩ to |Ψ₃(2⊗2)⟩ via {H:[H₃[2⊗2,2⊗2], [H₄[2⊗2,2⊗2], u₁(t)], [H₅[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₂[2⊗2,2⊗2], a₂[100]]],[[L₃[2⊗2,2⊗2], a₃[100]]])}'
-            >>> copy.deepcopy(obj).summarize(reset_symbol_counters=True)
-            '|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via {H:[H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₀[2⊗2,2⊗2], a₀[100]]],[[L₁[2⊗2,2⊗2], a₁[100]]])}'
+        ```python
+        >>> from qutip import ket, tensor, sigmaz, sigmax, sigmap, identity
+        >>> u1 = lambda t, args: 1.0
+        >>> u2 = lambda t, args: 1.0
+        >>> a1 = np.random.random(100) + 1j*np.random.random(100)
+        >>> a2 = np.random.random(100) + 1j*np.random.random(100)
+        >>> H = [
+        ...     tensor(sigmaz(), identity(2)) +
+        ...     tensor(identity(2), sigmaz()),
+        ...     [tensor(sigmax(), identity(2)), u1],
+        ...     [tensor(identity(2), sigmax()), u2]]
+        >>> C1 = [[tensor(identity(2), sigmap()), a1]]
+        >>> C2 = [[tensor(sigmap(), identity(2)), a2]]
+        >>> ket00 = ket((0,0))
+        >>> ket11 = ket((1,1))
+        >>> obj = Objective(
+        ...     initial_state=ket00,
+        ...     target=ket11,
+        ...     H=H
+        ... )
+        >>> obj.reset_symbol_counters()
+        >>> obj.summarize()
+        '|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via [H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]]'
+        >>> obj = Objective(
+        ...     initial_state=ket00,
+        ...     target=ket11,
+        ...     H=H,
+        ...     c_ops=[C1, C2]
+        ... )
+        >>> obj.summarize()
+        '|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via {H:[H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₀[2⊗2,2⊗2], a₀[100]]],[[L₁[2⊗2,2⊗2], a₁[100]]])}'
+        >>> obj.summarize(use_unicode=False)
+        '|Psi0(2*2)> to |Psi1(2*2)> via {H:[H0[2*2,2*2], [H1[2*2,2*2], u1(t)], [H2[2*2,2*2], u2(t)]], c_ops:([[L0[2*2,2*2], a0[100]]],[[L1[2*2,2*2], a1[100]]])}'
+        >>> copy.deepcopy(obj).summarize()  # different objects!
+        '|Ψ₂(2⊗2)⟩ to |Ψ₃(2⊗2)⟩ via {H:[H₃[2⊗2,2⊗2], [H₄[2⊗2,2⊗2], u₁(t)], [H₅[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₂[2⊗2,2⊗2], a₂[100]]],[[L₃[2⊗2,2⊗2], a₃[100]]])}'
+        >>> copy.deepcopy(obj).summarize(reset_symbol_counters=True)
+        '|Ψ₀(2⊗2)⟩ to |Ψ₁(2⊗2)⟩ via {H:[H₀[2⊗2,2⊗2], [H₁[2⊗2,2⊗2], u₁(t)], [H₂[2⊗2,2⊗2], u₂(t)]], c_ops:([[L₀[2⊗2,2⊗2], a₀[100]]],[[L₁[2⊗2,2⊗2], a₁[100]]])}'
+
+        ```
         """
         if reset_symbol_counters:
             self.reset_symbol_counters()
@@ -572,13 +594,13 @@ def _Objective_reduce_init(initial_state, H, target, c_ops):
 
 
 def _Objective_reduce(obj):
-    """Reduce :class:`Objective` for pickling.
+    """Reduce {class}`.Objective` for pickling.
 
     This is a reduction function for customized pickling, see
-    :func:`copyreg.pickle`. It is used in :meth:`.Result.dump`.
+    {func}`copyreg.pickle`. It is used in {meth}`.Result.dump`.
 
-    In the standard-library-pickle, lambdas are not pickleable, so we replace
-    those non-pickleable entries with a placeholder.
+    In the standard library's {mod}`pickle`, lambdas are not pickleable, so we
+    replace those non-pickleable entries with a placeholder.
     """
     return (
         _Objective_reduce_init,
@@ -623,12 +645,13 @@ def _remove_functions_from_nested_list(lst):
 
 
 def _plug_in_array_controls_as_func(H, controls, mapping, tlist):
-    """Convert array controls to piece-wise constant functions
+    """Convert array controls to piecewise-constant functions.
 
-    It uses the piece-wise constant convention of mesolve: pulses switch in the
-    middle between to `tlist` points.
+    It uses the piecewise-constant convention of `mesolve`: pulses switch in
+    the middle between two `tlist` points.
 
-    This is a workaround for https://github.com/qutip/qutip/issues/932
+    This is a workaround for
+    [QuTiP issue 932](https://github.com/qutip/qutip/issues/932).
     """
     H = _nested_list_shallow_copy(H)
     T = tlist[-1]
@@ -659,7 +682,7 @@ def _reversed_enumerate(collection):
 
 
 def _rho1(basis_states):
-    """State ρ₁ from the "3states" functional"""
+    """State ρ₁ from the "3states" functional."""
     d = len(basis_states)  # dimension of logical subspace
     return sum(
         [
@@ -671,7 +694,7 @@ def _rho1(basis_states):
 
 
 def _rho2(basis_states):
-    """State ρ₂ from the "3states" functional"""
+    """State ρ₂ from the "3states" functional."""
     d = len(basis_states)  # dimension of logical subspace
     return (1.0 / d) * sum(
         [
@@ -682,7 +705,7 @@ def _rho2(basis_states):
 
 
 def _rho3(basis_states):
-    """State ρ₃ from the "3states" functional"""
+    """State ρ₃ from the "3states" functional."""
     d = len(basis_states)  # dimension of logical subspace
     return (1.0 / d) * sum([psi * psi.dag() for psi in basis_states])
 
@@ -698,217 +721,250 @@ def gate_objectives(
     weights=None,
     normalize_weights=True,
 ):
-    r"""Construct a list of objectives for optimizing towards a quantum gate
+    r"""Construct a list of objectives for optimizing towards a quantum gate.
 
-    Args:
-        basis_states (list[qutip.Qobj]): A list of $n$ canonical basis states
-        gate: The gate to optimize for, as a $n \times n$ matrix-like object
-            (must have a `shape` attribute, and be indexable by two indices).
-            Alternatively, `gate` may be the string 'perfect_entangler' or
-            'PE', to indicate the optimization for an arbitrary two-qubit
-            perfect entangler.
-        H (list or qutip.Qobj): The Hamiltonian (or Liouvillian) for the time
-            evolution, in nested-list format.
-        c_ops (list or None): A list of collapse (Lindblad) operators, or None
-            for unitary dynamics or if `H` is a Liouvillian (preferred!)
-        local_invariants (bool): If True, initialize the objectives for an
-            optimization towards a two-qubit gate that is "locally equivalent"
-            to `gate`. That is, the result of the optimization should implement
-            `gate` up to single-qubit operations.
-        liouville_states_set (None or str): If not None, one of "full",
-            "3states", "d+1". This sets the objectives for a gate
-            optimization in Liouville space, using the states defined in
-            Goerz et al. New J. Phys. 16, 055012 (2014). See Examples for
-            details.
-        weights (None or list): If given as a list, weights for the different
-            objectives. These will be added as a custom attribute to the
-            respective :class:`.Objective`, and may be used by a particular
-            functional (`chi_constructor`). The intended use case is for the
-            `liouville_states_set` values '3states', and 'd+1', where the
-            different objectives have clear physical interpretations that might
-            be given differing importance. A weight of 0 will completely drop
-            the corresponding objective.
-        normalize_weights (bool): If True, and if `weights` is given as a list
-            of values, normalize the weights so that they sum to $N$, the
-            number of objectives. IF False, the weights will be used unchanged.
+    Arguments:
 
-    Returns:
-        list[Objective]: The objectives that define the optimization towards
-        the gate. For a "normal" gate with a basis in Hilbert space, the
-        objectives will have the `basis_states` as each
-        :attr:`~.Objective.initial_state` and the result of applying `gate`
-        to the `basis_states` as each :attr:`~.Objective.target`.
+    - `basis_states` (`list[qutip.Qobj]`): A list of $n$ canonical basis states
+    - `gate`: The gate to optimize for, as an $n \times n$ matrix-like object
+      (must have a `shape` attribute, and be indexable by two indices).
+      Alternatively, `gate` may be the string `'perfect_entangler'` or `'PE'`,
+      to indicate the optimization for an arbitrary two-qubit perfect
+      entangler.
+    - `H` (`list` or {class}`qutip.Qobj`): The Hamiltonian (or Liouvillian) for
+      the time evolution, in nested-list format.
+    - `c_ops` (`list` or `None`): A list of collapse (Lindblad) operators, or
+      `None` for unitary dynamics or if `H` is a Liouvillian (preferred!)
+    - `local_invariants` (`bool`): If `True`, initialize the objectives for an
+      optimization towards a two-qubit gate that is "locally equivalent" to
+      `gate`. That is, the result of the optimization should implement `gate`
+      up to single-qubit operations.
+    - `liouville_states_set` (`None` or `str`): If not `None`, one of `'full'`,
+      `'3states'`, `'d+1'`. This sets the objectives for a gate optimization in
+      Liouville space, using the states defined in Goerz *et al.*, New J. Phys.
+      16, 055012 (2014) {cite}`GoerzNJP2014`. See the examples below for
+      details.
+    - `weights` (`None` or `list`): If given as a list, weights for the
+      different objectives. These will be added as a custom attribute to the
+      respective {class}`.Objective`, and may be used by a particular
+      functional (`chi_constructor`). The intended use case is for the
+      `liouville_states_set` values `'3states'` and `'d+1'`, where the
+      different objectives have clear physical interpretations that might be
+      given differing importance. A weight of 0 will completely drop the
+      corresponding objective.
+    - `normalize_weights` (`bool`): If `True`, and if `weights` is given as a
+      list of values, normalize the weights so that they sum to $N$, the number
+      of objectives. If `False`, the weights will be used unchanged.
 
-        For an optimization towards a perfect-entangler, or for the
-        `local_invariants` of the given `gate`, each
-        :attr:`~.Objective.initial_state` will be the Bell basis state
-        described in "Theorem 1" in Y. Makhlin, Quantum Inf. Process. 1, 243
-        (2002), derived from the canonical `basis_states`. The
-        :attr:`~.Objective.target` will be the string 'PE' for a
-        perfect-entanglers optimization, and `gate` for the local-invariants
-        optimization.
+    Returns the objectives that define the optimization towards the gate
+    (`list[Objective]`). For a "normal" gate with a basis in Hilbert space, the
+    objectives will have the `basis_states` as each
+    {attr}`.Objective.initial_state` and the result of applying `gate` to the
+    `basis_states` as each {attr}`.Objective.target`.
+
+    For an optimization towards a perfect entangler, or for the
+    `local_invariants` of the given `gate`, each
+    {attr}`.Objective.initial_state` will be the Bell basis state described in
+    "Theorem 1" in Y. Makhlin, Quantum Inf. Process. 1, 243 (2002), derived
+    from the canonical `basis_states`. The {attr}`.Objective.target` will be
+    the string `'PE'` for a perfect-entanglers optimization, and `gate` for the
+    local-invariants optimization.
 
     Raises:
-        ValueError: If `gate`, `basis_states`, and `local_invariants` are
-            incompatible, or `gate` is invalid (not a recognized string)
 
-    .. Note::
+    - {exc}`ValueError`: If `gate`, `basis_states`, and `local_invariants` are
+      incompatible, or `gate` is invalid (not a recognized string)
 
-        The dimension of the `basis_states` is not required to be the dimension
-        of the `gate`; the `basis_states` may define a logical subspace in a
-        larger Hilbert space.
+    :::{note}
+    The dimension of the `basis_states` is not required to be the dimension of
+    the `gate`; the `basis_states` may define a logical subspace in a larger
+    Hilbert space.
+    :::
 
-    Examples:
+    The following examples show the objectives for different types of gate
+    optimizations. For a single-qubit gate:
 
-        * A single-qubit gate::
+    ```python
+    >>> from qutip import ket, bra, tensor
+    >>> from qutip import sigmaz, sigmax, sigmay, sigmam, identity
+    >>> basis = [ket([0]), ket([1])]
+    >>> gate = sigmay()  # = -i|0⟩⟨1| + i|1⟩⟨0|
+    >>> H = [sigmaz(),[sigmax(), lambda t, args: 1.0]]
+    >>> objectives = gate_objectives(basis, gate, H)
+    >>> assert objectives == [
+    ...     Objective(
+    ...         initial_state=basis[0],
+    ...         target=(1j * basis[1]),
+    ...         H=H
+    ...     ),
+    ...     Objective(
+    ...         initial_state=basis[1],
+    ...         target=(-1j * basis[0]),
+    ...         H=H
+    ...     )
+    ... ]
 
-            >>> from qutip import ket, bra, tensor
-            >>> from qutip import sigmaz, sigmax, sigmay, sigmam, identity
-            >>> basis = [ket([0]), ket([1])]
-            >>> gate = sigmay()  # = -i|0⟩⟨1| + i|1⟩⟨0|
-            >>> H = [sigmaz(),[sigmax(), lambda t, args: 1.0]]
-            >>> objectives = gate_objectives(basis, gate, H)
-            >>> assert objectives == [
-            ...     Objective(
-            ...         initial_state=basis[0],
-            ...         target=(1j * basis[1]),
-            ...         H=H
-            ...     ),
-            ...     Objective(
-            ...         initial_state=basis[1],
-            ...         target=(-1j * basis[0]),
-            ...         H=H
-            ...     )
-            ... ]
+    ```
 
-        * An arbitrary two-qubit perfect entangler:
+    For an arbitrary two-qubit perfect entangler:
 
-            >>> basis = [ket(n) for n in [(0, 0), (0, 1), (1, 0), (1, 1)]]
-            >>> H = [
-            ...     tensor(sigmaz(), identity(2)) +
-            ...     tensor(identity(2), sigmaz()),
-            ...     [tensor(sigmax(), identity(2)), lambda t, args: 1.0],
-            ...     [tensor(identity(2), sigmax()), lambda t, args: 1.0]]
-            >>> objectives = gate_objectives(basis, 'PE', H)
-            >>> from weylchamber import bell_basis
-            >>> for i in range(4):
-            ...     assert objectives[i] == Objective(
-            ...        initial_state=bell_basis(basis)[i],
-            ...        target='PE',
-            ...        H=H
-            ...     )
+    ```python
+    >>> basis = [ket(n) for n in [(0, 0), (0, 1), (1, 0), (1, 1)]]
+    >>> H = [
+    ...     tensor(sigmaz(), identity(2)) +
+    ...     tensor(identity(2), sigmaz()),
+    ...     [tensor(sigmax(), identity(2)), lambda t, args: 1.0],
+    ...     [tensor(identity(2), sigmax()), lambda t, args: 1.0]]
+    >>> objectives = gate_objectives(basis, 'PE', H)
+    >>> from weylchamber import bell_basis
+    >>> for i in range(4):
+    ...     assert objectives[i] == Objective(
+    ...        initial_state=bell_basis(basis)[i],
+    ...        target='PE',
+    ...        H=H
+    ...     )
 
-        * A two-qubit gate, up to single-qubit operation ("local invariants"):
+    ```
 
-            >>> CNOT = qutip.Qobj(
-            ...     [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]],
-            ...     dims=[[2, 2], [2, 2]]
-            ... )
-            >>> objectives = gate_objectives(
-            ...     basis, CNOT, H, local_invariants=True
-            ... )
-            >>> for i in range(4):
-            ...     assert objectives[i] == Objective(
-            ...        initial_state=bell_basis(basis)[i],
-            ...        target=CNOT,
-            ...        H=H
-            ...     )
+    For a two-qubit gate, up to single-qubit operations ("local invariants"):
 
-        * A two-qubit gate in a dissipative system tracked by 3 density
-          matrices::
+    ```python
+    >>> CNOT = qutip.Qobj(
+    ...     [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]],
+    ...     dims=[[2, 2], [2, 2]]
+    ... )
+    >>> objectives = gate_objectives(
+    ...     basis, CNOT, H, local_invariants=True
+    ... )
+    >>> for i in range(4):
+    ...     assert objectives[i] == Objective(
+    ...        initial_state=bell_basis(basis)[i],
+    ...        target=CNOT,
+    ...        H=H
+    ...     )
 
-            >>> L = krotov.objectives.liouvillian(H, c_ops=[
-            ...     tensor(sigmam(), identity(2)),
-            ...     tensor(identity(2), sigmam())])
-            >>> objectives = gate_objectives(
-            ...     basis, CNOT, L,
-            ...     liouville_states_set='3states',
-            ...     weights=[20, 1, 1]
-            ... )
+    ```
 
-          The three states, for a system with a logical subspace of dimension
-          $d$ with a basis $\{\ket{i}\}$, $i \in [1, d]$ are:
+    For a two-qubit gate in a dissipative system tracked by 3 density matrices:
 
-          .. math::
+    ```python
+    >>> L = krotov.objectives.liouvillian(H, c_ops=[
+    ...     tensor(sigmam(), identity(2)),
+    ...     tensor(identity(2), sigmam())])
+    >>> objectives = gate_objectives(
+    ...     basis, CNOT, L,
+    ...     liouville_states_set='3states',
+    ...     weights=[20, 1, 1]
+    ... )
 
-            \Op{\rho}_1 &= \sum_{i=1}^{d}
-                \frac{2 (d-i+1)}{d (d+1)} \ketbra{i}{i} \\
-            \Op{\rho}_2 &= \sum_{i,j=1}^{d}
-                \frac{1}{d} \ketbra{i}{j} \\
-            \Op{\rho}_3 &= \sum_{i=1}^{d}
-                \frac{1}{d} \ketbra{i}{i}
+    ```
 
-          The explicit form of the three states in this example is::
+    The three states, for a system with a logical subspace of dimension $d$
+    with a basis $\{\ket{i}\}$, $i \in [1, d]$, are:
 
-            >>> assert np.allclose(objectives[0].initial_state.full(),
-            ...     np.diag([0.4, 0.3, 0.2, 0.1]))
+    $$
+    \begin{split}
+    \Op{\rho}_1 &= \sum_{i=1}^{d}
+        \frac{2 (d-i+1)}{d (d+1)} \ketbra{i}{i} \\
+    \Op{\rho}_2 &= \sum_{i,j=1}^{d}
+        \frac{1}{d} \ketbra{i}{j} \\
+    \Op{\rho}_3 &= \sum_{i=1}^{d}
+        \frac{1}{d} \ketbra{i}{i}
+    \end{split}
+    $$
 
-            >>> assert np.allclose(objectives[1].initial_state.full(),
-            ...     np.full((4, 4), 1/4))
+    The explicit form of the three states in this example is:
 
-            >>> assert np.allclose(objectives[2].initial_state.full(),
-            ...     np.diag([1/4, 1/4, 1/4, 1/4]))
+    ```python
+    >>> assert np.allclose(objectives[0].initial_state.full(),
+    ...     np.diag([0.4, 0.3, 0.2, 0.1]))
 
-          The objectives in this example are weighted (20/1/1)::
+    >>> assert np.allclose(objectives[1].initial_state.full(),
+    ...     np.full((4, 4), 1/4))
 
-            >>> "%.5f" % objectives[0].weight
-            '2.72727'
-            >>> "%.5f" % objectives[1].weight
-            '0.13636'
-            >>> "%.5f" % objectives[2].weight
-            '0.13636'
-            >>> sum_of_weights = sum([obj.weight for obj in objectives])
-            >>> "%.1f" % sum_of_weights
-            '3.0'
+    >>> assert np.allclose(objectives[2].initial_state.full(),
+    ...     np.diag([1/4, 1/4, 1/4, 1/4]))
 
-        * A two-qubit gate in a dissipative system tracked by $d + 1 = 5$
-          pure-state density matrices::
+    ```
 
-            >>> objectives = gate_objectives(
-            ...     basis, CNOT, L,
-            ...     liouville_states_set='d+1'
-            ... )
+    The objectives in this example are weighted (20/1/1):
 
-          The first four `initial_states` are the pure states corresponding to
-          the Hilbert space basis
+    ```python
+    >>> "%.5f" % objectives[0].weight
+    '2.72727'
+    >>> "%.5f" % objectives[1].weight
+    '0.13636'
+    >>> "%.5f" % objectives[2].weight
+    '0.13636'
+    >>> sum_of_weights = sum([obj.weight for obj in objectives])
+    >>> "%.1f" % sum_of_weights
+    '3.0'
 
-            >>> assert objectives[0].initial_state == qutip.ket2dm(ket('00'))
-            >>> assert objectives[1].initial_state == qutip.ket2dm(ket('01'))
-            >>> assert objectives[2].initial_state == qutip.ket2dm(ket('10'))
-            >>> assert objectives[3].initial_state == qutip.ket2dm(ket('11'))
+    ```
 
-          The fifth state is $\Op{\rho}_2$ from '3states'::
+    For a two-qubit gate in a dissipative system tracked by $d + 1 = 5$
+    pure-state density matrices:
 
-            >>> assert np.allclose(objectives[4].initial_state.full(),
-            ...     np.full((4, 4), 1/4))
+    ```python
+    >>> objectives = gate_objectives(
+    ...     basis, CNOT, L,
+    ...     liouville_states_set='d+1'
+    ... )
 
-        * A two-qubit gate in a dissipative system tracked by the full
-          Liouville space basis::
+    ```
 
-            >>> objectives = gate_objectives(
-            ...     basis, CNOT, L,
-            ...     liouville_states_set='full'
-            ... )
+    The first four initial states are the pure states corresponding to the
+    Hilbert space basis:
 
-          The Liouville space basis states are all the possible dyadic products
-          of the Hilbert space basis::
+    ```python
+    >>> assert objectives[0].initial_state == qutip.ket2dm(ket('00'))
+    >>> assert objectives[1].initial_state == qutip.ket2dm(ket('01'))
+    >>> assert objectives[2].initial_state == qutip.ket2dm(ket('10'))
+    >>> assert objectives[3].initial_state == qutip.ket2dm(ket('11'))
 
-            >>> assert objectives[0].initial_state == ket('00') * bra('00')
-            >>> assert objectives[1].initial_state == ket('00') * bra('01')
-            >>> assert objectives[2].initial_state == ket('00') * bra('10')
-            >>> assert objectives[3].initial_state == ket('00') * bra('11')
-            >>> assert objectives[4].initial_state == ket('01') * bra('00')
-            >>> assert objectives[5].initial_state == ket('01') * bra('01')
-            >>> assert objectives[6].initial_state == ket('01') * bra('10')
-            >>> assert objectives[7].initial_state == ket('01') * bra('11')
-            >>> assert objectives[8].initial_state == ket('10') * bra('00')
-            >>> assert objectives[9].initial_state == ket('10') * bra('01')
-            >>> assert objectives[10].initial_state == ket('10') * bra('10')
-            >>> assert objectives[11].initial_state == ket('10') * bra('11')
-            >>> assert objectives[12].initial_state == ket('11') * bra('00')
-            >>> assert objectives[13].initial_state == ket('11') * bra('01')
-            >>> assert objectives[14].initial_state == ket('11') * bra('10')
-            >>> assert objectives[15].initial_state == ket('11') * bra('11')
+    ```
+
+    The fifth state is $\Op{\rho}_2$ from `'3states'`:
+
+    ```python
+    >>> assert np.allclose(objectives[4].initial_state.full(),
+    ...     np.full((4, 4), 1/4))
+
+    ```
+
+    For a two-qubit gate in a dissipative system tracked by the full Liouville
+    space basis:
+
+    ```python
+    >>> objectives = gate_objectives(
+    ...     basis, CNOT, L,
+    ...     liouville_states_set='full'
+    ... )
+
+    ```
+
+    The Liouville space basis states are all the possible dyadic products of
+    the Hilbert space basis:
+
+    ```python
+    >>> assert objectives[0].initial_state == ket('00') * bra('00')
+    >>> assert objectives[1].initial_state == ket('00') * bra('01')
+    >>> assert objectives[2].initial_state == ket('00') * bra('10')
+    >>> assert objectives[3].initial_state == ket('00') * bra('11')
+    >>> assert objectives[4].initial_state == ket('01') * bra('00')
+    >>> assert objectives[5].initial_state == ket('01') * bra('01')
+    >>> assert objectives[6].initial_state == ket('01') * bra('10')
+    >>> assert objectives[7].initial_state == ket('01') * bra('11')
+    >>> assert objectives[8].initial_state == ket('10') * bra('00')
+    >>> assert objectives[9].initial_state == ket('10') * bra('01')
+    >>> assert objectives[10].initial_state == ket('10') * bra('10')
+    >>> assert objectives[11].initial_state == ket('10') * bra('11')
+    >>> assert objectives[12].initial_state == ket('11') * bra('00')
+    >>> assert objectives[13].initial_state == ket('11') * bra('01')
+    >>> assert objectives[14].initial_state == ket('11') * bra('10')
+    >>> assert objectives[15].initial_state == ket('11') * bra('11')
+
+    ```
     """
     if isinstance(gate, str):
         if gate.lower().replace(' ', '_') in ['pe', 'perfect_entangler']:
@@ -1002,7 +1058,7 @@ def gate_objectives(
     if weights is not None:
         if len(weights) != len(objectives):
             raise ValueError(
-                "If weight are given, there must be a weight for each "
+                "If weights are given, there must be a weight for each "
                 "objective"
             )
         if normalize_weights:
@@ -1020,7 +1076,7 @@ def gate_objectives(
 
 def _gate_objectives_li_pe(basis_states, gate, H, c_ops):
     """Objectives for two-qubit local-invariants or perfect-entangler
-    optimizaton"""
+    optimization."""
     if len(basis_states) != 4:
         raise ValueError(
             "Optimization towards a two-qubit gate requires 4 basis_states"
@@ -1038,31 +1094,29 @@ def _gate_objectives_li_pe(basis_states, gate, H, c_ops):
 
 
 def ensemble_objectives(objectives, Hs, *, keep_original_objectives=True):
-    """Extend `objectives` for an "ensemble optimization"
+    """Extend `objectives` for an "ensemble optimization".
 
     This creates a list of objectives for an optimization for robustness with
     respect to variations in some parameter of the Hamiltonian. The trick is to
-    simply optimize over the average of multiple copies of the system
-    (the `Hs`) sampling that variation. See
-    Goerz, Halperin, Aytac, Koch, Whaley. Phys. Rev. A 90, 032329 (2014)
-    for details.
+    simply optimize over the average of multiple copies of the system (the
+    `Hs`) sampling that variation. See Goerz, Halperin, Aytac, Koch, and
+    Whaley, Phys. Rev. A 90, 032329 (2014) {cite}`GoerzPRA2014` for details.
 
-    Args:
-        objectives (list[Objective]): The $n$ original objectives
-        Hs (list): List of $m$ variations of the original
-            Hamiltonian/Liouvillian
-        keep_original_objectives (bool): If given as False, drop the original
-            objectives from the result. This is especially useful if `Hs`
-            contains the original Hamiltonian (which is often more
-            straightforward)
+    Arguments:
 
-    Returns:
-        list[Objective]: List of $n (m+1)$ new objectives that consists of the
-        original objectives, plus one copy of the original objectives per
-        element of `Hs` where the `H` attribute of each objectives is
-        replaced by that element. Alternatively, for
-        ``keep_original_objectives=False``, list of $n m$ new objectives
-        without the original objectives.
+    - `objectives` (`list[Objective]`): The $n$ original objectives
+    - `Hs` (`list`): List of $m$ variations of the original
+      Hamiltonian/Liouvillian
+    - `keep_original_objectives` (`bool`): If given as `False`, drop the
+      original objectives from the result. This is especially useful if `Hs`
+      contains the original Hamiltonian (which is often more straightforward).
+
+    Returns a list of $n (m+1)$ new objectives (`list[Objective]`) that
+    consists of the original objectives, plus one copy of the original
+    objectives per element of `Hs` where the `H` attribute of each objective is
+    replaced by that element. Alternatively, for
+    `keep_original_objectives=False`, returns a list of $n m$ new objectives
+    without the original objectives.
     """
     new_objectives = []
     if keep_original_objectives:
@@ -1083,7 +1137,7 @@ def ensemble_objectives(objectives, Hs, *, keep_original_objectives=True):
 def liouvillian(H, c_ops):
     """Convert Hamiltonian and Lindblad operators into a Liouvillian.
 
-    This is like :func:`qutip.superoperator.liouvillian`, but `H` may be a
+    This is like {func}`qutip.superoperator.liouvillian`, but `H` may be a
     time-dependent Hamiltonian in nested-list format. `H` is assumed to contain
     a drift Hamiltonian, and the Lindblad operators in `c_ops` cannot be
     time-dependent.
@@ -1108,12 +1162,12 @@ def liouvillian(H, c_ops):
 
 
 def _obj_str_pattern(obj, role, use_unicode):
-    """For a given `obj` return a "string pattern" to be used summerizing that
-    `obj` as the component of an Objective.
+    """Return a "string pattern" for summarizing the given `obj`.
 
-    The resulting string should be formatted with the keys ``count`` (a unique
-    str counter for the `obj` in its category), and ``dims`` with a str summary
-    of the shape/dimensions of `obj`.
+    The pattern is for the `obj` as a component of an {class}`.Objective`. The
+    resulting string should be formatted with the keys `count` (a unique `str`
+    counter for the `obj` in its category), and `dims` with a `str` summary of
+    the shape/dimensions of `obj`.
     """
     if callable(obj) and not isinstance(obj, qutip.Qobj):
         if role == 'op':
@@ -1158,7 +1212,7 @@ def _obj_str_pattern(obj, role, use_unicode):
 
 
 def _obj_dims_str(obj, use_unicode):
-    """Return a string that summarizes the shape/dimensions of the given obj"""
+    """Return a string that summarizes the shape/dimensions of `obj`."""
     tensor = '*'
     if use_unicode:
         tensor = '⊗'
@@ -1189,36 +1243,33 @@ def _obj_dims_str(obj, use_unicode):
 def _summarize_component(
     obj, role, counter=None, count_cache=None, use_unicode=True
 ):
-    """Return a string for an `obj` that appears as a component when
-    summarizing an Objective.
+    """Return a string for a component when summarizing an objective.
 
+    Arguments:
 
-    Args:
-        obj: Any object that occurs in any attribute of an :class:`Objective`.
-        role (str): The role the `obj` plays in the objective, one of 'state',
-            'target', 'op', 'lindblad'.
-        counter (defaultdict): A dictionary that matches a string pattern (as
-            an identifier for the category of the `obj` to the number of
-            objects that have been observed in that category.
-        count_cache (dict): For any previously seen `obj`, the value of
-            `counter[_obj_str_pattern(obj)]` from when that `obj` was first
-            seen
-        use_unicode (bool): If true, return a unicode representation, ascii
-            otherwise
+    - `obj`: Any object that occurs in any attribute of an {class}`.Objective`.
+    - `role` (`str`): The role the `obj` plays in the objective, one of
+      `'state'`, `'target'`, `'op'`, `'lindblad'`.
+    - `counter` (`defaultdict`): A dictionary that maps a string pattern (as an
+      identifier for the category of the `obj`) to the number of objects that
+      have been observed in that category.
+    - `count_cache` (`dict`): For any previously seen `obj`, the value of
+      `counter[_obj_str_pattern(obj)]` from when that `obj` was first seen
+    - `use_unicode` (`bool`): If `True`, return a unicode representation, ASCII
+      otherwise
 
-    For a given `obj`, let's say a ket-:class:`qutip.Qobj` this works as
+    For a given `obj`, let's say a ket-{class}`qutip.Qobj`, this works as
     follows:
 
-    - :func:`_obj_str_pattern` returns ``"|Ψ{count}({dims})⟩"``. This
-      unformatted string defines the "category" of the `obj`. Any object with
-      the same unformatted string is in the same category (kets, bras,
-      Hermitian operators, Non-Hermitian Operators, density matrices,
-      Liouvillian, Lindblad operators)
-    - if we have seen that particular `obj` before, ``{count}`` gets set from
-      the `count_cache`. Otherwise, we increase the count for the category, and
-      add the object to `count_cache` (using the memory-address of `obj` as a
-      key)
-    - the ``{dims}}`` get set by :func:`_obj_dims_str`.
+    - {func}`_obj_str_pattern` returns `"|Ψ{count}({dims})⟩"`. This unformatted
+      string defines the "category" of the `obj`. Any object with the same
+      unformatted string is in the same category (kets, bras, Hermitian
+      operators, non-Hermitian operators, density matrices, Liouvillians,
+      Lindblad operators).
+    - If we have seen that particular `obj` before, `{count}` gets set from the
+      `count_cache`. Otherwise, we increase the count for the category, and add
+      the object to `count_cache` (using the memory address of `obj` as a key).
+    - The `{dims}` get set by {func}`_obj_dims_str`.
     """
     allowed_roles = ['state', 'target', 'op', 'lindblad']
     if role not in allowed_roles:
@@ -1247,10 +1298,10 @@ def _summarize_component(
                 res = res[:37] + "..."
     else:
         key = id(obj)
-        # Lot's of objectes that occur as components of an Objectives, e.g.
+        # Lots of objects that occur as components of an Objective, e.g.
         # numpy arrays, are not hashable, and thus cannot be used as dictionary
         # keys. Thus we use the memory address of the object (integer returned
-        # by :func:`id` as the key. This matches the intuition that objects
+        # by `id`) as the key. This matches the intuition that objects
         # with the same subscript are really the same object, not different
         # objects that are potentially numerically equal.
         dims = _obj_dims_str(obj, use_unicode)
@@ -1278,8 +1329,9 @@ def _summarize_component(
 
 
 def _summarize_nested_list(lst, role, counter, count_cache, use_unicode):
-    """Recursively call :func:`summarize_components` for the nested lists that
-    qutip uses for time-dependent operators
+    """Recursively call {func}`_summarize_component` for a nested list.
+
+    QuTiP uses such nested lists for time-dependent operators.
     """
     return (
         '['
@@ -1299,16 +1351,16 @@ def _recursive_eq(a, b):
     """Recursively compare `a` and `b`.
 
     The parameters `a` and `b` are assumed to be attributes of
-    :class:`Objective`, so we're making some assumptions about these either
-    being "standard" values (:class:`qutip.Qobj` and numpy arrays potentially
-    occuring in nested lists as time-dependent controls, or else `a` and `b`
-    comparing directly with ``==`` without throwing an exception.
+    {class}`.Objective`, so we're making some assumptions about these either
+    being "standard" values ({class}`qutip.Qobj` and numpy arrays potentially
+    occurring in nested lists as time-dependent controls), or else `a` and `b`
+    comparing directly with `==` without throwing an exception.
 
-    If that's not enough, it will be up to the user to use wrapper
-    objects that implement a useful ``__eq__``.
+    If that's not enough, it will be up to the user to use wrapper objects that
+    implement a useful `__eq__`.
 
-    We need this because '==' does not work for numpy arrays.
-    Cf. https://stackoverflow.com/questions/55778847
+    We need this because `==` does not work for numpy arrays. Cf.
+    <https://stackoverflow.com/questions/55778847>.
     """
     if type(a) != type(b):
         return False

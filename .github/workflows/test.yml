@@ -2,124 +2,105 @@ name: Tests
 
 on:
   push:
-    branches:
-      - master
-      - dev
-      - 'release-*'
-    tags:
-      - '*'
+    branches: [master]
+    tags: ['*']
   pull_request:
-    branches:
-      - master
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
 
   run_tests:
-    name:  ${{ matrix.title }} (Python ${{ matrix.python }} on ${{ matrix.os }})
+    name: ${{ matrix.title || matrix.os }}
     runs-on: ${{ matrix.os }}
-    env:
-      default_tests: src tests docs/*.rst
     strategy:
       fail-fast: false
       matrix:
         include:
-          - title: Codestyle and Main Tests
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: |
-              hatch run lint:black-check
-              hatch run lint:isort-check
-              hatch run cov -- $default_tests
+          - title: Linux (Codestyle and Tests)
+            os: ubuntu-latest
+            codestyle: true
             coverage: true
-          - title: Oldest supported Python
-            os: ubuntu-24.04
-            python: "3.10"
-            commands: hatch -e py310 run test -- $default_tests
-            coverage: false
-          - title: Windows
+          - title: Windows (Tests)
             os: windows-latest
-            python: "3.12"
-            commands: hatch run test --  src tests docs\notebooks\01_example_simple_state_to_state.ipynb docs\notebooks\05_example_transmon_xgate.ipynb
-            coverage: false
-          - title: MacOS
+            coverage: true
+          - title: MacOS (Tests)
             os: macos-latest
-            python: "3.12"
-            commands: hatch run cov --  $default_tests  docs/notebooks/01_example_simple_state_to_state.ipynb
             coverage: true
-          - title: Notebook 1 (State-to-State)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov --  docs/notebooks/01_example_simple_state_to_state.ipynb
-            coverage: true
-          - title: Notebook 2 (RWA)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov --  docs/notebooks/02_example_lambda_system_rwa_complex_pulse.ipynb
-            coverage: true
-          - title: Notebook 3 (Non-Hermitian)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov --  docs/notebooks/03_example_lambda_system_rwa_non_hermitian.ipynb
-            coverage: true
-          - title: Notebook 4 (Density Matrix)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov -- docs/notebooks/04_example_dissipative_qubit_reset.ipynb
-            coverage: true
-          - title: Notebook 5 (Quantum Gate)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov -- docs/notebooks/05_example_transmon_xgate.ipynb
-            coverage: true
-          - title: Notebook 6 (3 States)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov -- docs/notebooks/06_example_3states.ipynb
-            coverage: true
-          - title: Notebook 7 (Perfect Entanglers)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov -- docs/notebooks/07_example_PE.ipynb
-            coverage: true
-          - title: Notebook 8 (Ensemble Optimization)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov -- docs/notebooks/08_example_ensemble.ipynb
-            coverage: true
-          - title: Notebook 9 (NumPy)
-            os: ubuntu-24.04
-            python: "3.12"
-            commands: hatch run cov -- docs/notebooks/09_example_numpy.ipynb
+          - title: Linux (Lowest Versions)
+            os: ubuntu-latest
+            lowest: true
+          - title: Linux (Notebooks)
+            os: ubuntu-latest
+            notebooks: true
             coverage: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
-        name: Install Python ${{ matrix.python }}
-        with:
-          python-version: ${{ matrix.python }}
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.0.1
 
-      - name: Install required apt packages
-        if: runner.os == 'Linux'
-        run: sudo apt-get install pandoc liblapack-dev libblas-dev gfortran
+      - name: Check code style
+        if: matrix.codestyle == true
+        run: make black-check isort-check check-changelog
 
-      - name: Install Hatch
-        uses: pypa/hatch@install
-        with:
-          version: 1.11.1
+      - name: Run tests
+        if: matrix.lowest != true && matrix.notebooks != true
+        run: make test
 
-      - name: Run Commands
-        run: ${{ matrix.commands }}
+      - name: Run tests (lowest versions)
+        if: matrix.lowest == true
+        run: make test-lowest
+
+      - name: Verify example notebooks
+        if: matrix.notebooks == true
+        run: make test-notebooks
 
       - name: Convert coverage data to xml
         if: matrix.coverage == true
-        shell: bash
-        run: |
-          hatch run -- python -m coverage xml
+        run: make coverage-xml
 
-      - name: Upload coverage to Codecov
+      - uses: codecov/codecov-action@v7
         if: matrix.coverage == true
-        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: qucontrol/krotov
+          verbose: false
+
+  check_changelog_pr:
+    name: Changelog references PR
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check that added changelog entries reference this PR
         env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          added=$(git diff "$BASE"...HEAD -- CHANGELOG.md \
+                  | grep -E '^\+\* ' || true)
+          if [ -z "$added" ]; then
+            echo "No changelog bullets added; nothing to check."
+            exit 0
+          fi
+          fail=0
+          if ! echo "$added" | grep -qF "[#$PR]"; then
+            echo "::error file=CHANGELOG.md::Added changelog entries must reference this PR as [[#$PR]]"
+            fail=1
+          fi
+          issues=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" \
+                   --json closingIssuesReferences \
+                   -q '.closingIssuesReferences[].number')
+          for issue in $issues; do
+            if ! echo "$added" | grep -qF "[#$issue]"; then
+              echo "::error file=CHANGELOG.md::Changelog entry must also reference closed issue [[#$issue]]"
+              fail=1
+            fi
+          done
+          exit $fail

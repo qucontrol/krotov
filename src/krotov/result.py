@@ -1,6 +1,4 @@
-"""Module defining the :class:`Result` object that is returned by
-:func:`.optimize_pulses`.
-"""
+"""The {class}`.Result` object returned by {func}`.optimize_pulses`."""
 
 import copyreg
 import logging
@@ -12,55 +10,72 @@ from textwrap import dedent
 from .conversions import _nested_list_shallow_copy, pulse_onto_tlist
 from .objectives import Objective, _ControlPlaceholder, _Objective_reduce
 
-
 __all__ = ['Result']
+__private__ = []
 
 
 class Result:
-    """Result of a Krotov optimization with :func:`.optimize_pulses`.
+    """Result of a Krotov optimization with {func}`.optimize_pulses`."""
 
-    Attributes:
-        objectives (list[Objective]): The control objectives
-        tlist (numpy.ndarray): The time grid values
-        iters (list[int]): Iteration numbers, starting at 0.
-        iter_seconds (list[int]): for each iteration number, the number of
-            seconds that were spent in the optimization
-        info_vals (list): For each iteration, the return value of `info_hook`,
-            or None
-        tau_vals (list[list[complex]): for each iteration, a list of complex
-            overlaps between the target state and the forward-propagated state
-            for each objective, assuming :attr:`.Objective.target` contains the
-            target state. If there is no target state, an empty list.
-        guess_controls (list[numpy.ndarray]): List of the guess controls in
-            array format
-        optimized_controls (list[numpy.ndarray]): List of the optimized control
-            fields, in the order corresponding to :attr:`guess_controls`
-        controls_mapping (list): A nested list that indicates where in
-            :attr:`objectives` the :attr:`guess_controls` and
-            :attr:`optimized_controls` are used (as returned by
-            :func:`.extract_controls_mapping`)
-        all_pulses (list): If the optimization was performed with
-            ``store_all_pulses=True``, for each iteration, a list of the
-            optimized pulses (in the order corresponding to
-            :attr:`guess_controls`).
-            These pulses are defined at midpoints of the `tlist` intervals.
-            Empty list if ``store_all_pulses=False``
-        states (list[list[qutip.Qobj]]): for each objective, a list of states
-            for each value in `tlist`, obtained from propagation under the
-            final optimized control fields.
-        start_local_time (time.struct_time): Time stamp of when the
-            optimization started
-        end_local_time (time.struct_time): Time stamp of when the optimization
-            ended
-        message (str): Description of why :func:`.optimize_pulses` completed,
-            E.g, "Reached 1000 iterations"
+    objectives: 'list[Objective]'
+    """The control objectives."""
 
-    """
+    tlist: 'numpy.ndarray'
+    """The time grid values."""
+
+    iters: 'list[int]'
+    """Iteration numbers, starting at 0."""
+
+    iter_seconds: 'list[int]'
+    """For each iteration number, the number of seconds that were spent in the
+    optimization."""
+
+    info_vals: list
+    """For each iteration, the return value of `info_hook`, or `None`."""
+
+    tau_vals: 'list[list[complex]]'
+    """For each iteration, a list of complex overlaps between the target state
+    and the forward-propagated state for each objective, assuming
+    {attr}`.Objective.target` contains the target state. If there is no target
+    state, an empty list."""
+
+    guess_controls: 'list[numpy.ndarray]'
+    """List of the guess controls in array format."""
+
+    optimized_controls: 'list[numpy.ndarray]'
+    """List of the optimized control fields, in the order corresponding to
+    {attr}`guess_controls`."""
+
+    controls_mapping: list
+    """A nested list that indicates where in {attr}`objectives` the
+    {attr}`guess_controls` and {attr}`optimized_controls` are used (as returned
+    by {func}`.extract_controls_mapping`)."""
+
+    all_pulses: list
+    """If the optimization was performed with `store_all_pulses=True`, for each
+    iteration, a list of the optimized pulses (in the order corresponding to
+    {attr}`guess_controls`).
+
+    These pulses are defined at midpoints of the `tlist` intervals. Empty list
+    if `store_all_pulses=False`."""
+
+    states: 'list[qutip.Qobj]'
+    """For each objective, the final state (at the last point of `tlist`)
+    obtained from propagation under the optimized control fields."""
+
+    start_local_time: 'time.struct_time'
+    """Time stamp of when the optimization started."""
+
+    end_local_time: 'time.struct_time'
+    """Time stamp of when the optimization ended."""
+
+    message: str
+    """Description of why {func}`.optimize_pulses` completed, e.g., "Reached
+    1000 iterations"."""
 
     time_fmt = "%Y-%m-%d %H:%M:%S"
-    """Format used in :attr:`start_local_time_str` and
-    :attr:`end_local_time_str`
-    """
+    """Format used in {attr}`start_local_time_str` and
+    {attr}`end_local_time_str`."""
 
     def __init__(self):
         self.objectives = []
@@ -111,7 +126,7 @@ class Result:
 
     @property
     def start_local_time_str(self):
-        """The :attr:`start_local_time` attribute formatted as a string"""
+        """The {attr}`start_local_time` attribute formatted as a string."""
         if self.start_local_time is not None:
             return time.strftime(self.time_fmt, self.start_local_time)
         else:
@@ -119,7 +134,7 @@ class Result:
 
     @property
     def end_local_time_str(self):
-        """The :attr:`end_local_time` attribute formatted as a string"""
+        """The {attr}`end_local_time` attribute formatted as a string."""
         if self.end_local_time is not None:
             return time.strftime(self.time_fmt, self.end_local_time)
         else:
@@ -127,31 +142,31 @@ class Result:
 
     @property
     def optimized_objectives(self):
-        """list[Objective]: A copy of the :attr:`objectives` with the
-        :attr:`optimized_controls` plugged in."""
+        """A copy of the {attr}`objectives` with the {attr}`optimized_controls`
+        plugged in."""
         return self.objectives_with_controls(self.optimized_controls)
 
     def objectives_with_controls(self, controls):
         """List of objectives with the given `controls` plugged in.
 
-        Args:
-            controls (list[numpy.ndarray]): A list of control fields, defined
-                on the points of :attr:`tlist`. Must be of the same length as
-                :attr:`guess_controls` and :attr:`optimized_controls`.
+        Arguments:
 
-        Returns:
-            list[Objective]: A copy of :attr:`objectives`, where all control
-            fields are replaced by the elements of the `controls`.
+        - `controls` (`list[numpy.ndarray]`): A list of control fields, defined
+          on the points of {attr}`tlist`. Must be of the same length as
+          {attr}`guess_controls` and {attr}`optimized_controls`.
+
+        Returns a copy of {attr}`objectives`, where all control fields are
+        replaced by the elements of the `controls` (`list[Objective]`).
 
         Raises:
-            ValueError: If `controls` does not have the same number controls as
-                :attr:`guess_controls` and :attr:`optimized_controls`, or if
-                any `controls` are not defined on the points of the time grid.
 
-        See also:
-            For plugging in the optimized controls, the
-            :attr:`optimized_objectives` attribute is equivalent to
-            ``result.objectives_with_controls(result.optimized_controls)``.
+        - {exc}`ValueError`: If `controls` does not have the same number of
+          controls as {attr}`guess_controls` and {attr}`optimized_controls`, or
+          if any `controls` are not defined on the points of the time grid.
+
+        For plugging in the optimized controls, the
+        {attr}`optimized_objectives` attribute is equivalent to
+        `result.objectives_with_controls(result.optimized_controls)`.
         """
         n = len(self.guess_controls)
         m = len(controls)
@@ -190,24 +205,23 @@ class Result:
 
     @classmethod
     def load(cls, filename, objectives=None, finalize=False):
-        """Construct :class:`Result` object from a :meth:`dump` file
+        """Construct a {class}`.Result` object from a {meth}`dump` file.
 
-        Args:
-            filename (str): The file from which to load the :class:`Result`.
-                Must be in the format created by :meth:`dump`.
-            objectives (None or list[Objective]): If given, after loading
-                :class:`Result` from the given `filename`, overwrite
-                :attr:`objectives` with the given `objectives`. This is
-                necessary because :meth:`dump` does not preserve time-dependent
-                controls that are Python functions.
-            finalize (bool): If given as True, make sure that the
-                :attr:`optimized_controls` are properly finalized. This allows
-                to load a :class:`Result` that was dumped before
-                :func:`.optimize_pulses` finished, e.g. by
-                :func:`.dump_result`.
+        Arguments:
 
-        Returns:
-            Result: The :class:`Result` instance loaded from `filename`
+        - `filename` (`str`): The file from which to load the
+          {class}`.Result`. Must be in the format created by {meth}`dump`.
+        - `objectives` (`None` or `list[Objective]`): If given, after loading
+          the {class}`.Result` from the given `filename`, overwrite
+          {attr}`objectives` with the given `objectives`. This is necessary
+          because {meth}`dump` does not preserve time-dependent controls that
+          are Python functions.
+        - `finalize` (`bool`): If given as `True`, make sure that the
+          {attr}`optimized_controls` are properly finalized. This allows
+          loading a {class}`.Result` that was dumped before
+          {func}`.optimize_pulses` finished, e.g., by {func}`.dump_result`.
+
+        Returns the {class}`.Result` instance loaded from `filename`.
         """
         logger = logging.getLogger('krotov')
         with open(filename, 'rb') as dump_fh:
@@ -246,15 +260,17 @@ class Result:
         return result
 
     def dump(self, filename):
-        """Dump the :class:`Result` to a binary :mod:`pickle` file.
+        """Dump the {class}`.Result` to a binary {mod}`pickle` file.
 
-        The original :class:`Result` object can be restored from the resulting
-        file using :meth:`load`. However, time-dependent control fields that
+        The original {class}`.Result` object can be restored from the resulting
+        file using {meth}`load`. However, time-dependent control fields that
         are callables/functions will not be preserved, as they are not
         "pickleable".
 
-        Args:
-            filename (str): Name of file to which to dump the :class:`Result`.
+        Arguments:
+
+        - `filename` (`str`): Name of the file to which to dump the
+          {class}`.Result`.
         """
         with open(filename, 'wb') as dump_fh:
             pickler = pickle.Pickler(dump_fh)
@@ -271,7 +287,7 @@ def _contains_control_placeholders(lst):
 
 
 def _plug_in_optimized_controls(H, controls, mapping):
-    """Auxilliary routine to :attr:`Result.optimized_objectives`"""
+    """Auxiliary routine to {attr}`.Result.optimized_objectives`."""
     H = _nested_list_shallow_copy(H)
     for control, control_mapping in zip(controls, mapping):
         for i in control_mapping:

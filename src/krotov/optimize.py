@@ -1,3 +1,5 @@
+"""The {func}`.optimize_pulses` function (Krotov's method)."""
+
 import copy
 import inspect
 import logging
@@ -25,8 +27,8 @@ from .result import Result
 from .second_order import _overlap
 from .shapes import one_shape, zero_shape
 
-
 __all__ = ['optimize_pulses']
+__private__ = []
 
 
 def optimize_pulses(
@@ -57,173 +59,167 @@ def optimize_pulses(
     Optimize all time-dependent controls found in the Hamiltonians or
     Liouvillians of the given `objectives`.
 
-    Args:
-        objectives (list[Objective]): List of objectives
-        pulse_options (dict): Mapping of time-dependent controls found in the
-            Hamiltonians of the objectives to a dictionary of options for that
-            control. There must be options given for *every* control. As numpy
-            arrays are unhashable and thus cannot be used as dict keys, the
-            options for a control that is an array must be set using the key
-            ``id(control)`` (see the example below). The options of any
-            particular control *must* contain the following keys:
+    Arguments:
 
-            * ``'lambda_a'``: the Krotov step size (float value). This governs
-              the overall magnitude of the pulse update. Large values result in
-              small updates. Small values may lead to sharp spikes and
-              numerical instability.
+    - `objectives` (`list[Objective]`): List of objectives
+    - `pulse_options` (`dict`): Mapping of time-dependent controls found in the
+      Hamiltonians of the objectives to a dictionary of options for that
+      control. There must be options given for *every* control. As numpy arrays
+      are unhashable and thus cannot be used as dict keys, the options for a
+      control that is an array must be set using the key `id(control)` (see the
+      example below). The options of any particular control *must* contain the
+      following keys:
 
-            * ``'update_shape'`` : Function S(t) in the range [0, 1] that
-              scales the pulse update for the pulse value at t. This can be
-              used to ensure boundary conditions (S(0) = S(T) = 0), and enforce
-              smooth switch-on and switch-off. This can be a callable that
-              takes a single argument `t`; or the values 1 or 0 for a constant
-              update-shape. The value 0 disables the optimization of that
-              particular control.
+      - `'lambda_a'`: The Krotov step size (float value). This governs the
+        overall magnitude of the pulse update. Large values result in small
+        updates. Small values may lead to sharp spikes and numerical
+        instability.
+      - `'update_shape'`: Function $S(t)$ in the range $[0, 1]$ that scales the
+        pulse update for the pulse value at $t$. This can be used to ensure
+        boundary conditions ($S(0) = S(T) = 0$), and enforce smooth switch-on
+        and switch-off. This can be a callable that takes a single argument
+        `t`, or the values 1 or 0 for a constant update shape. The value 0
+        disables the optimization of that particular control.
 
-            In addition, the following keys *may* occur:
+      In addition, the following keys *may* occur:
 
-            * ``'args'``: If the control is a callable with arguments
-              ``(t, args)`` (as required by QuTiP), a dict of argument values
-              to pass as `args`. If ``'args'`` is not specified via the
-              `pulse_options`, controls will be discretized using the default
-              ``args=None``.
+      - `'args'`: If the control is a callable with arguments `(t, args)` (as
+        required by QuTiP), a dict of argument values to pass as `args`. If
+        `'args'` is not specified via the `pulse_options`, controls will be
+        discretized using the default `args=None`.
 
-            For example, for `objectives` that contain a Hamiltonian of the
-            form ``[H0, [H1, u], [H2, g]]``, where ``H0``, ``H1``, and ``H2``
-            are :class:`~qutip.Qobj` instances, ``u`` is a numpy array
+    - `tlist` (`numpy.ndarray`): Array of time grid values, cf.
+      {func}`qutip.mesolve.mesolve`
+    - `propagator` (`callable` or `list[callable]`): Function that propagates
+      the state backward or forward in time by a single time step, between two
+      points in `tlist`. Alternatively, a list of functions, one for each
+      objective. If the propagator is stateful, it should be an instance of
+      {class}`krotov.propagators.Propagator`. See {mod}`krotov.propagators` for
+      details.
+    - `chi_constructor` (`callable`): Function that calculates the boundary
+      condition for the backward propagation. This is where the final-time
+      functional (indirectly) enters the optimization. See
+      {mod}`krotov.functionals` for details.
+    - `mu` (`None` or `callable`): Function that calculates the derivative
+      $\frac{\partial H}{\partial\epsilon}$ for an equation of motion
+      $\dot{\phi}(t) = -i H[\phi(t)]$ of an abstract operator $H$ and an
+      abstract state $\phi$. If `None`, defaults to
+      {func}`krotov.mu.derivative_wrt_pulse`, which covers the standard
+      Schrödinger and master equations. See {mod}`krotov.mu` for a full
+      explanation of the role of `mu` in the optimization, and the required
+      function signature.
+    - `sigma` (`None` or {class}`krotov.second_order.Sigma`): Function
+      (instance of a {class}`.Sigma` subclass) that calculates the second-order
+      contribution. If `None`, the first-order Krotov method is used.
+    - `iter_start` (`int`): The formal iteration number at which to start the
+      optimization
+    - `iter_stop` (`int`): The iteration number after which to end the
+      optimization, whether or not convergence has been reached
+    - `check_convergence` (`None` or `callable`): Function that determines
+      whether the optimization has converged. If `None`, the optimization will
+      only end when `iter_stop` is reached. See {mod}`krotov.convergence` for
+      details.
+    - `info_hook` (`None` or `callable`): Function that is called after each
+      iteration of the optimization, for the purpose of analysis. Any value
+      returned by `info_hook` (e.g., an evaluated functional $J_T$) will be
+      stored, for each iteration, in the `info_vals` attribute of the returned
+      {class}`.Result`. The `info_hook` must have the same signature as
+      {func}`krotov.info_hooks.print_debug_information`. It should not modify
+      its arguments in any way, except for `shared_data`.
+    - `modify_params_after_iter` (`None` or `callable`): Function that is
+      called after each iteration, which may modify its arguments for certain
+      advanced use cases, such as dynamically adjusting `lambda_vals`, or
+      applying spectral filters to the `optimized_pulses`. It has the same
+      interface as `info_hook` but should not return anything. The
+      `modify_params_after_iter` function is called immediately before
+      `info_hook`, and can transfer arbitrary data to any subsequent
+      `info_hook` via the `shared_data` argument.
+    - `storage` (`callable`): Storage constructor for the storage of propagated
+      states. Must accept an integer parameter `N` and return an empty
+      array-like container of length `N`. The default value `'array'` is
+      equivalent to `functools.partial(numpy.empty, dtype=object)`.
+    - `parallel_map` (`callable` or `tuple` or `None`): Parallel function
+      evaluator. If given as a callable, the argument must have the same
+      specification as {func}`qutip.parallel.serial_map`. A value of `None` is
+      the same as passing {func}`qutip.parallel.serial_map`. If given as a
+      tuple, that tuple must contain three callables, each of which has the
+      same specification as {func}`qutip.parallel.serial_map`. These three
+      callables are used to parallelize (1) the initial forward propagation,
+      (2) the backward propagation under the guess pulses, and (3) the forward
+      propagation by a single time step under the optimized pulses. See
+      {mod}`krotov.parallelization` for details.
+    - `store_all_pulses` (`bool`): Whether or not to store the optimized pulses
+      from *all* iterations in {class}`.Result`.
+    - `continue_from` (`None` or {class}`.Result`): If given, continue an
+      optimization from a previous {class}`.Result`. The result must have
+      identical `objectives`.
+    - `skip_initial_forward_propagation` (`bool`): If given as `True` together
+      with `continue_from`, skip the initial forward propagation ("zeroth
+      iteration"), and take the forward-propagated states from
+      {attr}`.Result.states` instead.
+    - `norm` (`callable` or `None`): A single-argument function to calculate
+      the norm of states. If `None`, delegate to the {meth}`qutip.Qobj.norm`
+      method of the states.
+    - `overlap` (`callable` or `None`): A two-argument function to calculate
+      the complex overlap of two states. If `None`, delegate to
+      {meth}`qutip.Qobj.overlap` for Hilbert space states and to the
+      Hilbert-Schmidt product $\tr[\rho_1^\dagger \rho_2]$ for density matrices
+      or operators.
+    - `limit_thread_pool` (`bool` or `None`): If `True`, try to eliminate
+      multi-threading in low-level numerical routines like {mod}`numpy`, via
+      the use of the `threadpoolctl` package. Single-threaded execution is
+      usually faster, but if you know what you are doing and can benchmark
+      multi-threaded execution, you may set this to `False` to place no
+      restrictions on multi-threading. The default value (`None`) delegates to
+      {data}`krotov.parallelization.USE_THREADPOOL_LIMITS`.
 
-            .. doctest::
-
-                >>> u = numpy.zeros(1000)
-
-            and ``g`` is a control function
-
-            .. doctest::
-
-                >>> def g(t, args):
-                ...     E0 = args.get('E0', 0.0)
-                ...     return E0
-
-            then a possible value for `pulse_options` would look like this:
-
-            .. doctest::
-
-                >>> from krotov.shapes import flattop
-                >>> from functools import partial
-                >>> pulse_options = {
-                ...     id(u): {'lambda_a': 1.0, 'update_shape': 1},
-                ...     g: dict(
-                ...         lambda_a=1.0,
-                ...         update_shape=partial(
-                ...             flattop, t_start=0, t_stop=10, t_rise=1.5
-                ...         ),
-                ...         args=dict(E0=1.0)
-                ...     )
-                ... }
-
-            The use of :class:`dict` and the ``{...}`` syntax are completely
-            equivalent, but :class:`dict` is better for nested indentation.
-
-        tlist (numpy.ndarray): Array of time grid values, cf.
-            :func:`~qutip.mesolve.mesolve`
-        propagator (callable or list[callable]): Function that propagates the
-            state backward or forwards in time by a single time step, between
-            two points in `tlist`. Alternatively, a list of functions, one for
-            each objective. If the propagator is stateful, it should be an
-            instance of :class:`krotov.propagators.Propagator`. See
-            :mod:`krotov.propagators` for details.
-        chi_constructor (callable): Function that calculates the boundary
-            condition for the backward propagation. This is where the
-            final-time functional (indirectly) enters the optimization.
-            See :mod:`krotov.functionals` for details.
-        mu (None or callable): Function that calculates the derivative
-            $\frac{\partial H}{\partial\epsilon}$ for an equation of motion
-            $\dot{\phi}(t) = -i H[\phi(t)]$ of an abstract operator $H$ and an
-            abstract state $\phi$. If None, defaults to
-            :func:`krotov.mu.derivative_wrt_pulse`, which covers the standard
-            Schrödinger and master equations. See :mod:`krotov.mu` for a
-            full explanation of the role of `mu` in the optimization, and the
-            required function signature.
-        sigma (None or krotov.second_order.Sigma): Function (instance of a
-            :class:`.Sigma` subclass) that calculates the
-            second-order contribution. If None, the first-order Krotov method
-            is used.
-        iter_start (int): The formal iteration number at which to start the
-            optimization
-        iter_stop (int): The iteration number after which to end the
-            optimization, whether or not convergence has been reached
-        check_convergence (None or callable): Function that determines whether
-            the optimization has converged. If None, the optimization will only
-            end when `iter_stop` is reached. See :mod:`krotov.convergence` for
-            details.
-        info_hook (None or callable): Function that is called after each
-            iteration of the optimization, for the purpose of analysis. Any
-            value returned by `info_hook` (e.g. an evaluated functional
-            :math:`J_T`) will be stored, for each iteration, in the `info_vals`
-            attribute of the returned :class:`.Result`. The `info_hook` must
-            have the same signature as
-            :func:`krotov.info_hooks.print_debug_information`. It should not
-            modify its arguments in any way, except for `shared_data`.
-        modify_params_after_iter (None or callable): Function that is called
-            after each iteration, which may modify its arguments for certain
-            advanced use cases, such as dynamically adjusting `lambda_vals`, or
-            applying spectral filters to the `optimized_pulses`. It has the
-            same interface as `info_hook` but should not return anything. The
-            `modify_params_after_iter` function is called immediately before
-            `info_hook`, and can transfer arbitrary data to any subsequent
-            `info_hook` via the `shared_data` argument.
-        storage (callable): Storage constructor for the storage of
-            propagated states. Must accept an integer parameter `N` and return
-            an empty array-like container of length `N`. The default value
-            'array' is equivalent to
-            ``functools.partial(numpy.empty, dtype=object)``.
-        parallel_map (callable or tuple or None): Parallel function evaluator.
-            If given as a callable, the argument must have the same
-            specification as :func:`qutip.parallel.serial_map`.
-            A value of None is the same as passing
-            :func:`qutip.parallel.serial_map`. If given as a tuple, that tuple
-            must contain three callables, each of which has the same
-            specification as :func:`qutip.parallel.serial_map`. These three
-            callables are used to parallelize (1) the initial
-            forward-propagation, (2) the backward-propagation under the guess
-            pulses, and (3) the forward-propagation by a single time step under
-            the optimized pulses. See :mod:`krotov.parallelization` for
-            details.
-        store_all_pulses (bool): Whether or not to store the optimized pulses
-            from *all* iterations in :class:`.Result`.
-        continue_from (None or Result): If given, continue an optimization from
-            a previous :class:`.Result`. The result must have identical
-            `objectives`.
-        skip_initial_forward_propagation (bool): If given as `True` together
-            with `continue_from`, skip the initial forward propagation ("zeroth
-            iteration"), and take the forward-propagated states from
-            :attr:`.Result.states` instead.
-        norm (callable or None): A single-argument function to calculate the
-            norm of states. If None, delegate to the :meth:`~qutip.Qobj.norm`
-            method of the states.
-        overlap (callable or None): A two-argument function to calculate the
-            complex overlap of two states. If None, delegate to
-            :meth:`qutip.Qobj.overlap` for Hilbert space states and to the
-            Hilbert-Schmidt norm $\tr[\rho_1^\dagger \rho2]$ for density
-            matrices or operators.
-        limit_thread_pool (bool or None): If True, try to eliminate
-            multi-threading in low-level numerical routines like :mod:`numpy`,
-            via the use of the ``threadpoolctl`` package. Single-threaded
-            execution is usually faster, but if you know what you are doing and
-            can benchmark multi-threaded execution, you may set this to False
-            to place no restrictions on multi-threading. The default value
-            (None) delegates to
-            :obj:`krotov.parallelization.USE_THREADPOOL_LIMITS`.
-
-    Returns:
-        Result: The result of the optimization.
+    Returns the result of the optimization ({class}`.Result`).
 
     Raises:
-        ValueError: If any controls are not real-valued, or if any update
-            shape is not a real-valued function in the range [0, 1]; if using
-            `continue_from` with a :class:`.Result` with differing
-            `objectives`; if there are any required keys missing in
-            `pulse_options`.
+
+    - {exc}`ValueError`: If any controls are not real-valued, or if any update
+      shape is not a real-valued function in the range $[0, 1]$; if using
+      `continue_from` with a {class}`.Result` with differing `objectives`; or
+      if there are any required keys missing in `pulse_options`.
+
+    As an example for `pulse_options`, consider `objectives` that contain a
+    Hamiltonian of the form `[H0, [H1, u], [H2, g]]`, where `H0`, `H1`, and
+    `H2` are {class}`qutip.Qobj` instances, `u` is a numpy array
+
+    ```python
+    >>> u = numpy.zeros(1000)
+
+    ```
+
+    and `g` is a control function
+
+    ```python
+    >>> def g(t, args):
+    ...     E0 = args.get('E0', 0.0)
+    ...     return E0
+
+    ```
+
+    Then, a possible value for `pulse_options` would look like this:
+
+    ```python
+    >>> from krotov.shapes import flattop
+    >>> from functools import partial
+    >>> pulse_options = {
+    ...     id(u): {'lambda_a': 1.0, 'update_shape': 1},
+    ...     g: dict(
+    ...         lambda_a=1.0,
+    ...         update_shape=partial(
+    ...             flattop, t_start=0, t_stop=10, t_rise=1.5
+    ...         ),
+    ...         args=dict(E0=1.0)
+    ...     )
+    ... }
+
+    ```
+
+    The use of {class}`dict` and the `{...}` syntax are completely equivalent,
+    but {class}`dict` is better for nested indentation.
     """
     logger = logging.getLogger('krotov')
 
@@ -330,7 +326,7 @@ def optimize_pulses(
     info = None
     optimized_pulses = copy.deepcopy(guess_pulses)
     info_hook_static_args = dict(
-        # these do no change between iterations (although
+        # these do not change between iterations (although
         # `modify_params_after_iter` may modify any of these, to
         # the extent that they're mutable)
         objectives=objectives,
@@ -602,8 +598,9 @@ def _shape_val_to_callable(val):
 
 
 def _enforce_shape_array_range(shape_array):
-    """Enforce values ∈ [0, 1] in shape array, with some room for
-    rounding errors that will be clipped away.
+    """Enforce values ∈ [0, 1] in shape array.
+
+    This leaves some room for rounding errors, which will be clipped away.
     """
     assert not np.iscomplexobj(shape_array)  # `discretize` should catch this
     # the rounding errors can be introduced by control_onto_interval, and
@@ -623,8 +620,8 @@ def _check_propagators_interface(propagators, logger):
     """Warn if any of the propagators do not have the expected interface.
 
     In order to pass muster, each propagator must either have the same
-    interface as :func:`krotov.propagators.expm`, or
-    :meth:`krotov.propagators.Propagator.__call__`
+    interface as {func}`krotov.propagators.expm`, or
+    {meth}`krotov.propagators.Propagator.__call__`.
     """
     for propagator in propagators:
         spec = inspect.getfullargspec(propagator)
@@ -638,8 +635,11 @@ def _check_propagators_interface(propagators, logger):
 
 
 def _initialize_krotov_controls(objectives, pulse_options, tlist):
-    """Extract discretized guess controls and pulses from `objectives`, and
-    return them with the associated mapping and option data."""
+    """Extract discretized guess controls and pulses from `objectives`.
+
+    Returns a tuple of `guess_controls`, `guess_pulses`, `pulses_mapping`,
+    `lambda_vals`, and `shape_arrays`.
+    """
     guess_controls = extract_controls(objectives)
     pulses_mapping = extract_controls_mapping(objectives, guess_controls)
     options_list = pulse_options_dict_to_list(pulse_options, guess_controls)
@@ -704,11 +704,12 @@ def _initialize_krotov_controls(objectives, pulse_options, tlist):
 
 
 def _restore_from_previous_result(result, objectives, tlist, store_all_pulses):
-    """Load `guess_controls` and `guess_pulses` from the given Result object.
+    """Load `guess_controls` and `guess_pulses` from the given `result`.
 
     Raises:
-        ValueError: if `result` is incompatible with the given `objectives` and
-            `tlist`.
+
+    - {exc}`ValueError`: If `result` is incompatible with the given
+      `objectives` and `tlist`.
     """
     if not isinstance(result, Result):
         raise ValueError("Continuation is only possible from a Result object")
@@ -753,14 +754,14 @@ def _restore_from_previous_result(result, objectives, tlist, store_all_pulses):
     for control in result.optimized_controls:
         if len(control) == nt - 1:
             # the Result was dumped before the optimization was complete
-            # (see krotov.konvergence.dump_result), so that the
+            # (see krotov.convergence.dump_result), so that the
             # `optimized_controls` are actually pulses (defined on the
             # intervals)
             guess_controls.append(pulse_onto_tlist(control))
         elif len(control) == nt:
             # the Result was dumped after the optimization was complete, so
-            # that the `optmized_controls` are in fact controls (defined on the
-            # points of tlist)
+            # that the `optimized_controls` are in fact controls (defined on
+            # the points of tlist)
             guess_controls.append(control)
         else:
             # this should never happen
@@ -774,7 +775,7 @@ def _restore_from_previous_result(result, objectives, tlist, store_all_pulses):
 
 
 def _skip_initial_forward_propagation(objectives, result, sigma, logger):
-    """Extract forward_states from existing result"""
+    """Extract `forward_states` from an existing `result`."""
     if sigma is not None:
         raise ValueError(
             "skip_initial_forward_propagation is incompatible with "
@@ -812,8 +813,10 @@ def _forward_propagation(
     storage,
     store_all=True,
 ):
-    """Forward propagation of the initial state of a single objective over the
-    entire `tlist`"""
+    """Forward-propagate the initial state of a single objective.
+
+    The propagation is over the entire `tlist`.
+    """
     logger = logging.getLogger('krotov')
     logger.info(
         "Started initial forward propagation of objective %d", i_objective
@@ -855,7 +858,7 @@ def _backward_propagation(
     propagators,
     storage,
 ):
-    """Backward propagation of chi_states[i_state] over the entire `tlist`"""
+    """Backward-propagate `chi_states[i_state]` over the entire `tlist`."""
     logger = logging.getLogger('krotov')
     logger.info("Started backward propagation of state %d", i_state)
     state = chi_states[i_state]
@@ -895,7 +898,7 @@ def _forward_propagation_step(
     time_index,
     propagators,
 ):
-    """Forward-propagate states[i_state] by a single time step"""
+    """Forward-propagate `states[i_state]` by a single time step."""
     state = states[i_state]
     obj = objectives[i_state]
     mapping = pulses_mapping[i_state]

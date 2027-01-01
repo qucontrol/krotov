@@ -2,9 +2,5 @@ name: krotov
 channels:
   - conda-forge
 dependencies:
-  - python=3.8
-  - qutip=4.7.6
-  - matplotlib
-  - pip:
-    - watermark
-    - git+https://github.com/qucontrol/krotov.git@master#egg=krotov
+  - python=3.12
+  - pip

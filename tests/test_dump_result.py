@@ -3,9 +3,9 @@
 import copy
 import os
 
-import krotov
 import pytest
 
+import krotov
 
 oct_result_name = "oct_result.dump"
 

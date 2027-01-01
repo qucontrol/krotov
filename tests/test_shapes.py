@@ -1,7 +1,9 @@
 """Test of krotov.shape functions"""
+
 from functools import partial
 
 import pytest
+
 from krotov.shapes import flattop
 
 

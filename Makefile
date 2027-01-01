@@ -1,109 +1,141 @@
-.PHONY: help init docs docs-artifacts serve clean clean-build clean-tests clean-venv clean-docs distclean test coverage black-check black flake8-check pylint-check listenvs shell upload test-upload release release-test dist dist-check install uninstall notebooks jupyter-lab
+# Makefile for krotov development, built around uv.
+#
+# Run `make help` for an overview of the available targets.
 
-TESTS ?= src tests docs
+.PHONY: help develop repl test test-lowest test-notebooks coverage \
+        coverage-xml docs notebooks jupyter-lab \
+        black black-check isort isort-check flake8 pylint lint pre-commit \
+        check-changelog changelog \
+        dist dist-check test-upload upload release \
+        upgrade clean distclean
 
-help: init  ## Show this help
-	@grep -E '^([a-zA-Z_-]+):.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-20s %s\n", $$1, $$2}'
+.DEFAULT_GOAL := help
 
-init:  .git/hooks/pre-commit  ## Initialize the repository after cloning
+# Python version for the development environment. Override on the command line,
+# e.g. `make PYTHON=3.11 test`. uv downloads the interpreter if it is missing.
+# If unset, uv picks the highest Python compatible with requires-python.
+ifdef PYTHON
+  PYTHON_ARG := --python $(PYTHON)
+endif
 
-.git/hooks/pre-commit:
-	@pre-commit install
+# Dependency resolution strategy. Use `make test-lowest` to verify the project
+# against the lowest declared dependency versions.
+RESOLUTION ?= highest
 
-docs:  ## Build the documentation
-	hatch run docs:build
+# All development tooling lives in dependency groups (see pyproject.toml).
+# `uv run` transparently creates and syncs the environment before running, and
+# installs this project *editable*, so every target below picks up uncommitted
+# source changes immediately, with no rebuild or reinstall step.
+UV := uv run $(PYTHON_ARG) --resolution $(RESOLUTION) --all-groups
 
-serve: docs  ## Build and serve the documentation
-	hatch run docs:serve
+# Locations passed to the linters and formatters.
+SOURCES ?= src tests
 
-clean: ## Clean up build/doc/testing artifacts
-	python scripts/clean.py all
+# Example notebooks for `make test-notebooks` and `make notebooks`, and the
+# number of notebooks to test in parallel. Override on the command line, e.g.
+# `make NOTEBOOKS=docs/sources/notebooks/09_example_numpy.ipynb test-notebooks`
+NOTEBOOKS ?= $(sort $(wildcard docs/sources/notebooks/*.ipynb))
+NBVAL_JOBS ?= 4
 
-clean-build: ## remove build artifacts
-	python scripts/clean.py build
+define PRINT_HELP_PYSCRIPT
+import re, sys
 
-clean-tests: ## remove test and coverage artifacts
-	python scripts/clean.py tests
+for line in sys.stdin:
+    match = re.match(r'^([a-z0-9A-Z_-]+):.*?## (.*)$$', line)
+    if match:
+        target, help = match.groups()
+        print("%-20s %s" % (target, help))
+endef
+export PRINT_HELP_PYSCRIPT
 
-clean-venv: ## remove tox virtual environments
-	python scripts/clean.py venv
+help:  ## show this help
+	@python -c "$$PRINT_HELP_PYSCRIPT" < $(MAKEFILE_LIST)
 
-clean-docs: ## remove documentation artifacts
-	python scripts/clean.py docs
+develop:  ## create or sync the development environment
+	uv sync $(PYTHON_ARG) --resolution $(RESOLUTION) --all-groups
 
-distclean: clean  ## Restore to a clean checkout state
-	rm -f .git/hooks/pre-commit
-	rm -f docs/notebooks/*.log
-	hatch env prune
+repl:  ## start an IPython REPL in the development environment
+	$(UV) --with ipython ipython
 
-test: init ## Run the tests (with coverage)
-	hatch run default:cov -- $(TESTS)
+test:  ## run the test suite (without the example notebooks)
+	$(UV) pytest -vvv --doctest-modules --doctest-glob="*.rst" --doctest-glob="*.md" --cov=krotov --durations=10 -x -s src tests docs README.md CONTRIBUTING.md
 
-coverage: ## Generate coverage report in ./htmlcov (after `make test`)
-	hatch run default:cov-html
+test-lowest:  ## run the test suite against the lowest supported Python and dependencies
+	$(MAKE) PYTHON=3.11 RESOLUTION=lowest-direct test
+
+test-notebooks:  ## verify the stored output of the example notebooks (NOTEBOOKS)
+	$(UV) pytest -n $(NBVAL_JOBS) --dist loadfile --nbval --nbval-cell-timeout=3000 --nbval-sanitize-with docs/sources/nbval_sanitize.cfg --cov=krotov --cov-append --durations=10 $(NOTEBOOKS)
+
+coverage:  ## generate coverage report in ./htmlcov
+	$(UV) pytest --cov=krotov --cov-report=term --cov-report=html src tests
 	@echo "open htmlcov/index.html"
 
-black-check: ## Check all src and test files for complience to "black" code style
-	hatch run lint:black-check
+coverage-xml:  ## convert .coverage data to coverage.xml (for CI upload)
+	$(UV) coverage xml
 
-black: ## Apply 'black' code style to all src and test files
-	hatch run lint:black
+docs:  ## generate Sphinx HTML documentation, including API docs
+	$(UV) sphinx-build -W --keep-going -j auto -b html docs/sources docs/_build/html
+	@echo "open docs/_build/html/index.html"
 
-isort-check: ## Check all src and test files for correctly sorted imports
-	hatch run lint:isort-check
+notebooks:  ## re-execute the example notebooks in place (NOTEBOOKS)
+	$(UV) jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=python3 --ExecutePreprocessor.timeout=-1 $(NOTEBOOKS)
 
-isort: ## Sort imports in all src and test files
-	hatch run lint:isort
+jupyter-lab:  ## run a JupyterLab server for editing the example notebooks
+	$(UV) --with jupyterlab jupyter lab docs/sources/notebooks
 
-flake8-check: ## check style with flake8
-	hatch run lint:flake8
+black:  ## apply 'black' code style to all src and test files
+	$(UV) black $(SOURCES)
 
-pylint-check: ## check style with pylint
-	hatch run lint:pylint
+black-check:  ## check all src and test files for compliance to 'black' code style
+	$(UV) black --check --diff $(SOURCES)
 
-listenvs: ## Show all hatch environments
-	hatch env show
+isort:  ## sort imports in all src and test files
+	$(UV) isort $(SOURCES)
 
-shell: ## Open a shell with all development tools
-	hatch -e default shell
+isort-check:  ## check all src and test files for correctly sorted imports
+	$(UV) isort --check-only --diff $(SOURCES)
 
-upload: dist ## Package and upload a release to pypi.org
-	hatch run release:twine upload dist/*
+flake8:  ## check style with flake8 (advisory)
+	-$(UV) flake8 $(SOURCES)  # leading '-' ignores a non-zero exit
 
-test-upload: dist ## Package and upload a release to test.pypi.org
-	hatch run release:twine upload --repository-url https://test.pypi.org/legacy/ dist/*
+pylint:  ## check the code with pylint (advisory)
+	-$(UV) pylint src  # leading '-' ignores a non-zero exit
 
-release: ## Create a new version, package and upload it
-	hatch -e release run -- python ./scripts/release.py
+lint: black-check isort-check flake8 pylint check-changelog  ## run all linters
 
-release-test: ## Run the release script is "test" mode
-	hatch -e release run -- python ./scripts/release.py --test
+check-changelog:  ## validate the reference links in CHANGELOG.md (no network)
+	python scripts/check_changelog.py
 
-dist: ## Build source and wheel package
-	hatch build --clean
+changelog:  ## validate CHANGELOG.md and add any missing issue/PR link targets
+	python scripts/check_changelog.py --fix
 
-dist-check: ## Check all dist files for correctness
-	hatch run release:twine check dist/*
+pre-commit:  ## install the pre-commit git hooks
+	$(UV) pre-commit install
 
-install: clean-build ## install the package to the active Python's site-packages
-	pip install .
+dist:  ## build a source distribution and wheel into ./dist
+	uv build
+	ls -l dist
 
-uninstall:  ## uninstall the package from the active Python's site-packages
-	pip uninstall krotov
+dist-check: dist  ## check all dist files for correctness
+	uvx twine check dist/*
 
+test-upload: dist-check  ## package and upload a release to test.pypi.org
+	uvx twine upload --repository-url https://test.pypi.org/legacy/ dist/*
 
-# How to execute notebook files
-%.ipynb.log: %.ipynb
-	@echo ""
-	hatch -e default run -- jupyter nbconvert --to notebook --execute --inplace --allow-errors --ExecutePreprocessor.kernel_name='python3'  --ExecutePreprocessor.timeout=-1 --config=/dev/null $< 2>&1 | tee $@
+upload: dist-check  ## package and upload a release to pypi.org
+	uvx twine upload dist/*
 
-NOTEBOOKFILES = $(shell find docs/notebooks -maxdepth 1 -iname '*.ipynb')
-NOTEBOOKLOGS = $(patsubst %.ipynb,%.ipynb.log,$(NOTEBOOKFILES))
+release:  ## create a new version, package and upload it
+	$(UV) python scripts/release.py
 
-notebooks: $(NOTEBOOKLOGS)  ## re-evaluate the notebooks
-	@echo ""
-	@echo "All notebook are now up to date; the were executed using the python3 kernel"
-	hatch -e default run -- jupyter kernelspec list | grep python3
+upgrade:  ## upgrade locked dependency versions to the latest compatible release
+	uv lock --upgrade
 
-jupyter-lab:  ## Run a Jupyterlab server for editing the examples
-	hatch -e default run -- jupyter lab
+clean:  ## remove build, test, and documentation artifacts
+	rm -rf build dist .eggs *.egg-info
+	rm -rf .pytest_cache .coverage htmlcov .mypy_cache .ruff_cache
+	rm -rf docs/_build docs/sources/apidocs
+	find . -type d -name __pycache__ -exec rm -rf {} +
+
+distclean: clean  ## remove all generated files, including the .venv environments
+	rm -rf .venv uv.lock

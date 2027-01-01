@@ -1,25 +1,17 @@
-default_stages: [commit, push]
+default_stages: [pre-commit, pre-push]
 fail_fast: false
 repos:
--   repo: local
+-   repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
     hooks:
-    -   id: whitespace
-        name: whitespace
-        entry: ./scripts/pre-commit.py whitespace
-        types: [python]
-        language: script
-    -   id: debug-comments
-        name: debug-comments
-        entry: ./scripts/pre-commit.py debug-comments
-        types: [python]
-        language: script
+    -   id: trailing-whitespace
+    -   id: end-of-file-fixer
+    -   id: debug-statements
+-   repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
     -   id: black
-        name: black
-        entry: hatch run lint:black-check --
-        types: [python]
-        language: system
+-   repo: https://github.com/PyCQA/isort
+    rev: 5.13.2
+    hooks:
     -   id: isort
-        name: isort
-        entry: hatch run lint:isort-check --
-        types: [python]
-        language: system

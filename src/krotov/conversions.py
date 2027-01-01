@@ -1,11 +1,11 @@
 """Routines for structural conversions.
 
-Conversion between between data structures used by QuTiP's
-:func:`~qutip.mesolve.mesolve` and data structures used internally in an
-optimization with Krotov's method. This includes the
-time discretization of control fields, and in particular converting between a
-discretization defined on the *points* of the time grid ("controls") and
-piecewise-constant "pulses" defined on the *intervals* of the time grid.
+Conversion between data structures used by QuTiP's
+{func}`~qutip.mesolve.mesolve` and data structures used internally in an
+optimization with Krotov's method. This includes the time discretization of
+control fields, and in particular converting between a discretization defined
+on the *points* of the time grid ("controls") and piecewise-constant "pulses"
+defined on the *intervals* of the time grid.
 """
 
 import copy
@@ -13,7 +13,6 @@ import logging
 import warnings
 
 import numpy as np
-
 
 __all__ = [
     'control_onto_interval',
@@ -62,44 +61,45 @@ def _find_in_list(val, list_to_search):
 def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
     """Discretize the given `control` onto the `tlist` time grid.
 
-    If `control` is a callable, return array of values for `control` evaluated
-    for all points in `tlist`.  If `control` is already discretized, check that
-    the discretization matches `tlist` (by size).
+    If `control` is a callable, return an array of values for `control`
+    evaluated for all points in `tlist`. If `control` is already discretized,
+    check that the discretization matches `tlist` (by size).
 
-    Args:
-        control (callable or numpy.ndarray): control to be discretized. If
-            callable, must take time value `t` as its first argument.
-        tlist (numpy.ndarray): time grid to discretize one
-        args (tuple or list): If `control` is a callable, further positional
-            arguments to pass to `control`. The default passes a single value
-            None, to match the requirements for a callable control function in
-            QuTiP.
-        kwargs (None or dict): If `control` is callable, further keyword
-            arguments to pass to `control`. If None, no keyword arguments will
-            be passed.
-        via_midpoints (bool): If True, sample `control` at the midpoints of
-            `tlist` (except for the initial and final values which are
-            evaluated at ``tlist[0]`` and ``tlist[1]`` to preseve exact
-            boundary conditions) and then un-average via
-            :func:`pulse_onto_tlist` to fit onto `tlist`. If False, evaluate
-            directly on `tlist`.
+    Arguments:
 
-    Note:
-        If ``via_midpoints=True``, the discretized values are generally not
-        *exactly* the result of evaluating `control` at the values of `tlist`.
-        Instead, the values are adjusted slightly to guarantee numerical
-        stability when converting between a sampling on the time grid and a
-        sampling on the mid points of the time grid intervals, as required by
-        Krotov's method, see :ref:`TimeDiscretization`.
+    - `control` (callable or {class}`numpy.ndarray`): Control to be
+      discretized. If callable, must take time value `t` as its first argument.
+    - `tlist` ({class}`numpy.ndarray`): Time grid to discretize onto
+    - `args` (`tuple` or `list`): If `control` is a callable, further
+      positional arguments to pass to `control`. The default passes a single
+      value `None`, to match the requirements for a callable control function
+      in QuTiP.
+    - `kwargs` (`None` or `dict`): If `control` is callable, further keyword
+      arguments to pass to `control`. If `None`, no keyword arguments will be
+      passed.
+    - `via_midpoints` (`bool`): If `True`, sample `control` at the midpoints of
+      `tlist` (except for the initial and final values, which are evaluated at
+      `tlist[0]` and `tlist[-1]` to preserve exact boundary conditions) and
+      then un-average via {func}`.pulse_onto_tlist` to fit onto `tlist`. If
+      `False`, evaluate directly on `tlist`.
 
-    Returns:
-        numpy.ndarray: Discretized array of real `control` values, same length
-        as `tlist`
+    Returns a discretized array ({class}`numpy.ndarray`) of real `control`
+    values, of the same length as `tlist`.
 
     Raises:
-        TypeError: If `control` is not a function that takes two arguments
-            (`t`, `args`), or a numpy array
-        ValueError: If `control` is numpy array of incorrect size.
+
+    - `TypeError`: If `control` is not a function that takes two arguments
+      (`t`, `args`), or a numpy array
+    - `ValueError`: If `control` is a numpy array of incorrect size
+
+    :::{note}
+    If `via_midpoints=True`, the discretized values are generally not *exactly*
+    the result of evaluating `control` at the values of `tlist`. Instead, the
+    values are adjusted slightly to guarantee numerical stability when
+    converting between a sampling on the time grid and a sampling on the
+    midpoints of the time grid intervals, as required by Krotov's method, see
+    {ref}`time-discretization`.
+    :::
     """
     warnings.filterwarnings(action="error", category=np.ComplexWarning)
     # see https://stackoverflow.com/q/54814133/152544
@@ -141,18 +141,16 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
 def extract_controls(objectives):
     """Extract a list of (unique) controls from the `objectives`.
 
-    Controls are unique if they are not the same object, cf.
-    `Python's is keyword`_.
+    Controls are unique if they are not the same object, cf. Python's
+    [`is` keyword](https://docs.python.org/3/reference/expressions.html#is).
 
-    .. _Python's is keyword: https://docs.python.org/3/reference/expressions.html#is
+    Arguments:
 
-    Args:
-        objectives (list): List of :class:`.Objective` instances
+    - `objectives` (`list`): List of {class}`.Objective` instances
 
-    Returns:
-        list of controls in `objectives`
+    Returns a list of the controls in `objectives`.
 
-    See :func:`extract_controls_mapping` for an example.
+    See {func}`.extract_controls_mapping` for an example.
     """
     controls = []
     for i_obj, objective in enumerate(objectives):
@@ -166,8 +164,10 @@ def extract_controls(objectives):
 
 
 def _control_indices_in_nested_list(nested_list, control):
-    """Given a nested list (QuTiP Hamiltonian), find the indices that contain
-    `control` and return them as a list"""
+    """Return the list of indices in `nested_list` that contain `control`.
+
+    The `nested_list` is a QuTiP Hamiltonian.
+    """
     result = []
     for i, item in enumerate(nested_list):
         if isinstance(item, list):
@@ -186,55 +186,67 @@ def extract_controls_mapping(objectives, controls):
 
     Example:
 
-        >>> import qutip
-        >>> import krotov
-        >>> X, Y, Z = qutip.Qobj(), qutip.Qobj(), qutip.Qobj() # dummy Hams
-        >>> u1, u2 = np.array([]), np.array([])                # dummy controls
-        >>> psi0, psi_tgt = qutip.Qobj(), qutip.Qobj()         # dummy states
+    ```python
+    >>> import qutip
+    >>> import krotov
+    >>> X, Y, Z = qutip.Qobj(), qutip.Qobj(), qutip.Qobj() # dummy Hams
+    >>> u1, u2 = np.array([]), np.array([])                # dummy controls
+    >>> psi0, psi_tgt = qutip.Qobj(), qutip.Qobj()         # dummy states
 
-        >>> H1 = [X, [Y, u1], [Z, u1]]  # ham for first objective
-        >>> H2 = [X, [Y, u2]]           # ham for second objective
-        >>> c_ops = [[[X, u1]], [[Y, u2]]]
-        >>> objectives = [
-        ...     krotov.Objective(
-        ...         initial_state=psi0,
-        ...         target=psi_tgt,
-        ...         H=H1,
-        ...         c_ops=c_ops
-        ...     ),
-        ...     krotov.Objective(
-        ...         initial_state=psi0,
-        ...         target=psi_tgt,
-        ...         H=H2,
-        ...         c_ops=c_ops
-        ...     )
-        ... ]
-        >>> controls = extract_controls(objectives)
-        >>> assert controls == [u1, u2]
+    >>> H1 = [X, [Y, u1], [Z, u1]]  # ham for first objective
+    >>> H2 = [X, [Y, u2]]           # ham for second objective
+    >>> c_ops = [[[X, u1]], [[Y, u2]]]
+    >>> objectives = [
+    ...     krotov.Objective(
+    ...         initial_state=psi0,
+    ...         target=psi_tgt,
+    ...         H=H1,
+    ...         c_ops=c_ops
+    ...     ),
+    ...     krotov.Objective(
+    ...         initial_state=psi0,
+    ...         target=psi_tgt,
+    ...         H=H2,
+    ...         c_ops=c_ops
+    ...     )
+    ... ]
+    >>> controls = extract_controls(objectives)
+    >>> assert controls == [u1, u2]
 
-        >>> controls_mapping = extract_controls_mapping(objectives, controls)
-        >>> controls_mapping
-        [[[[1, 2], []], [[0], []], [[], [0]]], [[[], [1]], [[0], []], [[], [0]]]]
+    >>> controls_mapping = extract_controls_mapping(objectives, controls)
+    >>> controls_mapping
+    [[[[1, 2], []], [[0], []], [[], [0]]], [[[], [1]], [[0], []], [[], [0]]]]
 
-        The structure should be read as follows:
+    ```
 
-        * For the first objective (0), in the Hamiltonian (0), where is
-          the first pulse (0) used? (answer: in ``H1[1]`` and ``H1[2]``)
+    The structure should be read as follows:
 
-            >>> controls_mapping[0][0][0]
-            [1, 2]
+    - For the first objective (0), in the Hamiltonian (0), where is the first
+      pulse (0) used? (answer: in `H1[1]` and `H1[2]`)
 
-        * For the second objective (1), in the second ``c_ops`` (2), where is
-          the second pulse (1) used? (answer: in ``c_ops[1][0]``)
+      ```python
+      >>> controls_mapping[0][0][0]
+      [1, 2]
 
-            >>> controls_mapping[1][2][1]
-            [0]
+      ```
 
-        * For the second objective (1), in the Hamiltonian (0), where is the
-          first pulse (0) used? (answer: nowhere)
+    - For the second objective (1), in the second `c_ops` (2), where is the
+      second pulse (1) used? (answer: in `c_ops[1][0]`)
 
-            >>> controls_mapping[1][0][0]
-            []
+      ```python
+      >>> controls_mapping[1][2][1]
+      [0]
+
+      ```
+
+    - For the second objective (1), in the Hamiltonian (0), where is the first
+      pulse (0) used? (answer: nowhere)
+
+      ```python
+      >>> controls_mapping[1][0][0]
+      []
+
+      ```
     """
     controls_mapping = []
     for objective in objectives:
@@ -258,12 +270,13 @@ def extract_controls_mapping(objectives, controls):
 def pulse_options_dict_to_list(pulse_options, controls):
     """Convert `pulse_options` into a list.
 
-    Given a dict `pulse_options` that contains an options-dict
-    for every control in `controls` (cf. :func:`.optimize_pulses`), return a
-    list of the options-dicts in the same order as `controls`.
+    Given a dict `pulse_options` that contains an options-dict for every
+    control in `controls` (cf. {func}`.optimize_pulses`), return a list of the
+    options-dicts in the same order as `controls`.
 
     Raises:
-        ValueError: if `pulse_options` to not contain all of the `controls`
+
+    - `ValueError`: If `pulse_options` does not contain all of the `controls`
     """
     logger = logging.getLogger('krotov')
     if len(pulse_options) > len(controls):
@@ -287,39 +300,46 @@ def pulse_options_dict_to_list(pulse_options, controls):
 
 
 def plug_in_pulse_values(H, pulses, mapping, time_index, conjugate=False):
-    """Plug pulse values into H.
+    """Plug pulse values into `H`.
 
-    Args:
-        H (list): nested list for a QuTiP-time-dependent operator
-        pulses (list): list of pulses in array format
-        mapping (list): nested list: for each pulse, a list of indices in `H`
-            where pulse value should be inserted
-        time_index (int): Index of the value of each pulse that should be
-            plugged in
-        conjugate (bool): If True, use conjugate complex pulse values
+    Arguments:
 
-    Returns:
-        list: a list with the same structure as `H` that contains the same
-        :class:`~qutip.Qobj` operators as `H`, but where every time dependency
-        is replaced by the value of the appropriate pulse at `time_index`.
+    - `H` (`list`): Nested list for a QuTiP time-dependent operator
+    - `pulses` (`list`): List of pulses in array format
+    - `mapping` (`list`): Nested list: for each pulse, a list of indices in `H`
+      where the pulse value should be inserted
+    - `time_index` (`int`): Index of the value of each pulse that should be
+      plugged in
+    - `conjugate` (`bool`): If `True`, use conjugate complex pulse values
+
+    Returns a list with the same structure as `H` that contains the same
+    {class}`qutip.Qobj` operators as `H`, but where every time dependency is
+    replaced by the value of the appropriate pulse at `time_index`.
 
     Example:
 
-        >>> X, Y, Z = 'X', 'Y', 'Z' # dummy Hams, these would normally be Qobjs
-        >>> u1, u2 = np.array([0, 10, 0]), np.array([0, 20, 0])
-        >>> H = [X, [X, u1], [Y, u1], [Z, u2]]
-        >>> pulses = [u1, u2]
-        >>> mapping = [[1, 2], [3]]  # u1 is in H[1] and H[2], u2 is in H[3]
-        >>> plug_in_pulse_values(H, pulses, mapping, time_index=1)
-        ['X', ['X', 10], ['Y', 10], ['Z', 20]]
+    ```python
+    >>> X, Y, Z = 'X', 'Y', 'Z' # dummy Hams, these would normally be Qobjs
+    >>> u1, u2 = np.array([0, 10, 0]), np.array([0, 20, 0])
+    >>> H = [X, [X, u1], [Y, u1], [Z, u2]]
+    >>> pulses = [u1, u2]
+    >>> mapping = [[1, 2], [3]]  # u1 is in H[1] and H[2], u2 is in H[3]
+    >>> plug_in_pulse_values(H, pulses, mapping, time_index=1)
+    ['X', ['X', 10], ['Y', 10], ['Z', 20]]
 
-    Note:
-        It is of no consequence whether `H` contains the `pulses`, as long as
-        it has the right structure::
+    ```
 
-            >>> H = [X, [X, None], [Y, None], [Z, None]]
-            >>> plug_in_pulse_values(H, pulses, mapping, time_index=1)
-            ['X', ['X', 10], ['Y', 10], ['Z', 20]]
+    :::{note}
+    It is of no consequence whether `H` contains the `pulses`, as long as it
+    has the right structure:
+
+    ```python
+    >>> H = [X, [X, None], [Y, None], [Z, None]]
+    >>> plug_in_pulse_values(H, pulses, mapping, time_index=1)
+    ['X', ['X', 10], ['Y', 10], ['Z', 20]]
+
+    ```
+    :::
     """
     H = _nested_list_shallow_copy(H)
     for pulse, pulse_mapping in zip(pulses, mapping):
@@ -334,23 +354,25 @@ def plug_in_pulse_values(H, pulses, mapping, time_index, conjugate=False):
 def control_onto_interval(control):
     """Convert control on time grid to control on time grid intervals.
 
-    Args:
-        control (numpy.ndarray): values of controls on time grid
+    Arguments:
 
-    Returns:
-        numpy.ndarray: pulse defined on the intervals of the time grid
+    - `control` ({class}`numpy.ndarray`): Values of the control on the time
+      grid
+
+    Returns the pulse ({class}`numpy.ndarray`) defined on the intervals of the
+    time grid.
 
     The value for the first and last interval will be identical to the values
-    at ``control[0]`` and ``control[-1]`` to ensure proper boundary conditions.
-    All other intervals are calculated such that the original values in
-    `control` are the average of the interval-values before and after that
-    point in time.
+    at `control[0]` and `control[-1]` to ensure proper boundary conditions. All
+    other intervals are calculated such that the original values in `control`
+    are the average of the interval-values before and after that point in time.
 
-    The :func:`pulse_onto_tlist` function calculates the inverse to this
+    The {func}`.pulse_onto_tlist` function calculates the inverse to this
     transformation.
 
-    Note:
-        For a callable `control`, call :func:`discretize` first.
+    :::{note}
+    For a callable `control`, call {func}`.discretize` first.
+    :::
     """
     if isinstance(control, np.ndarray):
         assert len(control.shape) == 1  # must be 1D array
@@ -369,19 +391,20 @@ def control_onto_interval(control):
 def pulse_onto_tlist(pulse):
     """Convert `pulse` from time-grid intervals to time-grid points.
 
-    Args:
-        pulse (numpy.ndarray): values defined on the interval of a time grid
+    Arguments:
 
-    Returns:
-        numpy.ndarray: values of the control defined directly on the time grid
-        points. The size of the returned array is one greater than the size
-        of `pulse`.
+    - `pulse` ({class}`numpy.ndarray`): Values defined on the intervals of a
+      time grid
 
-    Inverse of :func:`control_onto_interval`.
+    Returns the values ({class}`numpy.ndarray`) of the control defined directly
+    on the time grid points. The size of the returned array is one greater than
+    the size of `pulse`.
+
+    This is the inverse of {func}`.control_onto_interval`.
 
     The first and last value are also the first and last value of the returned
-    control field. For all other points, the value is the average of the value
-    of the input values before and after the point.
+    control field. For all other points, the value is the average of the input
+    values before and after the point.
     """
     control = np.zeros(len(pulse) + 1, dtype=pulse.dtype.type)
     control[0] = pulse[0]

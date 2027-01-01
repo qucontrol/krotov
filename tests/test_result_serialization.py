@@ -1,4 +1,5 @@
 """Test that we can serialize a Resuls object"""
+
 import copy
 import logging
 import os
@@ -6,6 +7,7 @@ import pickle
 
 import numpy as np
 import pytest
+
 from krotov.result import Result
 
 
@@ -81,7 +83,7 @@ def test_serialization_broken(dumpfile_broken, caplog):
 
 def _check_recursive_equality(val1, val2):
     if isinstance(val1, list):
-        for (v1, v2) in zip(val1, val2):
+        for v1, v2 in zip(val1, val2):
             _check_recursive_equality(v1, v2)
     elif isinstance(val1, np.ndarray):
         assert np.all(val1 == val2)
