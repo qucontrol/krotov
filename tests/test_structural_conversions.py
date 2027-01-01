@@ -327,3 +327,66 @@ def test_bind_args_no_args():
     assert _bind_args(lambda t, E0=3.0: E0, None)(1.0) == 3.0
     array = np.zeros(3)
     assert _bind_args(array, None) is array
+
+
+@pytest.mark.parametrize('use_method', [False, True])
+def test_extract_controls_mixed(use_method):
+    """Test that a control function is recognized in several terms, if there
+    are also arrays, or if it is the method of an object."""
+
+    class Pulse:
+        def eps(self, t, args):
+            return 0.2
+
+    pulse = Pulse()
+    func = pulse.eps if use_method else (lambda t, args: 0.2)
+    array = np.zeros(11)
+    X, Y, Z = qutip.sigmax(), qutip.sigmay(), qutip.sigmaz()
+    # A method is a new object every time it is accessed
+    func2 = pulse.eps if use_method else func
+    assert (func2 is func) is (not use_method)
+    objective = krotov.Objective(
+        initial_state=qutip.basis(2, 0),
+        target=qutip.basis(2, 1),
+        H=[Z, [X, array], [X, func], [Y, func2], [Y, array]],
+    )
+    controls = extract_controls([objective])
+    assert len(controls) == 2
+    assert controls[0] is array
+    assert controls[1] is func
+    mapping = extract_controls_mapping([objective], controls)
+    assert mapping == [[[[1, 4], [2, 3]]]]
+
+
+@pytest.mark.parametrize('kind', ['callable', 'method', 'list', 'array'])
+def test_extract_controls_equal(kind):
+    """Test that two controls with the same values are independent, even if
+    they compare as equal."""
+
+    class Pulse:
+        def __call__(self, t, args):
+            return 0.2
+
+        def __eq__(self, other):  # like a `dataclass`
+            return isinstance(other, Pulse)
+
+    if kind == 'callable':
+        controls = [Pulse(), Pulse()]
+        assert controls[0] == controls[1]
+    elif kind == 'method':
+        controls = [Pulse().__call__, Pulse().__call__]
+    elif kind == 'list':
+        controls = [[0.2] * 11, [0.2] * 11]
+    else:
+        controls = [np.full(11, 0.2), np.full(11, 0.2)]
+    X, Y, Z = qutip.sigmax(), qutip.sigmay(), qutip.sigmaz()
+    objective = krotov.Objective(
+        initial_state=qutip.basis(2, 0),
+        target=qutip.basis(2, 1),
+        H=[Z, [X, controls[0]], [Y, controls[1]]],
+    )
+    result = extract_controls([objective])
+    assert len(result) == 2
+    assert all(a is b for (a, b) in zip(result, controls))
+    mapping = extract_controls_mapping([objective], result)
+    assert mapping == [[[[1], [2]]]]
