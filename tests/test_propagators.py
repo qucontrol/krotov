@@ -598,6 +598,34 @@ def test_state_storage_is_array_like():
     )
 
 
+@pytest.mark.parametrize('kind', ['ket', 'density matrix'])
+def test_second_order_composite_system(kind):
+    """Test that the second-order update works for a tensor product space."""
+    identity = qutip.qeye(2)
+    X, Z = qutip.sigmax(), qutip.sigmaz()
+    eps = lambda t, args: 0.2
+    H = [qutip.tensor(Z, identity), [qutip.tensor(X, X), eps]]
+    states = [qutip.basis([2, 2], [0, 0]), qutip.basis([2, 2], [1, 1])]
+    if kind == 'density matrix':
+        H = krotov.objectives.liouvillian(H, [0.1 * H[0]])
+        states = [psi.proj() for psi in states]
+    objective = krotov.Objective(
+        initial_state=states[0], target=states[1], H=H
+    )
+    results = [
+        _optimize(
+            [objective],
+            [eps],
+            propagator=propagator,
+            chi_constructor=krotov.functionals.chis_re,
+            sigma=_Sigma(),
+        )
+        for propagator in ('auto', krotov.propagators.expm)
+    ]
+    delta = results[0].optimized_controls[0] - results[1].optimized_controls[0]
+    assert np.max(np.abs(delta)) < 1e-9
+
+
 def test_optimize_c_ops():
     """Test that an optimization with `c_ops` is equivalent to using a
     Liouvillian."""

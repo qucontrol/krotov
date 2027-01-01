@@ -11,7 +11,6 @@ import logging
 from collections.abc import Sequence
 
 import numpy as np
-from qutip import Qobj
 
 from .conversions import plug_in_pulse_values
 from .propagators import _as_column, _Generator, _init_prop, _multiply
@@ -375,9 +374,7 @@ class CallableDynamics:
                 self.forward_states[i][0] = state
             # In the update for the pulses in the first time interval, we use
             # the states at t=0. Hence, Δϕ(t=0) = 0
-            self._delta_phis = [
-                Qobj(np.zeros(shape=state.shape)) for state in self.fw_states
-            ]
+            self._delta_phis = [0.0 * state for state in self.fw_states]
 
     def finish_forward(self):
         """Return the storage of forward-propagated states (or `None`), after
