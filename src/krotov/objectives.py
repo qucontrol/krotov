@@ -9,18 +9,20 @@ achieves that objective.
 """
 
 import copy
+import inspect
 import itertools
-import sys
 from collections import defaultdict
 from functools import partial
 
 import numpy as np
 import qutip
-from qutip.solver import Options as QutipSolverOptions
 from qutip.solver import Result as QutipSolverResult
+from scipy.interpolate import BSpline, PPoly
 
 from .conversions import (
+    _bind_args,
     _nested_list_shallow_copy,
+    _takes_args_dict,
     control_onto_interval,
     discretize,
     extract_controls,
@@ -33,20 +35,8 @@ __all__ = [
     'gate_objectives',
     'ensemble_objectives',
     'liouvillian',
-    'FIX_QUTIP_932',
 ]
 __private__ = []
-
-
-FIX_QUTIP_932 = sys.platform != "linux"
-"""Workaround for
-[QuTiP issue 932](https://github.com/qutip/qutip/issues/932).
-
-If `True`, in {meth}`.Objective.mesolve`, replace any array controls with an
-equivalent function. This results in a significant slowdown of the propagation,
-as it circumvents the use of Cython. Defaults to `False` on Linux, and `True`
-on any non-Linux system.
-"""
 
 
 def _adjoint(op, ignore_errors=False):
@@ -137,7 +127,7 @@ class Objective:
 
     H: 'qutip.Qobj | list'
     """The (time-dependent) Hamiltonian or Liouvillian in nested-list format,
-    cf. {func}`qutip.mesolve.mesolve`. This includes the control fields."""
+    cf. {func}`qutip.mesolve`. This includes the control fields."""
 
     target: object
     """An object describing the "target" of the optimization, for the dynamics
@@ -149,7 +139,7 @@ class Objective:
     function that will be passed to {func}`.optimize_pulses`."""
 
     c_ops: list
-    """List of collapse operators, cf. {func}`qutip.mesolve.mesolve`, in lieu
+    """List of collapse operators, cf. {func}`qutip.mesolve`, in lieu
     of {attr}`H` being a Liouvillian."""
 
     _counter = defaultdict(int)
@@ -279,11 +269,11 @@ class Objective:
         args=None,
         **kwargs,
     ):
-        """Run {func}`qutip.mesolve.mesolve` on the system of the objective.
+        """Run {func}`qutip.mesolve` on the system of the objective.
 
         Solve the dynamics for the {attr}`H` and {attr}`c_ops` of the
         objective, starting from the objective's {attr}`initial_state`, by
-        delegating to {func}`qutip.mesolve.mesolve`. Both the initial state and
+        delegating to {func}`qutip.mesolve`. Both the initial state and
         the dynamical generator for the propagation can be overridden by
         passing `rho0` and `H`/`c_ops`.
 
@@ -300,14 +290,14 @@ class Objective:
           `None`, the {attr}`c_ops` attribute is used.
         - `e_ops` (`list` or `None`): A list of operators whose expectation
           values to calculate, for every point in `tlist`. See
-          {func}`qutip.mesolve.mesolve`.
+          {func}`qutip.mesolve`.
         - `args` (`dict` or `None`): dictionary of parameters for
           time-dependent Hamiltonians and collapse operators
         - `**kwargs`: All further arguments will be passed to
-          {func}`qutip.mesolve.mesolve`.
+          {func}`qutip.mesolve`.
 
         Returns the result of the propagation ({class}`qutip.solver.Result`),
-        see {func}`qutip.mesolve.mesolve` for details.
+        see {func}`qutip.mesolve` for details.
         """
         if rho0 is None:
             rho0 = self.initial_state
@@ -319,21 +309,10 @@ class Objective:
             c_ops = self.c_ops
         if args is None:
             args = {}
-        if FIX_QUTIP_932:  # pragma: no cover
-            controls = extract_controls([self])
-            pulses_mapping = extract_controls_mapping([self], controls)
-            mapping = pulses_mapping[0]  # "first objective" (dummy structure)
-            H = _plug_in_array_controls_as_func(H, controls, mapping[0], tlist)
-            c_ops = [
-                _plug_in_array_controls_as_func(
-                    c_op, controls, mapping[ic + 1], tlist
-                )
-                for (ic, c_op) in enumerate(self.c_ops)
-            ]
-
-        # local instantiation for `options` is to work around
-        # https://github.com/qutip/qutip/issues/1061
-        options = kwargs.pop('options', QutipSolverOptions())
+        H = _plug_in_qutip_coefficients(H, tlist, args)
+        c_ops = [
+            _plug_in_qutip_coefficients(c_op, tlist, args) for c_op in c_ops
+        ]
 
         return qutip.mesolve(
             H=H,
@@ -342,7 +321,6 @@ class Objective:
             c_ops=c_ops,
             e_ops=e_ops,
             args=args,
-            options=options,
             **kwargs,
         )
 
@@ -363,7 +341,7 @@ class Objective:
         Solve the dynamics for the `H` and `c_ops` of the objective. If `rho0`
         is not given, the {attr}`initial_state` will be propagated. This is
         similar to the {meth}`mesolve` method, but instead of using
-        {func}`qutip.mesolve.mesolve`, the `propagator` function is used to go
+        {func}`qutip.mesolve`, the `propagator` function is used to go
         between points on the time grid. This function is the same as what is
         passed to {func}`.optimize_pulses`. The crucial difference between this
         and {meth}`mesolve` is in the time discretization convention. While
@@ -398,7 +376,20 @@ class Objective:
             e_ops = []
         if args is None:
             args = {}
-        result = QutipSolverResult()
+        result_options = {
+            "store_final_state": False,
+            "store_states": None,
+            "normalize_output": False,
+        }
+        # QuTiP evaluates a callable as `e_op(t, state)`
+        if not isinstance(e_ops, dict):
+            e_ops = dict(enumerate(e_ops))
+        e_ops = {
+            key: partial(_evaluate_expect, expect, oper)
+            for (key, oper) in e_ops.items()
+        }
+        result = QutipSolverResult(e_ops=e_ops, options=result_options)
+
         try:
             result.solver = propagator.__name__
         except AttributeError:
@@ -406,26 +397,17 @@ class Objective:
                 result.solver = propagator.__class__.__name__
             except AttributeError:
                 result.solver = 'n/a'
-        result.times = np.array(tlist)
-        result.states = []
-        result.expect = []
-        result.num_expect = len(e_ops)
-        result.num_collapse = len(c_ops)
-        for _ in e_ops:
-            result.expect.append([])
         state = rho0
         if state is None:
             state = self.initial_state
-        if len(e_ops) == 0:
-            result.states.append(state)
-        else:
-            for i, oper in enumerate(e_ops):
-                result.expect[i].append(expect(oper, state))
+        result.add(tlist[0], state)
         controls = extract_controls([self])
         pulses_mapping = extract_controls_mapping([self], controls)
         mapping = pulses_mapping[0]  # "first objective" (dummy structure)
         pulses = [  # defined on the tlist intervals
-            control_onto_interval(discretize(control, tlist, args=(args,)))
+            control_onto_interval(
+                discretize(_bind_args(control, args), tlist, args=())
+            )
             for control in controls
         ]
         for time_index in range(len(tlist) - 1):  # index over intervals
@@ -442,12 +424,7 @@ class Objective:
                 c_ops_at_t,
                 initialize=True,  # initialize=(time_index == 0)
             )
-            if len(e_ops) == 0:
-                result.states.append(state)
-            else:
-                for i, oper in enumerate(e_ops):
-                    result.expect[i].append(expect(oper, state))
-        result.expect = [np.array(a) for a in result.expect]
+            result.add(tlist[time_index + 1], state)
         return result
 
     @classmethod
@@ -659,35 +636,82 @@ def _remove_functions_from_nested_list(lst):
             return lst
 
 
-def _plug_in_array_controls_as_func(H, controls, mapping, tlist):
-    """Convert array controls to piecewise-constant functions.
+def _plug_in_qutip_coefficients(H, tlist, args=None):
+    """Convert the controls in the nested list `H` for use in QuTiP solvers.
 
-    It uses the piecewise-constant convention of `mesolve`: pulses switch in
-    the middle between two `tlist` points.
-
-    This is a workaround for
-    [QuTiP issue 932](https://github.com/qutip/qutip/issues/932).
+    Array controls become piecewise-constant coefficients that switch in the
+    middle between two points in `tlist` (QuTiP would use a cubic spline).
+    Functions with the signature `f(t, args)`, which QuTiP deprecates, are
+    wrapped to have the signature `f(t, **kwargs)`.
     """
+    if not isinstance(H, list):
+        return H
     H = _nested_list_shallow_copy(H)
-    T = tlist[-1]
-    nt = len(tlist)
-    for control, control_mapping in zip(controls, mapping):
+    items = [item for item in H if isinstance(item, list)]
+    if len(items) == 0 and len(H) == 2 and not isinstance(H[1], qutip.Qobj):
+        items = [H]  # a single term `[op, control]`, usually in `c_ops`
+    for item in items:
+        control = item[1]
         if isinstance(control, np.ndarray):
-            for i in control_mapping:
-                # Use the same formula that QuTiP normally passes to Cython for
-                # compilation
-                H[i][1] = partial(_array_as_func, array=control, T=T, nt=nt)
-        else:
+            item[1] = _array_as_coefficient(control, tlist)
+        elif isinstance(control, (qutip.Coefficient, qutip.QobjEvo)):
             continue
+        elif callable(control):
+            # Strings and numbers are not callable, and left to QuTiP
+            item[1] = _as_qutip_function(control, args)
     return H
 
 
-def _array_as_func(t, args, array, T, nt):
-    return (
-        0
-        if (t > float(T))
-        else array[int(round(float(nt - 1) * (t / float(T))))]
-    )
+def _array_as_coefficient(array, tlist):
+    """Piecewise-constant coefficient, switching between `tlist` points."""
+    tlist = np.asarray(tlist, dtype=float)
+    midpoints = 0.5 * (tlist[:-1] + tlist[1:])
+    # With `order=0`, `array[i]` applies from `switch_times[i]` onwards
+    switch_times = np.concatenate((tlist[:1], midpoints))
+    return qutip.coefficient(array, tlist=switch_times, order=0)
+
+
+def _as_qutip_function(func, args):
+    """Convert the control `func` to a function that is suitable for QuTiP.
+
+    For `func(t, args)`, this is a function with the signature
+    `f(t, **kwargs)`. Otherwise, the signature is unchanged.
+
+    The result is always a plain function: since QuTiP 5.2, other callables,
+    such as `functools.partial`, raise an exception with Python 3.13 or earlier
+    if there are any `c_ops`.
+    """
+    if _takes_args_dict(func, args):
+
+        def control(t, /, **kwargs):
+            return _as_number(func(t, kwargs))
+
+    elif inspect.isfunction(func) or inspect.ismethod(func):
+        return func
+    elif isinstance(func, (PPoly, BSpline)):
+        # QuTiP has an efficient implementation for splines
+        return func
+    else:
+
+        def control(t, /, **kwargs):
+            return _as_number(func(t, **kwargs))
+
+        # QuTiP passes only the `args` that are in the signature
+        control.__signature__ = inspect.signature(func)
+
+    return control
+
+
+def _as_number(value):
+    """Convert a 0-d array, e.g., from `np.vectorize`, to a number."""
+    if isinstance(value, np.ndarray) and value.ndim == 0:
+        return value.item()
+    return value
+
+
+def _evaluate_expect(expect, oper, t, state):
+    """Evaluate `expect(oper, state)`, with the time `t` from QuTiP."""
+    return expect(oper, state)
 
 
 def _reversed_enumerate(collection):
@@ -1152,7 +1176,7 @@ def ensemble_objectives(objectives, Hs, *, keep_original_objectives=True):
 def liouvillian(H, c_ops):
     """Convert Hamiltonian and Lindblad operators into a Liouvillian.
 
-    This is like {func}`qutip.superoperator.liouvillian`, but `H` may be a
+    This is like {func}`qutip.liouvillian`, but `H` may be a
     time-dependent Hamiltonian in nested-list format. `H` is assumed to contain
     a drift Hamiltonian, and the Lindblad operators in `c_ops` cannot be
     time-dependent.

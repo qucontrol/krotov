@@ -32,6 +32,9 @@ jobs:
           - title: Linux (Lowest Versions)
             os: ubuntu-latest
             lowest: true
+          - title: Linux (Python 3.12)
+            os: ubuntu-latest
+            python: '3.12'
           - title: Linux (Notebooks)
             os: ubuntu-latest
             notebooks: true
@@ -48,7 +51,7 @@ jobs:
 
       - name: Run tests
         if: matrix.lowest != true && matrix.notebooks != true
-        run: make test
+        run: make ${{ matrix.python && format('PYTHON={0}', matrix.python) }} test
 
       - name: Run tests (lowest versions)
         if: matrix.lowest == true

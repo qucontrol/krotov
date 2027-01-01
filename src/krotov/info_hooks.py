@@ -5,19 +5,27 @@ import time
 
 import grapheme
 import numpy as np
+import qutip
 
 __all__ = ['chain', 'print_debug_information', 'print_table']
 
 
 def _qobj_nbytes(qobj):
-    """Return an estimate for the number of bytes needed to store a `Qobj`."""
-    return (
-        qobj.data.data.nbytes
-        + qobj.data.indptr.nbytes
-        + qobj.data.indices.nbytes
-        + sys.getsizeof(qobj)
-        + sum(sys.getsizeof(attr) for attr in qobj.__dict__)
-    )
+    """Return the number of bytes required to store the `qobj` data"""
+    if isinstance(qobj, np.ndarray):
+        return qobj.nbytes
+    try:
+        data = qobj.data
+        if isinstance(data, qutip.data.Dense):
+            return data.as_ndarray().nbytes
+        data = data.as_scipy()  # sparse
+        return sum(
+            getattr(data, name).nbytes
+            for name in ('data', 'indices', 'indptr', 'offsets')
+            if hasattr(data, name)
+        )
+    except AttributeError:  # not a Qobj
+        return 0
 
 
 def chain(*hooks):

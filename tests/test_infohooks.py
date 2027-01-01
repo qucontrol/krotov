@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import qutip
 from test_krotov import simple_state_to_state_system
 from test_objectives import transmon_ham_and_states
 
@@ -210,3 +211,18 @@ def test_print_table_custom_header(request, simple_state_to_state_system):
     for ln, ln_e in zip(log.splitlines(), expected_log.splitlines()):
         # we have to remove the secs in the last column (not stable)
         assert ln[:-2] == ln_e[:-2]
+
+
+@pytest.mark.parametrize(
+    'obj, nbytes',
+    [
+        (qutip.basis(10, 0).to('dense'), 160),
+        (qutip.identity(10).to('csr'), 160 + 40 + 44),
+        (qutip.identity(10).to('dia'), 160 + 4),
+        (np.zeros(10, dtype=complex), 160),
+        (None, 0),
+    ],
+)
+def test_qobj_nbytes(obj, nbytes):
+    """Test the memory estimate in the debug information."""
+    assert krotov.info_hooks._qobj_nbytes(obj) == nbytes

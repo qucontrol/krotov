@@ -8,7 +8,7 @@ see also {mod}`krotov.parallelization`.
 The implementation of this time propagation must be inside the user-supplied
 routine `propagator` that is passed to {func}`.optimize_pulses` and must
 calculate the propagation over a single time step. In particular,
-{func}`qutip.mesolve.mesolve` is not automatically used for simulating any
+{func}`qutip.mesolve` is not automatically used for simulating any
 dynamics within the optimization. The signature for any `propagator` must be
 the same as the "reference" {func}`.expm` propagator:
 
@@ -21,12 +21,12 @@ the same as the "reference" {func}`.expm` propagator:
 The arguments are as follows (cf. {class}`.Propagator`):
 
 - `H` is the system Hamiltonian or Liouvillian, in a nested-list format similar
-  to that used by {func}`qutip.mesolve.mesolve`, e.g., for a Hamiltonian
+  to that used by {func}`qutip.mesolve`, e.g., for a Hamiltonian
   $\Op{H} = \Op{H}_0 + c \Op{H}_1$, where $c$ is the value of a control field
   at a particular point in time, `propagator` would receive a list
   `[H0, [H1, c]]` where `H0` and `H1` are {class}`qutip.Qobj` operators. The
   nested list for `H` used here, with scalar values for the controls, is
-  obtained internally from the format used by {func}`~qutip.mesolve.mesolve`,
+  obtained internally from the format used by {func}`~qutip.mesolve`,
   with time-dependent controls over the entire time grid, via
   {func}`.plug_in_pulse_values`.
 - `state` is the {class}`qutip.Qobj` state that should be propagated, either a
@@ -70,9 +70,7 @@ import numpy as np
 import qutip
 import scipy
 import threadpoolctl
-from qutip.cy.spconvert import dense2D_to_fastcsr_fmode
-from qutip.cy.spmatfuncs import spmvpy_csr
-from qutip.superoperator import mat2vec, vec2mat
+from qutip.core.superoperator import stack_columns, unstack_columns
 
 __all__ = ['expm', 'Propagator', 'DensityMatrixODEPropagator']
 
@@ -166,9 +164,9 @@ class Propagator(ABC):
 class DensityMatrixODEPropagator(Propagator):
     """Propagator for density matrix evolution under a Lindbladian.
 
-    See {class}`qutip.solver.Options` for all arguments except `reentrant`.
-    Passing `True` for `reentrant` re-initializes the propagator in every time
-    step.
+    All arguments except `reentrant` are options of the "zvode" integrator of
+    {class}`scipy.integrate.ode`. Passing `True` for `reentrant` re-initializes
+    the propagator in every time step.
 
     :::{warning}
     By default, the propagator is not "re-entrant". That is, you cannot use
@@ -258,9 +256,7 @@ class DensityMatrixODEPropagator(Propagator):
         self._r.integrate(self._t)
         self._y = self._r.y
         return qutip.Qobj(
-            dense2D_to_fastcsr_fmode(
-                vec2mat(self._y), state.shape[0], state.shape[1]
-            ),
+            unstack_columns(self._y),
             dims=state.dims,
             isherm=True,
         )
@@ -269,15 +265,15 @@ class DensityMatrixODEPropagator(Propagator):
     def _rhs(t, rho, L_list):
         # _rhs being a staticmethod enables the propagator to be pickled (for
         # parallelization)
-        out = np.zeros(rho.shape[0], dtype=complex)
         L = L_list[0][0]
         L_coeff = L_list[0][1]
-        spmvpy_csr(L.data, L.indices, L.indptr, rho, L_coeff, out)
+        rho = qutip.data.Dense(rho, copy=False)
+        out = qutip.data.matmul(L, rho, scale=L_coeff)
         for n in range(1, len(L_list)):
             L = L_list[n][0]
             L_coeff = L_list[n][1]
-            spmvpy_csr(L.data, L.indices, L.indptr, rho, L_coeff, out)
-        return out
+            out += qutip.data.matmul(L, rho, scale=L_coeff)
+        return out.as_ndarray().ravel()  # zvode requires a 1D array
 
     def _initialize(self, L, rho, dt, c_ops, backwards):
         self._initialize_data(L, rho, dt, c_ops, backwards)
@@ -309,8 +305,9 @@ class DensityMatrixODEPropagator(Propagator):
                 )
         self._L_list = L_list
         self._control_indices = control_indices
+
         if rho.type == 'oper':
-            self._y = mat2vec(rho.full()).ravel('F')  # initial state
+            self._y = stack_columns(rho.full()).ravel('F')  # initial state
         else:
             raise ValueError("rho must be a density matrix")
 

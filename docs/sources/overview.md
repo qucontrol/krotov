@@ -38,7 +38,7 @@ The Krotov package targets both students wishing to enter the field of quantum c
 
 ## Prerequisites
 
-The Krotov package requires Python 3.11 or 3.12. Its main dependency is [QuTiP](https://qutip.org), apart from the [core packages of the Python scientific ecosystem](https://scipy.org). All dependencies are installed automatically.
+The Krotov package requires Python 3.11 or later. Its main dependency is [QuTiP](https://qutip.org) (version 5), apart from the [core packages of the Python scientific ecosystem](https://scipy.org). All dependencies are installed automatically.
 
 Install the package into a [virtual environment](https://docs.python.org/3/glossary.html#term-virtual-environment), so that its dependencies cannot conflict with those of other projects. You can create one with the {mod}`venv` module of the Python standard library, or with [uv](https://docs.astral.sh/uv/).
 

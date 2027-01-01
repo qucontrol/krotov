@@ -22,7 +22,7 @@ def test_valid_version():
 def test_complex_control_rejection():
     """Test that complex controls are rejected"""
     H0 = qutip.Qobj(0.5 * np.diag([-1, 1]))
-    H1 = qutip.Qobj(np.mat([[1, 2], [3, 4]]))
+    H1 = qutip.Qobj(np.array([[1, 2], [3, 4]]))
 
     psi0 = qutip.Qobj(np.array([1, 0]))
     psi1 = qutip.Qobj(np.array([0, 1]))
@@ -65,7 +65,7 @@ def test_complex_control_rejection():
 def test_reject_invalid_shapes():
     """Test that invalid control shapes are rejected"""
     H0 = qutip.Qobj(0.5 * np.diag([-1, 1]))
-    H1 = qutip.Qobj(np.mat([[1, 2], [3, 4]]))
+    H1 = qutip.Qobj(np.array([[1, 2], [3, 4]]))
 
     psi0 = qutip.Qobj(np.array([1, 0]))
     psi1 = qutip.Qobj(np.array([0, 1]))

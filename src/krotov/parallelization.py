@@ -22,18 +22,18 @@ objectives. There are three time propagations that happen inside
 The {func}`.optimize_pulses` routine has a parameter `parallel_map` that can
 receive a tuple of three "map" functions to enable parallelization,
 corresponding to the three propagations listed above. If not given,
-{func}`qutip.parallel.serial_map` is used for all three propagations, running
+{func}`qutip.serial_map` is used for all three propagations, running
 in serial. Any alternative "map" must have the same interface as
-{func}`qutip.parallel.serial_map`.
+{func}`qutip.serial_map`.
 
-It would be natural to assume that {func}`qutip.parallel.parallel_map`,
+It would be natural to assume that {func}`qutip.parallel_map`,
 respectively the slightly improved {func}`.parallel_map` provided in this
 module, would be a good choice for parallel execution, using multiple CPUs on
 the same machine. However, this function is only a good choice for the
 propagations (1) and (2): these run in parallel over the entire time grid
 without any communication, and thus with minimal overhead. This is not true for
 the propagation (3), which must synchronize after each time step. In that case,
-the "naive" use of {func}`qutip.parallel.parallel_map` results in a
+the "naive" use of {func}`qutip.parallel_map` results in a
 communication overhead that completely dominates the propagation, and actually
 makes the optimization slower (potentially by more than an order of magnitude).
 
@@ -73,15 +73,18 @@ can be released and the entire propagation (and storage of propagated states)
 can be done in shared memory with no overhead.
 
 Also note that the overhead of multi-process parallelization is
-platform-dependent. On Linux, subprocesses are "forked", which causes them to
-inherit the current state of the parent process without any explicit (and
-expensive) inter-process communication (IPC). On other platforms, most notably
-Windows and macOS, subprocesses are "spawned" instead of "forked": The
-subprocesses start from a clean slate, and all objects must be transferred from
-the parent process via IPC. This is very slow, and you should not expect to be
-able to achieve any speedup from parallelization on such platforms.
+platform-dependent. On Linux, subprocesses can be "forked", which causes them
+to inherit the current state of the parent process without any explicit (and
+expensive) inter-process communication (IPC). This is the default up to Python
+3.13. Since Python 3.14, the default on Linux is a "forkserver". You can go
+back to the earlier behavior with `set_parallelization(start_method='fork')`,
+see {func}`.set_parallelization`. On Windows and macOS, subprocesses are
+"spawned". With both "spawn" and "forkserver", the subprocesses start from a
+clean slate, and all objects must be transferred from the parent process via
+IPC. This is very slow, and you should not expect to be able to achieve any
+speedup from parallelization.
 
-Another caveat on platforms using "spawn" is that certain objects by default
+Another caveat of "spawn" and "forkserver" is that certain objects by default
 cannot be transferred via IPC, due to limitations of the {mod}`pickle`
 protocol. This affects {ref}`lambda` and functions defined in Jupyter
 notebooks, in particular. The third-party {mod}`loky` library provides an
@@ -98,7 +101,7 @@ import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
-from qutip.parallel import serial_map
+from qutip import serial_map
 from qutip.ui.progressbar import BaseProgressBar, TextProgressBar
 from threadpoolctl import threadpool_limits
 
@@ -184,8 +187,9 @@ def set_parallelization(
       `'forkserver'`, see {func}`multiprocessing.set_start_method`. If
       `use_loky=True`, also `'loky'` and `'loky_int_main'`, see {mod}`loky`. If
       `None`, a platform and version-dependent default will be chosen
-      automatically (e.g., `'fork'` on Linux, `'spawn'` on Windows and macOS,
-      `'loky'` if `use_loky=True`).
+      automatically (`'spawn'` on Windows and macOS; on Linux, `'fork'` up to
+      Python 3.13, and `'forkserver'` since Python 3.14; `'loky'` if
+      `use_loky=True`).
     - `loky_pickler` (`None` or `str`): Serialization module to use for
       {mod}`loky`. One of `'cloudpickle'`, `'pickle'`. This forces the
       serialization for *all* objects. The default value `None` chooses the
@@ -202,10 +206,10 @@ def set_parallelization(
     - `ValueError`: If `start_method` is not one of the supported values
 
     :::{note}
-    When working in Jupyter notebooks on systems that use the `'spawn'`
-    `start_method` (Windows or macOS), you may have to use {mod}`loky`
-    (`use_loky=True`). This will incur a significant increase in
-    multi-processing overhead. Use Linux if you can.
+    When working in Jupyter notebooks with the `start_method` `'spawn'` or
+    `'forkserver'`, you may have to use {mod}`loky` (`use_loky=True`). This
+    will incur a significant increase in multi-processing overhead. If you can,
+    use Linux with `start_method='fork'`.
     :::
 
     :::{warning}
@@ -243,7 +247,7 @@ def parallel_map(
     """Map function `task` onto `values`, in parallel.
 
     This function's interface is identical to
-    {func}`qutip.parallel.parallel_map` as of QuTiP 4.5.0, but has the option
+    {func}`qutip.parallel_map` as of QuTiP 4.5.0, but has the option
     of using {mod}`loky` as a backend (see {func}`.set_parallelization`). It
     also eliminates internal threads, according to
     {data}`.USE_THREADPOOL_LIMITS`.
@@ -259,16 +263,12 @@ def parallel_map(
         num_cpus = multiprocessing.cpu_count()
 
     if progress_bar is None:
-        progress_bar = BaseProgressBar()
+        progress_bar = BaseProgressBar(len(values))
     if progress_bar is True:
-        progress_bar = TextProgressBar()
-
-    progress_bar.start(len(values))
-    nfinished = [0]
+        progress_bar = TextProgressBar(len(values))
 
     def _update_progress_bar(x):
-        nfinished[0] += 1
-        progress_bar.update(nfinished[0])
+        progress_bar.update()
 
     if USE_LOKY:
         Executor = LokyReusableExecutor
