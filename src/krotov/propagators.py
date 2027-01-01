@@ -8,7 +8,7 @@ see also {mod}`krotov.parallelization`.
 The implementation of this time propagation must be inside the user-supplied
 routine `propagator` that is passed to {func}`.optimize_pulses` and must
 calculate the propagation over a single time step. In particular,
-{func}`qutip.mesolve.mesolve` is not automatically used for simulating any
+{func}`qutip.mesolve` is not automatically used for simulating any
 dynamics within the optimization. The signature for any `propagator` must be
 the same as the "reference" {func}`.expm` propagator:
 
@@ -21,12 +21,12 @@ the same as the "reference" {func}`.expm` propagator:
 The arguments are as follows (cf. {class}`.Propagator`):
 
 - `H` is the system Hamiltonian or Liouvillian, in a nested-list format similar
-  to that used by {func}`qutip.mesolve.mesolve`, e.g., for a Hamiltonian
+  to that used by {func}`qutip.mesolve`, e.g., for a Hamiltonian
   $\Op{H} = \Op{H}_0 + c \Op{H}_1$, where $c$ is the value of a control field
   at a particular point in time, `propagator` would receive a list
   `[H0, [H1, c]]` where `H0` and `H1` are {class}`qutip.Qobj` operators. The
   nested list for `H` used here, with scalar values for the controls, is
-  obtained internally from the format used by {func}`~qutip.mesolve.mesolve`,
+  obtained internally from the format used by {func}`~qutip.mesolve`,
   with time-dependent controls over the entire time grid, via
   {func}`.plug_in_pulse_values`.
 - `state` is the {class}`qutip.Qobj` state that should be propagated, either a
@@ -164,9 +164,9 @@ class Propagator(ABC):
 class DensityMatrixODEPropagator(Propagator):
     """Propagator for density matrix evolution under a Lindbladian.
 
-    See {class}`qutip.solver.Options` for all arguments except `reentrant`.
-    Passing `True` for `reentrant` re-initializes the propagator in every time
-    step.
+    All arguments except `reentrant` are options of the "zvode" integrator of
+    {class}`scipy.integrate.ode`. Passing `True` for `reentrant` re-initializes
+    the propagator in every time step.
 
     :::{warning}
     By default, the propagator is not "re-entrant". That is, you cannot use
@@ -273,7 +273,7 @@ class DensityMatrixODEPropagator(Propagator):
             L = L_list[n][0]
             L_coeff = L_list[n][1]
             out += qutip.data.matmul(L, rho, scale=L_coeff)
-        return out.as_ndarray()
+        return out.as_ndarray().ravel()  # zvode requires a 1D array
 
     def _initialize(self, L, rho, dt, c_ops, backwards):
         self._initialize_data(L, rho, dt, c_ops, backwards)

@@ -65,7 +65,8 @@ intersphinx_mapping = {
     'numpy': ('https://numpy.org/doc/stable/', None),
     'scipy': ('https://docs.scipy.org/doc/scipy/', None),
     'matplotlib': ('https://matplotlib.org/stable/', None),
-    'qutip': ('https://qutip.readthedocs.io/en/qutip-4.7.x/', None),
+    'qutip': ('https://qutip.readthedocs.io/en/stable/', None),
+    'qutip_qtrl': ('https://qutip-qtrl.readthedocs.io/en/stable/', None),
     'glom': ('https://glom.readthedocs.io/en/latest/', None),
     'weylchamber': ('https://qucontrol.github.io/weylchamber/master/', None),
     'loky': ('https://loky.readthedocs.io/en/stable/', None),
@@ -323,12 +324,36 @@ nbsphinx_prolog = r"""
         :format: html
 
     :raw-html:`<a href="https://nbviewer.org/github/qucontrol/krotov/blob/<<GIT_TAG>>/{{ docname }}" target="_blank"><img alt="Render on nbviewer" src="https://img.shields.io/badge/render%20on-nbviewer-orange.svg" style="vertical-align:text-bottom"></a>&nbsp;<a href="https://mybinder.org/v2/gh/qucontrol/krotov/<<GIT_TAG>>?filepath={{ docname }}" target="_blank"><img alt="Launch Binder" src="https://mybinder.org/badge_logo.svg" style="vertical-align:text-bottom"></a>`
-""".replace(
-    "<<GIT_TAG>>", git_tag
-)
+"""
+nbsphinx_prolog = nbsphinx_prolog.replace("<<GIT_TAG>>", git_tag)
 
 
 # -----------------------------------------------------------------------------
+
+# -- References to QuTiP objects ------------------------------------------------
+
+# QuTiP documents its objects under the name of the submodule that defines them.
+# The documentation of `krotov` uses the public name.
+QUTIP_ALIASES = {
+    'qutip.Qobj': 'qutip.core.qobj.Qobj',
+    'qutip.Qobj.norm': 'qutip.core.qobj.Qobj.norm',
+    'qutip.Qobj.overlap': 'qutip.core.qobj.Qobj.overlap',
+    'qutip.gates.cnot': 'qutip.core.gates.cnot',
+    'qutip.liouvillian': 'qutip.core.superoperator.liouvillian',
+    'qutip.mcsolve': 'qutip.solver.mcsolve.mcsolve',
+    'qutip.mesolve': 'qutip.solver.mesolve.mesolve',
+    'qutip.parallel_map': 'qutip.solver.parallel.parallel_map',
+    'qutip.serial_map': 'qutip.solver.parallel.serial_map',
+    'qutip.solver.Result': 'qutip.solver.result.Result',
+}
+
+
+def resolve_qutip_alias(app, env, node, contnode):
+    """Replace the public name of a QuTiP object before intersphinx runs."""
+    target = node.get('reftarget')
+    if target in QUTIP_ALIASES:
+        node['reftarget'] = QUTIP_ALIASES[target]
+
 
 # -- Options for HTML output ---------------------------------------------------
 
@@ -437,3 +462,9 @@ latex_elements = {
     'babel': '',
 }
 latex_show_urls = 'no'
+
+
+def setup(app):
+    """Connect the event handlers."""
+    # Intersphinx handles the same event with the default priority 500
+    app.connect('missing-reference', resolve_qutip_alias, priority=400)

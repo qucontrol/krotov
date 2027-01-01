@@ -6,14 +6,10 @@ from itertools import product
 import numpy as np
 import pytest
 import qutip
+import qutip.core.gates as qutip_gates
 from qutip import ket
 
 import krotov
-
-try:
-    import qutip.core.gates as qutip_gates  # qutip5
-except ImportError:
-    import qutip.qip.operations.gates as qutip_gates  # qutip4
 
 
 @pytest.fixture

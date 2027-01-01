@@ -264,3 +264,66 @@ def test_control_tlist_calculation():
     assert midpoints[0] == 0.5
     assert midpoints[1] == 1.5
     assert midpoints[2] == 2.1
+
+
+def _passthrough(func):
+    """Decorator that hides the signature of `func`."""
+
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+
+    return wrapper
+
+
+@pytest.mark.parametrize(
+    'control',
+    [
+        lambda t, args: args['E0'] * t,
+        lambda t, args, E1=1.0: args['E0'] * E1 * t,
+        lambda t, params, E1=1.0: params['E0'] * E1 * t,
+        partial(lambda t, args, E1: args['E0'] * E1 * t, E1=1.0),
+        lambda *args: args[1]['E0'] * args[0],
+        _passthrough(lambda t, args: args['E0'] * t),
+        np.vectorize(lambda t, args: args['E0'] * t),
+        lambda t, params: params['E0'] * t,
+        lambda t, E0: E0 * t,
+        lambda t, **kwargs: kwargs['E0'] * t,
+        lambda t, E0=0.0, E1=1.0: E0 * E1 * t,
+        partial(lambda t, E0, E1: E0 * E1 * t, E1=1.0),
+    ],
+)
+def test_control_signatures(control):
+    """Test that controls can have the signature `f(t, args)`, or receive the
+    parameters as separate keyword arguments."""
+    args = {'E0': 2.0, 'other': 3.0}  # "other" may be for another control
+    assert krotov.conversions._bind_args(control, args)(1.5) == 3.0
+
+    H = [qutip.sigmaz(), [qutip.sigmax(), control]]
+    tlist = np.linspace(0, 1, 11)
+    obj = krotov.Objective(
+        initial_state=qutip.basis(2, 0), target=qutip.basis(2, 1), H=H
+    )
+    H_const = [qutip.sigmaz(), [qutip.sigmax(), 2.0 * tlist]]
+    obj_array = krotov.Objective(
+        initial_state=obj.initial_state, target=obj.target, H=H_const
+    )
+    psi = obj.propagate(
+        tlist, propagator=krotov.propagators.expm, args=args
+    ).states[-1]
+    psi_expected = obj_array.propagate(
+        tlist, propagator=krotov.propagators.expm
+    ).states[-1]
+    assert (psi - psi_expected).norm() < 1e-12
+    psi = obj.mesolve(tlist, args=args).states[-1]
+    assert abs(abs(psi.overlap(psi_expected)) - 1) < 1e-3
+
+
+def test_bind_args_no_args():
+    """Test controls that do not depend on any args."""
+    _bind_args = krotov.conversions._bind_args
+    assert _bind_args(lambda t: 2 * t, None)(1.0) == 2.0
+    assert _bind_args(lambda t, args: args, None)(1.0) is None
+    assert _bind_args(lambda t, args=None: args, None)(1.0) is None
+    assert _bind_args(lambda t, E0=3.0: E0, None)(1.0) == 3.0
+    array = np.zeros(3)
+    assert _bind_args(array, None) is array

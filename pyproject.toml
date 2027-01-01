@@ -31,9 +31,9 @@ classifiers = [
 dependencies = [
     "glom>=23.5",
     "grapheme>=0.6",
-    "numpy>=2.0",
+    "numpy>=1.26",
     "qutip>=5.1",
-    "scipy>=1.13",
+    "scipy>=1.12",
     "threadpoolctl>=3.1",
 ]
 
@@ -89,7 +89,7 @@ release = [
 
 [tool.uv]
 # weylchamber 0.6.0 declares numpy<2, but works with later versions
-override-dependencies = ["numpy>=2.0"]
+override-dependencies = ["numpy>=1.26"]
 
 [tool.uv.build-backend]
 source-exclude = [".ipynb_checkpoints"]

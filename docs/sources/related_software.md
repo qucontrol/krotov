@@ -5,7 +5,7 @@ Is there any software missing from this list? [Open an issue!](https://github.co
 ## Other implementations of quantum control
 
 - [QDYN](https://www.qdyn-library.net) (Fortran): Package for quantum dynamics and control. The implementation of the {mod}`krotov` package was inspired by QDYN.
-- [QuTiP](https://qutip.org) (Python): Quantum Toolbox in Python {cite}`JohanssonCPC2012,JohanssonCPC2013`. Provides the basic data structures for the {mod}`krotov` package. Contains implementations of {ref}`GRAPE <grape-in-qutip>` and {ref}`CRAB <gradient-free-optimization>`.
+- [QuTiP](https://qutip.org) (Python): Quantum Toolbox in Python {cite}`JohanssonCPC2012,JohanssonCPC2013`. Provides the basic data structures for the {mod}`krotov` package. The add-on package [`qutip-qtrl`](https://qutip-qtrl.readthedocs.io) contains implementations of {ref}`GRAPE <grape-in-qutip>` and {ref}`CRAB <gradient-free-optimization>`.
 - [WavePacket](https://sourceforge.net/p/wavepacket/wiki/Home/) (Matlab) {cite}`SchmidtCPC2018`: Implementation of {ref}`monotonically converging iterative schemes <iterative-schemes>` for wavepacket dynamics
 - [DYNAMO](https://github.com/shaimach/Dynamo) (Matlab) {cite}`MachnesPRA11`: Implementation of {ref}`grape`, including concurrent/sequential/hybrid schemes
 - [QEngine](https://gitlab.com/quatomic/qengine) (C++) {cite}`SorensenCPC2019`: Implementation of {ref}`"GRadient Optimization Using Parametrization" (GROUP) <grape>` {cite}`SorensenPRA2018`

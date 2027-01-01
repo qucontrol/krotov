@@ -11,6 +11,7 @@ import threadpoolctl
 from qutip import Qobj, serial_map
 
 from .conversions import (
+    _bind_args,
     control_onto_interval,
     discretize,
     extract_controls,
@@ -83,13 +84,15 @@ def optimize_pulses(
 
       In addition, the following keys *may* occur:
 
-      - `'args'`: If the control is a callable with arguments `(t, args)` (as
-        required by QuTiP), a dict of argument values to pass as `args`. If
-        `'args'` is not specified via the `pulse_options`, controls will be
-        discretized using the default `args=None`.
+      - `'args'`: If the control is a callable with arguments in addition to
+        the time `t`, a dict of values for these arguments. A control with the
+        signature `(t, args)` receives the entire dict as `args` (`None`, if
+        `'args'` is not specified). Otherwise, as recommended by QuTiP, e.g.
+        for the signature `(t, E0)`, the control receives each value as a
+        separate keyword argument.
 
     - `tlist` (`numpy.ndarray`): Array of time grid values, cf.
-      {func}`qutip.mesolve.mesolve`
+      {func}`qutip.mesolve`
     - `propagator` (`callable` or `list[callable]`): Function that propagates
       the state backward or forward in time by a single time step, between two
       points in `tlist`. Alternatively, a list of functions, one for each
@@ -140,10 +143,10 @@ def optimize_pulses(
       equivalent to `functools.partial(numpy.empty, dtype=object)`.
     - `parallel_map` (`callable` or `tuple` or `None`): Parallel function
       evaluator. If given as a callable, the argument must have the same
-      specification as {func}`qutip.parallel.serial_map`. A value of `None` is
-      the same as passing {func}`qutip.parallel.serial_map`. If given as a
+      specification as {func}`qutip.serial_map`. A value of `None` is
+      the same as passing {func}`qutip.serial_map`. If given as a
       tuple, that tuple must contain three callables, each of which has the
-      same specification as {func}`qutip.parallel.serial_map`. These three
+      same specification as {func}`qutip.serial_map`. These three
       callables are used to parallelize (1) the initial forward propagation,
       (2) the backward propagation under the guess pulses, and (3) the forward
       propagation by a single time step under the optimized pulses. See
@@ -646,14 +649,14 @@ def _initialize_krotov_controls(objectives, pulse_options, tlist):
     try:
         guess_controls = [
             discretize(
-                control,
+                _bind_args(control, options_list[i].get('args', None)),
                 tlist,
-                args=(options_list[i].get('args', None),),
+                args=(),
                 via_midpoints=True,
             )
             for (i, control) in enumerate(guess_controls)
         ]
-    except (TypeError, np.ComplexWarning) as exc_info:
+    except (TypeError, np.exceptions.ComplexWarning) as exc_info:
         raise ValueError(
             "Cannot discretize controls: %s. Note that "
             "all controls must be real-valued. Complex controls must be "
@@ -686,7 +689,7 @@ def _initialize_krotov_controls(objectives, pulse_options, tlist):
                 "Each value in pulse_options must be a dict that contains "
                 "the key 'update_shape'."
             )
-        except (TypeError, np.ComplexWarning) as exc_info:
+        except (TypeError, np.exceptions.ComplexWarning) as exc_info:
             raise ValueError(
                 "Update shapes ('update_shape' in pulse options-dict) must be "
                 "real-valued: %s" % exc_info

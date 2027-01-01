@@ -1,7 +1,7 @@
 """Routines for structural conversions.
 
 Conversion between data structures used by QuTiP's
-{func}`~qutip.mesolve.mesolve` and data structures used internally in an
+{func}`~qutip.mesolve` and data structures used internally in an
 optimization with Krotov's method. This includes the time discretization of
 control fields, and in particular converting between a discretization defined
 on the *points* of the time grid ("controls") and piecewise-constant "pulses"
@@ -9,6 +9,7 @@ defined on the *intervals* of the time grid.
 """
 
 import copy
+import inspect
 import logging
 import warnings
 
@@ -58,6 +59,51 @@ def _find_in_list(val, list_to_search):
             return -1
 
 
+def _takes_args_dict(control, args=None):
+    """Whether to call the function `control` as `control(t, args)`.
+
+    The alternative is the "pythonic" signature recommended by QuTiP, where
+    the values in the dict `args` are passed as separate keyword arguments.
+    """
+    try:
+        parameters = list(inspect.signature(control).parameters.values())
+    except (TypeError, ValueError):  # no signature, e.g., for some builtins
+        return True
+    positional = [
+        p
+        for p in parameters
+        if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+    ]
+    if len(positional) < 2:
+        # E.g., a wrapper `f(*args, **kwargs)`
+        return any(p.kind == p.VAR_POSITIONAL for p in parameters)
+    second = positional[1]
+    # The dict may have any name, as in `lambda t, _: 1.0`. If the second
+    # parameter is required, but there is no value for it in `args`, then
+    # passing the dict is the only possibility.
+    return second.name == 'args' or (
+        second.default is second.empty and second.name not in (args or {})
+    )
+
+
+def _bind_args(control, args):
+    """Convert `control` to a function of only the time `t`.
+
+    A `control` that is not callable is returned unchanged.
+    """
+    if not callable(control):
+        return control
+    if _takes_args_dict(control, args):
+        return lambda t: control(t, args)
+    kwargs = args or {}
+    parameters = inspect.signature(control).parameters.values()
+    if not any(p.kind == p.VAR_KEYWORD for p in parameters):
+        # `args` may contain the parameters of other controls
+        names = [p.name for p in parameters]
+        kwargs = {key: val for (key, val) in kwargs.items() if key in names}
+    return lambda t: control(t, **kwargs)
+
+
 def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
     """Discretize the given `control` onto the `tlist` time grid.
 
@@ -101,7 +147,9 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
     {ref}`time-discretization`.
     :::
     """
-    warnings.filterwarnings(action="error", category=np.ComplexWarning)
+    warnings.filterwarnings(
+        action="error", category=np.exceptions.ComplexWarning
+    )
     # see https://stackoverflow.com/q/54814133/152544
     if callable(control):
         if kwargs is None:
@@ -119,13 +167,13 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
             )
             return pulse_onto_tlist(pulse_on_midpoints)
         else:
-            # relies on np.ComplexWarning being thrown as an error
+            # relies on np.exceptions.ComplexWarning being thrown as an error
             return np.array(
                 [float(control(t, *args, **kwargs)) for t in tlist],
                 dtype=np.float64,
             )
     elif isinstance(control, (np.ndarray, list)):
-        # relies on np.ComplexWarning being thrown as an error
+        # relies on np.exceptions.ComplexWarning being thrown as an error
         control = np.array([float(v) for v in control], dtype=np.float64)
         if len(control) != len(tlist):
             raise ValueError(
@@ -320,7 +368,7 @@ def plug_in_pulse_values(H, pulses, mapping, time_index, conjugate=False):
 
     ```python
     >>> X, Y, Z = 'X', 'Y', 'Z' # dummy Hams, these would normally be Qobjs
-    >>> u1, u2 = np.array([0, 10, 0]), np.array([0, 20, 0])
+    >>> u1, u2 = [0, 10, 0], [0, 20, 0]
     >>> H = [X, [X, u1], [Y, u1], [Z, u2]]
     >>> pulses = [u1, u2]
     >>> mapping = [[1, 2], [3]]  # u1 is in H[1] and H[2], u2 is in H[3]

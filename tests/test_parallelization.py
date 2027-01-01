@@ -20,6 +20,16 @@ def _func_global(x, power, *, use_sqrt=False):
     return y
 
 
+@pytest.mark.parametrize('progress_bar', [None, True])
+def test_parallel_map_progress_bar(progress_bar, caplog):
+    """Test that updating the progress bar does not log any exceptions."""
+    result = krotov.parallelization.parallel_map(
+        _func_global, [1, 2, 3], task_args=(2,), progress_bar=progress_bar
+    )
+    assert result == [1, 4, 9]
+    assert len(caplog.records) == 0
+
+
 def test_parallel_map():
     """Test that parallel_map and serial_map give the same result."""
 

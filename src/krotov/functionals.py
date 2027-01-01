@@ -497,7 +497,7 @@ def F_avg(
     - `basis_states` (`list` of {class}`qutip.Qobj`): The $N$ Hilbert space
       logical basis states
     - `gate` ({class}`qutip.Qobj`): The $N \times N$ quantum gate in the
-      logical subspace, e.g., {func}`qutip.qip.operations.gates.cnot`
+      logical subspace, e.g., {func}`qutip.gates.cnot`
     - `mapped_basis_states` (`None` or `list` of {class}`qutip.Qobj`): If
       given, the result of applying `gate` to `basis_states`. If not given,
       this will be calculated internally via {func}`.mapped_basis`. It is

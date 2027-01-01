@@ -2,10 +2,13 @@
 
 import copy
 import copyreg
+import inspect
 import io
 import os
 import pickle
+import warnings
 from collections import OrderedDict
+from functools import partial
 from itertools import product
 
 import numpy as np
@@ -14,6 +17,7 @@ import qutip
 import qutip.core.gates as qutip_gates
 import scipy
 from qutip import identity, ket, sigmam, sigmap, sigmax, sigmay, sigmaz, tensor
+from scipy.interpolate import CubicSpline, interp1d
 
 import krotov
 
@@ -263,42 +267,187 @@ def test_objective_mesolve_propagate(transmon_ham_and_states, tlist_control):
     assert len(res1.expect[1]) == len(res2.expect[1]) == len(tlist)
     assert abs(res1.expect[0][-1] - res2.expect[0][-1]) < 1e-2
     assert abs(res1.expect[1][-1] - res2.expect[1][-1]) < 1e-2
-    assert abs(res1.expect[0][-1] - 0.1925542) < 5e-4
-    assert abs(res1.expect[1][-1] - 0.7595435) < 5e-4
+    # Expected values from piecewise-constant matrix exponentials
+    assert abs(res1.expect[0][-1] - 0.1927445) < 1e-4
+    assert abs(res1.expect[1][-1] - 0.7594110) < 1e-4
 
 
-def test_plug_in_array_controls_as_func():
-    """Test _plug_in_array_controls_as_func, specifically that it generates a
-    function that switches between the points in tlist"""
+def test_mesolve_time_dependent_c_ops():
+    """Test that the formats `[L, control]` and `[[L, control]]` for a
+    time-dependent collapse operator are equivalent."""
+    tlist = np.linspace(0, 5, 51)
+    array = np.random.default_rng(seed=1).random(len(tlist))
+    L = sigmam()
+    for control in (array, lambda t, args: args['g'] * np.sin(t)):
+        values = []
+        for c_op in ([L, control], [[L, control]]):
+            obj = krotov.Objective(
+                initial_state=qutip.fock_dm(2, 0),
+                target=None,
+                H=[sigmaz()],
+                c_ops=[c_op],
+            )
+            result = obj.mesolve(
+                tlist,
+                e_ops=[sigmaz()],
+                args={'g': 0.3},
+                options=dict(atol=1e-10, rtol=1e-8),
+            )
+            values.append(result.expect[0][-1])
+        assert abs(values[0] - values[1]) < 1e-10
+        if control is array:
+            # The array value applies between the midpoints of the time grid
+            dt = tlist[1] - tlist[0]
+            weights = np.full(len(tlist), dt)
+            weights[[0, -1]] = dt / 2
+            population = np.exp(-np.sum(weights * array**2))
+            assert abs(values[0] - (2 * population - 1)) < 1e-4
+
+
+# The ODE solver may evaluate a control slightly after the final time
+_TLIST_INTERP = np.linspace(0, 2, 2001)
+
+
+class _CallableControl:
+    def __call__(self, t, E0):
+        return E0 * np.sin(t)
+
+
+@pytest.mark.parametrize(
+    'control',
+    [
+        lambda t, args: args['E0'] * np.sin(t),
+        lambda t, E0: E0 * np.sin(t),
+        np.vectorize(lambda t, args: args['E0'] * np.sin(t)),
+        partial(lambda t, args, k: k * args['E0'] * np.sin(t), k=1.0),
+        partial(lambda t, E0, k: k * E0 * np.sin(t), k=1.0),
+        _CallableControl(),
+        interp1d(_TLIST_INTERP, 0.5 * np.sin(_TLIST_INTERP)),
+        CubicSpline(_TLIST_INTERP, 0.5 * np.sin(_TLIST_INTERP)),
+    ],
+)
+def test_mesolve_dissipative_callables(control):
+    """Test different types of callables in combination with `c_ops`."""
+    H = [sigmaz(), [sigmax(), control]]
+    args = {'E0': 0.5, 'other': 1.0}
+    if not isinstance(control, CubicSpline):
+        # Depending on the version of Python, QuTiP 5 fails for other callables
+        converted = krotov.objectives._plug_in_qutip_coefficients(
+            H, None, args
+        )
+        assert inspect.isfunction(converted[1][1])
+    tlist = np.linspace(0, 1, 101)
+    obj = krotov.Objective(
+        initial_state=qutip.fock_dm(2, 0),
+        target=None,
+        H=H,
+        c_ops=[0.5 * sigmam()],
+    )
+    state = obj.mesolve(tlist, args=args).states[-1]
+    liouvillian = krotov.objectives.liouvillian(H, obj.c_ops)
+    expected = krotov.Objective(
+        initial_state=obj.initial_state, target=None, H=liouvillian
+    ).propagate(tlist, propagator=krotov.propagators.expm, args=args)
+    assert (state - expected.states[-1]).norm() < 1e-4
+
+
+def test_mesolve_coefficient_formats():
+    """Test that `mesolve` supports string coefficients and arbitrary names of
+    parameters."""
+    tlist = np.linspace(0, 5, 51)
+    values = []
+    for control in (
+        lambda t, args: np.sin(args['func'] * t),
+        'sin(func*t)',
+        qutip.coefficient(lambda t, func: np.sin(func * t), args={'func': 1}),
+    ):
+        obj = krotov.Objective(
+            initial_state=qutip.basis(2, 0),
+            target=None,
+            H=[sigmaz(), [sigmax(), control]],
+        )
+        result = obj.mesolve(tlist, e_ops=[sigmaz()], args={'func': 0.7})
+        values.append(result.expect[0][-1])
+    assert np.ptp(values) < 1e-6
+
+
+def test_propagate_result_pickle():
+    """Test that the result of `propagate` with `e_ops` can be pickled."""
+    obj = krotov.Objective(
+        initial_state=qutip.basis(2, 0),
+        target=None,
+        H=[sigmaz(), [sigmax(), np.ones(11)]],
+    )
+    result = obj.propagate(
+        np.linspace(0, 1, 11),
+        propagator=krotov.propagators.expm,
+        e_ops=[sigmaz()],
+    )
+    loaded = pickle.loads(pickle.dumps(result))
+    assert np.all(loaded.expect[0] == result.expect[0])
+
+
+def test_plug_in_qutip_coefficients():
+    """Test that array controls are converted to coefficients that switch
+    between the points in tlist, and that functions `f(t, args)` are converted
+    to the signature required by QuTiP."""
+    rng = np.random.default_rng(seed=1)
     nt = 4
     T = 5.0
-    u1 = np.random.random(nt)
-    u2 = np.random.random(nt)
-    H = ['H0', ['H1', u1], ['H2', u2]]
-    controls = [u1, u2]
-    mapping = [[1], [2]]  # u1  # u2
+    u1 = rng.random(nt)
     tlist = np.linspace(0, T, nt)
-    H_with_funcs = krotov.objectives._plug_in_array_controls_as_func(
-        H, controls, mapping, tlist
+    dt = tlist[1] - tlist[0]
+
+    def u2(t, args):
+        return args['E0'] * t
+
+    def u3(t, E0):
+        return E0 * t
+
+    X = sigmax()
+    H = [X, [X, u1], [X, u2], [X, u3]]
+    H_qutip = krotov.objectives._plug_in_qutip_coefficients(
+        H, tlist, args={'E0': 2.0}
     )
-    assert callable(H_with_funcs[1][1])
-    assert callable(H_with_funcs[2][1])
+    assert H[1][1] is u1  # H is unchanged
+    assert H[2][1] is u2
 
-    u1_func = H_with_funcs[1][1]
-    assert u1_func(T + 0.1, None) == 0
-    assert u1_func(T, None) == u1[-1]
-    assert u1_func(0, None) == u1[0]
-    dt = tlist[1] - tlist[0]
-    assert u1_func(tlist[2] + 0.4 * dt, None) == u1[2]
-    assert u1_func(tlist[2] + 0.6 * dt, None) == u1[3]
+    coeff1 = H_qutip[1][1]
+    assert isinstance(coeff1, qutip.Coefficient)
+    assert coeff1(0) == u1[0]
+    assert coeff1(T) == u1[-1]
+    assert coeff1(tlist[2] + 0.4 * dt) == u1[2]
+    assert coeff1(tlist[2] + 0.6 * dt) == u1[3]
 
-    u2_func = H_with_funcs[2][1]
-    assert u2_func(T + 0.1, None) == 0
-    assert u2_func(T, None) == u2[-1]
-    assert u2_func(0, None) == u2[0]
-    dt = tlist[1] - tlist[0]
-    assert u2_func(tlist[2] + 0.4 * dt, None) == u2[2]
-    assert u2_func(tlist[2] + 0.6 * dt, None) == u2[3]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        coeff2 = qutip.coefficient(H_qutip[2][1], args={'E0': 2.0})
+    assert coeff2(1.5) == 3.0
+
+    assert H_qutip[3][1] is u3
+
+
+def test_mesolve_array_control(transmon_ham_and_states, tlist_control):
+    """Test that an array control is equivalent to the corresponding
+    piecewise-constant function in mesolve."""
+    tlist, control = tlist_control
+    H, psi0, psi1 = transmon_ham_and_states
+    T = tlist[-1]
+    nt = len(tlist)
+
+    def control_func(t, args):
+        return control[min(int(round((nt - 1) * t / T)), nt - 1)]
+
+    H_func = [H[0], [H[1][0], control_func]]
+    H_array = [H[0], [H[1][0], control]]
+    res_func = krotov.Objective(
+        initial_state=psi0, target=psi1, H=H_func
+    ).mesolve(tlist)
+    res_array = krotov.Objective(
+        initial_state=psi0, target=psi1, H=H_array
+    ).mesolve(tlist)
+    overlap = res_func.states[-1].overlap(res_array.states[-1])
+    assert abs(1 - abs(overlap)) < 1e-4
 
 
 def test_gate_objectives_single_qubit_gate():
@@ -761,3 +910,30 @@ def test_recursive_eq_dict():
     with pytest.raises(ValueError):
         d1 == d2
     assert krotov.objectives._recursive_eq(d1, d2)
+
+
+def test_propagate_custom_expect():
+    """Test that `propagate` uses a custom `expect` function, which makes it
+    possible to use states and operators that are not QuTiP objects."""
+    H = [np.diag([0.5, -0.5]), [np.array([[0, 1], [1, 0]]), lambda t: 1.0]]
+    psi0 = np.array([1.0, 0.0], dtype=complex)
+    proj = [np.diag([1.0, 0.0]), np.diag([0.0, 1.0])]
+
+    def expm(H, state, dt, c_ops=None, backwards=False, initialize=False):
+        return scipy.linalg.expm(-1j * dt * (H[0] + H[1][1] * H[1][0])) @ state
+
+    def expect(oper, state):
+        return np.vdot(state, oper @ state).real
+
+    tlist = np.linspace(0, 1, 11)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(krotov.Objective, 'type_checking', False)
+        obj = krotov.Objective(initial_state=psi0, target=None, H=H)
+        result = obj.propagate(
+            tlist, propagator=expm, e_ops=proj, expect=expect
+        )
+        states = obj.propagate(tlist, propagator=expm).states
+    assert len(result.expect) == 2
+    assert len(result.states) == 0
+    populations = np.abs(np.array(states)) ** 2
+    assert np.max(np.abs(np.array(result.expect).T - populations)) < 1e-14

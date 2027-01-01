@@ -6,9 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+* Removed: Support for QuTiP 4. The package now requires QuTiP 5.1 or later. Result files that were written with `Result.dump` under QuTiP 4 cannot be loaded. See the [QuTiP changelog](https://qutip.readthedocs.io/en/stable/changelog.html) for how to adapt your own code to QuTiP 5.
 * Removed: Support for Python 3.7 through 3.10. The minimum supported Python version is now Python 3.11.
-* Changed: The package requires at least `numpy` 1.25, `scipy` 1.11, and `qutip` 4.7.5
+* Removed: `krotov.objectives.FIX_QUTIP_932`. The underlying QuTiP issue is resolved, so that code setting this variable can simply be deleted.
+* Changed: The package requires at least `numpy` 1.26 and `scipy` 1.12
+* Changed: `Objective.mesolve` converts array controls to a piecewise-constant QuTiP `Coefficient` on all platforms. The `options` keyword argument must now be a dict, as for `qutip.mesolve`
+* Changed: `Objective.propagate` returns a QuTiP 5 `Result` object
 * Changed: The documentation is now written in Markdown, and the page names no longer start with a number
+* Added: Support for Python 3.13, 3.14, and 3.15
+* Added: Control functions can have the signature `f(t, E0, ...)` recommended by QuTiP 5, in addition to `f(t, args)`
+* Fixed: `Objective.mesolve` ignored the `c_ops` argument on Windows and macOS
 
 ## [v1.3.0] - 2024-06-03
 
