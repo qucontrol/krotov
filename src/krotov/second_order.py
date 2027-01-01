@@ -1,7 +1,7 @@
 """Support functions for the second-order update equation"""
+
 from abc import ABC, abstractmethod
 from typing import Optional
-
 
 __all__ = ['Sigma', 'numerical_estimate_A']
 

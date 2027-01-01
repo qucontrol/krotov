@@ -1,13 +1,15 @@
 """Tests of krotov.parallelization."""
+
 import io
 from functools import partial
 
-import krotov
 import numpy as np
 import pytest
 import qutip
 import scipy
 import transmon_xgate_system_mod
+
+import krotov
 
 
 def _func_global(x, power, *, use_sqrt=False):

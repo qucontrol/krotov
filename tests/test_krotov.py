@@ -6,12 +6,12 @@ import os
 from copy import deepcopy
 from shutil import copyfile
 
-from pkg_resources import parse_version
-
-import krotov
 import numpy as np
 import pytest
 import qutip
+from pkg_resources import parse_version
+
+import krotov
 
 
 def test_valid_version():
@@ -191,7 +191,7 @@ def test_zero_iterations(iter_stop, simple_state_to_state_system):
     assert len(result.guess_controls) == len(result.optimized_controls)
     assert len(result.guess_controls[0]) == len(result.tlist)
     assert len(result.optimized_controls[0]) == len(result.tlist)
-    for (c1, c2) in zip(result.guess_controls, result.optimized_controls):
+    for c1, c2 in zip(result.guess_controls, result.optimized_controls):
         assert np.all(c1 == c2)
     for pulses_for_iteration in result.all_pulses:
         for pulse in pulses_for_iteration:

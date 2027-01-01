@@ -62,6 +62,7 @@ general, any stateful `propagator` should be an instance of
 
 .. _Cython: https://cython.org
 """
+
 from abc import ABC, abstractmethod
 
 import numpy as np
@@ -71,7 +72,6 @@ import threadpoolctl
 from qutip.cy.spconvert import dense2D_to_fastcsr_fmode
 from qutip.cy.spmatfuncs import spmvpy_csr
 from qutip.superoperator import mat2vec, vec2mat
-
 
 __all__ = ['expm', 'Propagator', 'DensityMatrixODEPropagator']
 
@@ -283,7 +283,7 @@ class DensityMatrixODEPropagator(Propagator):
         if not (c_ops is None or len(c_ops) == 0):
             # in principle, we could convert c_ops to a Lindbladian, here
             raise NotImplementedError("c_ops not implemented")
-        for (i, spec) in enumerate(L):
+        for i, spec in enumerate(L):
             if isinstance(spec, qutip.Qobj):
                 l_op = spec
                 l_coeff = 1

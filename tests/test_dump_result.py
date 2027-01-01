@@ -1,9 +1,11 @@
 """Test the dump_result convergence routine"""
+
 import copy
 import os
 
-import krotov
 import pytest
+
+import krotov
 
 
 def incl_range(a, b, step=1):

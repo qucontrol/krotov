@@ -1,15 +1,17 @@
 """Test for modify_params_after_iter/info_hook"""
+
 import contextlib
 import io
 import os
 from pathlib import Path
 
-import krotov
 import numpy as np
 import pytest
-from krotov.info_hooks import print_table
 from test_krotov import simple_state_to_state_system
 from test_objectives import transmon_ham_and_states
+
+import krotov
+from krotov.info_hooks import print_table
 
 
 def test_infohook_chaining(transmon_ham_and_states):
@@ -162,7 +164,7 @@ def test_print_table_custom_format(request, simple_state_to_state_system):
     expected_log = (testdir / 'custom_format_out.txt').read_text(
         encoding='utf8'
     )
-    for (ln, ln_e) in zip(log.splitlines(), expected_log.splitlines()):
+    for ln, ln_e in zip(log.splitlines(), expected_log.splitlines()):
         # we have to remove the secs in the last column (not stable)
         assert ln[:-2] == ln_e[:-2]
 
@@ -205,6 +207,6 @@ def test_print_table_custom_header(request, simple_state_to_state_system):
     expected_log = (testdir / 'custom_header_out.txt').read_text(
         encoding='utf8'
     )
-    for (ln, ln_e) in zip(log.splitlines(), expected_log.splitlines()):
+    for ln, ln_e in zip(log.splitlines(), expected_log.splitlines()):
         # we have to remove the secs in the last column (not stable)
         assert ln[:-2] == ln_e[:-2]

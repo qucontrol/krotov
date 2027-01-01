@@ -7,6 +7,7 @@ optimization functional (:mod:`krotov.functionals`). For the same physical
 objective, there are usually several different functionals whose minimization
 achieve that objective.
 """
+
 import copy
 import itertools
 import sys
@@ -26,7 +27,6 @@ from .conversions import (
     extract_controls_mapping,
     plug_in_pulse_values,
 )
-
 
 __all__ = [
     'Objective',
@@ -401,7 +401,7 @@ class Objective:
         if len(e_ops) == 0:
             result.states.append(state)
         else:
-            for (i, oper) in enumerate(e_ops):
+            for i, oper in enumerate(e_ops):
                 result.expect[i].append(expect(oper, state))
         controls = extract_controls([self])
         pulses_mapping = extract_controls_mapping([self], controls)
@@ -427,7 +427,7 @@ class Objective:
             if len(e_ops) == 0:
                 result.states.append(state)
             else:
-                for (i, oper) in enumerate(e_ops):
+                for i, oper in enumerate(e_ops):
                     result.expect[i].append(expect(oper, state))
         result.expect = [np.array(a) for a in result.expect]
         return result
@@ -647,7 +647,7 @@ def _plug_in_array_controls_as_func(H, controls, mapping, tlist):
     H = _nested_list_shallow_copy(H)
     T = tlist[-1]
     nt = len(tlist)
-    for (control, control_mapping) in zip(controls, mapping):
+    for control, control_mapping in zip(controls, mapping):
         if isinstance(control, np.ndarray):
             for i in control_mapping:
                 # Use the same formula that QuTiP normally passes to Cython for
@@ -960,8 +960,8 @@ def gate_objectives(
     # complexity (and make the repr of an Objective look nicer) by identifying
     # this and setting the mapped_basis_states to the identical objects as the
     # original basis_states
-    for (i, state) in enumerate(mapped_basis_states):
-        for (j, basis_state) in enumerate(basis_states):
+    for i, state in enumerate(mapped_basis_states):
+        for j, basis_state in enumerate(basis_states):
             if state == basis_state:
                 mapped_basis_states[i] = basis_state
     if liouville_states_set is None:
@@ -1022,7 +1022,7 @@ def gate_objectives(
         if normalize_weights:
             N = len(objectives)
             weights = N * np.array(weights) / np.sum(weights)
-        for (i, weight) in _reversed_enumerate(weights):
+        for i, weight in _reversed_enumerate(weights):
             weight = float(weight)
             if weight < 0:
                 raise ValueError("weights must be greater than zero")

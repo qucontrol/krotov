@@ -196,14 +196,13 @@ ignore_roles = ["cite"]
 [tool.isort]
 known_first_party = ["krotov"]
 force_single_line = false
-lines_after_imports = 2
+lines_after_imports = -1
 line_length = 79
 use_parentheses = true
 multi_line_output = 3
 include_trailing_comma = true
-skip = ["src/krotov/__init__.py"]
+skip_glob = ["src/*/__init__.py"]
 
 [tool.black]
 line-length = 79
 skip-string-normalization = true
-target-version = ["py310"]

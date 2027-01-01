@@ -1,4 +1,5 @@
 """Tests for krotov.Objective in isolation"""
+
 import copy
 import copyreg
 import io
@@ -7,13 +8,13 @@ import pickle
 from collections import OrderedDict
 from itertools import product
 
-import krotov
 import numpy as np
 import pytest
 import qutip
 import scipy
 from qutip import identity, ket, sigmam, sigmap, sigmax, sigmay, sigmaz, tensor
 
+import krotov
 
 try:
     import qutip.qip.gates as qutip_gates
@@ -337,7 +338,7 @@ def test_ensemble_objectives(transmon_ham_and_states):
         krotov.Objective(initial_state=psi0, target=psi1, H=H),
         krotov.Objective(initial_state=psi1, target=psi0, H=H),
     ]
-    (H0, (H1, eps)) = H
+    H0, (H1, eps) = H
     Hs = [[H0, [mu * H1, eps]] for mu in [0.95, 0.99, 1.01, 1.05]]
     ensemble_objectives = krotov.ensemble_objectives(objectives, Hs)
     assert len(ensemble_objectives) == 10
@@ -349,7 +350,7 @@ def test_ensemble_objectives(transmon_ham_and_states):
 
 def test_gate_objectives_pe():
     """Test gate objectives for a PE optimization"""
-    from qutip import ket, tensor, sigmaz, sigmax, identity
+    from qutip import identity, ket, sigmax, sigmaz, tensor
     from weylchamber import bell_basis
 
     basis = [ket(n) for n in [(0, 0), (0, 1), (1, 0), (1, 1)]]
@@ -533,10 +534,10 @@ def test_gate_objectives_16states(two_qubit_liouvillian):
 
     target_states = [CNOT * rho * CNOT.dag() for rho in initial_states]
 
-    for (i, obj) in enumerate(objectives):
+    for i, obj in enumerate(objectives):
         assert (obj.initial_state - initial_states[i]).norm('max') < 1e-14
 
-    for (i, obj) in enumerate(objectives):
+    for i, obj in enumerate(objectives):
         assert (obj.target - target_states[i]).norm('max') < 1e-14
 
 
@@ -703,9 +704,9 @@ def test_objective_pickle(objective_with_c_ops):
     with io.BytesIO() as buffer:
         pickler = pickle.Pickler(buffer)
         pickler.dispatch_table = copyreg.dispatch_table.copy()
-        pickler.dispatch_table[
-            krotov.objectives.Objective
-        ] = krotov.objectives._Objective_reduce
+        pickler.dispatch_table[krotov.objectives.Objective] = (
+            krotov.objectives._Objective_reduce
+        )
         pickler.dump(obj1)
         buffer.seek(0)
         obj2 = pickle.load(buffer)
@@ -732,9 +733,9 @@ def test_objective_pickle(objective_with_c_ops):
     with io.BytesIO() as buffer:
         pickler = pickle.Pickler(buffer)
         pickler.dispatch_table = copyreg.dispatch_table.copy()
-        pickler.dispatch_table[
-            krotov.objectives.Objective
-        ] = krotov.objectives._Objective_reduce
+        pickler.dispatch_table[krotov.objectives.Objective] = (
+            krotov.objectives._Objective_reduce
+        )
         pickler.dump(obj2)
         buffer.seek(0)
         obj3 = pickle.load(buffer)
