@@ -1,53 +1,49 @@
 name: Docs
 
-on:
-  push:
-    branches:
-      - master
-      - dev
-      - 'release-*'
-    tags:
-      - '*'
-  pull_request:
-    branches:
-      - master
+on: [push]
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
 
   build_docs:
     name: Build Sphinx docs
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
-        name: Install Python 3.12
-        with:
-          python-version: 3.12
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.0.1
 
-      - name: Install zip-files
-        run: pip install zip-files
-
-      - name: Install apt packages
-        run: sudo apt-get install graphviz imagemagick pandoc
-
-      - name: Install Hatch
-        uses: pypa/hatch@install
-        with:
-          version: 1.11.1
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
 
       - name: Generate HTML Documentation
-        run: hatch run docs:build
+        run: make docs
 
       - name: Get the version
         id: get_version
-        run: echo ::set-output name=VERSION::$(python -c 'print([line.split("=")[-1].strip()[1:-1] for line in open("./src/krotov/__init__.py", encoding="utf8").readlines() if line.startswith("__version__")][0], end="")')
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          version = "unknown"
+          with (Path("pyproject.toml")).open(encoding='utf8') as in_fh:
+              for line in in_fh:
+                  if line.startswith('version'):
+                      version = line.split('=')[1].strip()[1:-1]
+                      break
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out_fh:
+              out_fh.write("version=%s\n" % version)
 
       - name: Zip the HTML documentation
-        run: zip-folder --debug --auto-root --outfile "krotov-docs-${{ steps.get_version.outputs.VERSION }}.zip" docs/_build/html
+        run: uvx --from zip-files zip-folder --debug --auto-root --outfile "krotov-docs-${{ steps.get_version.outputs.version }}.zip" docs/_build/html
 
-      - uses: actions/upload-artifact@v4
+
+      - uses: actions/upload-artifact@v7
         name: Upload documentation artifacts
         with:
           name: krotov-docs
@@ -55,22 +51,20 @@ jobs:
           # double-zip file. Hence README.md
           path: |
             README.md
-            ./krotov-docs-${{ steps.get_version.outputs.VERSION }}.*
+            ./krotov-docs-${{ steps.get_version.outputs.version }}.*
+
 
   deploy_gh_pages:
     name: Deploy documentation to gh-pages
     if: always() && needs.build_docs.result == 'success' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/'))
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     needs: [build_docs]
+    permissions:
+      contents: write
     steps:
 
-      - uses: actions/setup-python@v5
-        name: Install Python 3.12
-        with:
-          python-version: 3.12
-
-      - name: Install deploy requirements
-        run: pip install docs-versions-menu
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.0.1
 
       - name: Get branch name
         shell: bash
@@ -79,13 +73,13 @@ jobs:
           echo "BRANCH_NAME=$(echo ${GITHUB_REF##*/} | tr / -)" >> $GITHUB_ENV
           cat $GITHUB_ENV
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Check out gh-pages branch (full history)
         with:
           ref: gh-pages
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         name: Download krotov-docs artifact
         with:
           name: krotov-docs
@@ -101,25 +95,58 @@ jobs:
       - name: Rsync html documentation into place
         run: rsync -av --delete _krotov_docs/_unzip/${{ env.BRANCH_NAME }}/ ./${{ env.BRANCH_NAME }}/
 
-      - name: Set download links
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          echo "[html]: https://github.com/qucontrol/krotov/releases/download/${{ env.BRANCH_NAME }}/krotov-${{ env.BRANCH_NAME }}.zip" >> ./${{ env.BRANCH_NAME }}/_downloads
-
       - name: Remove artifact files
         shell: bash
         run: rm -rf _krotov_docs
 
       - name: Run docs-versions-menu
-        run: docs-versions-menu
+        run: uvx docs-versions-menu
+
+      - name: Write root-level redirect stubs
+        # Pages exist only inside per-version folders, but the README
+        # (rendered on GitHub and PyPI) deep-links to version-less URLs
+        # like https://qucontrol.github.io/krotov/howto.html. For
+        # every page of the default (latest release) version, write a
+        # root-level stub that redirects there. Pages that only exist in
+        # the development version redirect to that. The JavaScript redirect
+        # preserves URL fragments (#section anchors), which a plain
+        # meta refresh would drop.
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+
+          STUB = """<!DOCTYPE html>
+          <html>
+            <head>
+              <script>location.replace("{target}" + location.hash);</script>
+              <meta http-equiv="Refresh" content="0; url={target}" />
+            </head>
+            <body>
+              <p>Go to the <a href="{target}">default documentation</a>.</p>
+            </body>
+          </html>
+          """
+
+          versions = json.loads(Path("versions.json").read_text())
+          default = versions.get("latest") or versions["default-branch"]
+          for stub in Path(".").glob("*.html"):
+              if stub.name not in ("index.html", "404.html"):
+                  stub.unlink()  # clean up stubs for removed pages
+          for folder in ["master", default]:  # later folders take precedence
+              for page in sorted(Path(folder).glob("*.html")):
+                  if page.name == "index.html":
+                      continue  # written by docs-versions-menu
+                  target = f"{folder}/{page.name}"
+                  Path(page.name).write_text(STUB.format(target=target))
+                  print(f"{page.name} -> {target}")
 
       - name: Get the previous commit message
         id: get_previous_commit
         run: |
           git log --format=%B -n 1 | tee .git/_github_actions_commit_msg
-          echo ::set-output name=log::$(cat .git/_github_actions_commit_msg)
-          echo ::set-output name=lastline::$(cat .git/_github_actions_commit_msg | grep -v '^$' | tail -n1)
-          echo ::set-output name=author::$(git log --format=%an -n 1)
+          echo "lastline=$(cat .git/_github_actions_commit_msg | grep -v '^$' | tail -n1)" >> $GITHUB_OUTPUT
+          echo "author=$(git log --format=%an -n 1)" >> $GITHUB_OUTPUT
 
       - name: Set git configuration
         shell: bash

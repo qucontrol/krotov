@@ -1,5 +1,3 @@
-tox.ini
-
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -71,6 +69,7 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+docs/sources/apidocs/
 
 # PyBuilder
 target/
@@ -101,6 +100,7 @@ celerybeat-schedule
 # Environments
 .env
 .venv
+uv.lock
 env/
 venv/
 ENV/
@@ -130,10 +130,3 @@ dmypy.json
 
 # ctags
 tags
-
-# Latex
-.aux
-
-# Extra
-/docs/_README.rst
-

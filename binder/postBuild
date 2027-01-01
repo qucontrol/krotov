@@ -1,0 +1,5 @@
+#!/bin/bash
+# Install the package from the checked-out revision, with everything the
+# example notebooks import.
+set -e
+python -m pip install --no-cache-dir . loky matplotlib watermark "weylchamber>=0.5,<0.6"

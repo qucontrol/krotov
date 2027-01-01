@@ -9,7 +9,7 @@ from shutil import copyfile
 import numpy as np
 import pytest
 import qutip
-from pkg_resources import parse_version
+from packaging.version import parse as parse_version
 
 import krotov
 

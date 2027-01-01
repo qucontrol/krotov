@@ -1,20 +1,22 @@
-"""The main function exposed here is :func:`.optimize_pulses`.
+"""The main function exposed here is {func}`.optimize_pulses`.
 
-This acts on a list of :class:`.Objective` instances, which may either be
-constructed manually, or through the helper functions :func:`.gate_objectives`
-and :func:`.ensemble_objectives`.
+This acts on a list of {class}`.Objective` instances, which may either be
+constructed manually, or through the helper functions {func}`.gate_objectives`
+and {func}`.ensemble_objectives`.
 
 The submodules contain various auxiliary functions for constructing arguments
-for :func:`.optimize_pulses`, for common use cases. This includes
-functions for constructing control fields (guess pulses), optimization
-functionals, convergence checks, analysis tools, and propagators, as well as
-more technical routines for parallelization, low-level data conversion, and
-estimators for second-order updates.
+for {func}`.optimize_pulses`, for common use cases. This includes functions for
+constructing control fields (guess pulses), optimization functionals,
+convergence checks, analysis tools, and propagators, as well as more technical
+routines for parallelization, low-level data conversion, and estimators for
+second-order updates.
 """
 
 # fmt: off
 
-__version__ = '1.3.0+dev'
+from importlib.metadata import version as _version
+
+__version__ = _version('krotov')
 
 __arxiv__ = '1902.11284'
 
@@ -57,10 +59,26 @@ from .optimize import optimize_pulses
 from .result import Result
 
 
+# All members whose name does not start with an underscore must be listed
+# either in __all__ or in __private__
 __all__ = [
     'Objective',
     'Result',
     'ensemble_objectives',
     'gate_objectives',
     'optimize_pulses',
+]
+__private__ = [  # submodules
+    'convergence',
+    'conversions',
+    'functionals',
+    'info_hooks',
+    'mu',
+    'objectives',
+    'optimize',
+    'parallelization',
+    'propagators',
+    'result',
+    'second_order',
+    'shapes',
 ]

@@ -1,100 +1,96 @@
-r"""Support routines for running the optimization in parallel across the
-objectives.
+r"""Support routines for running the optimization in parallel.
 
-The time-propagation that is the main numerical effort in an optimization with
+The time propagation that is the main numerical effort in an optimization with
 Krotov's method can naturally be performed in parallel for the different
-objectives. There are three time-propagations that happen inside
-:func:`.optimize_pulses`:
+objectives. There are three time propagations that happen inside
+{func}`.optimize_pulses`:
 
-1. A forward propagation of the :attr:`~.Objective.initial_state` of each
+1. A forward propagation of the {attr}`.Objective.initial_state` of each
    objective under the initial guess pulse.
 
 2. A backward propagation of the states $\ket{\chi_k}$ constructed by the
-   `chi_constructor` routine that is passed to :func:`.optimize_pulses`, where
+   `chi_constructor` routine that is passed to {func}`.optimize_pulses`, where
    the number of states is the same as the number of objectives.
 
-3. A forward propagation of the :attr:`~.Objective.initial_state` of each
-   objective under the optimized pulse in each iteration. This can only
-   be parallelized *per time step*, as the propagated states from each time
-   step collectively determine the pulse update for the next time step, which
-   is then used for the next propagation step. (In this sense Krotov's method
-   is "sequential")
+3. A forward propagation of the {attr}`.Objective.initial_state` of each
+   objective under the optimized pulse in each iteration. This can only be
+   parallelized *per time step*, as the propagated states from each time step
+   collectively determine the pulse update for the next time step, which is
+   then used for the next propagation step. (In this sense, Krotov's method is
+   "sequential".)
 
-
-The :func:`.optimize_pulses` routine has a parameter `parallel_map` that can
+The {func}`.optimize_pulses` routine has a parameter `parallel_map` that can
 receive a tuple of three "map" functions to enable parallelization,
-corresponding to the three propagation listed above. If not given,
-:func:`qutip.parallel.serial_map` is used for all three propagations, running
+corresponding to the three propagations listed above. If not given,
+{func}`qutip.parallel.serial_map` is used for all three propagations, running
 in serial. Any alternative "map" must have the same interface as
-:func:`qutip.parallel.serial_map`.
+{func}`qutip.parallel.serial_map`.
 
-It would be natural to assume that :func:`qutip.parallel.parallel_map`
-respectively the slightly improved :func:`parallel_map` provided in this module
-would be a good choice for parallel execution, using multiple CPUs on the same
-machine.  However, this function is only a good choice for the propagation (1)
-and (2): these run in parallel over the entire time grid without any
-communication, and thus minimal overhead.  However, this is not true for the
-propagation (3), which must synchronize after each time step. In that case, the
-"naive" use of :func:`qutip.parallel.parallel_map` results in a communication
-overhead that completely dominates the propagation, and actually makes the
-optimization slower (potentially by more than an order of magnitude).
+It would be natural to assume that {func}`qutip.parallel.parallel_map`,
+respectively the slightly improved {func}`.parallel_map` provided in this
+module, would be a good choice for parallel execution, using multiple CPUs on
+the same machine. However, this function is only a good choice for the
+propagations (1) and (2): these run in parallel over the entire time grid
+without any communication, and thus with minimal overhead. This is not true for
+the propagation (3), which must synchronize after each time step. In that case,
+the "naive" use of {func}`qutip.parallel.parallel_map` results in a
+communication overhead that completely dominates the propagation, and actually
+makes the optimization slower (potentially by more than an order of magnitude).
 
-The function :func:`parallel_map_fw_prop_step` provided in this module is an
+The function {func}`.parallel_map_fw_prop_step` provided in this module is an
 appropriate alternative implementation that uses long-running processes,
 internal caching, and minimal inter-process communication to eliminate the
 communication overhead as much as possible. However, the internal caching is
-valid only under the assumption that the `propagate` function does not have
+valid only under the assumption that the `propagator` function does not have
 side effects.
 
 In general,
 
-.. code-block:: python
-
-    parallel_map=(
-        krotov.parallelization.parallel_map,
-        krotov.parallelization.parallel_map,
-        krotov.parallelization.parallel_map_fw_prop_step,
-    )
+```python
+parallel_map=(
+    krotov.parallelization.parallel_map,
+    krotov.parallelization.parallel_map,
+    krotov.parallelization.parallel_map_fw_prop_step,
+)
+```
 
 is a decent choice for enabling parallelization for a typical multi-objective
-optimization (but don't expect wonders: general pure-python parallelization is
-an unsolved problem.)
+optimization (but don't expect wonders: general pure-Python parallelization is
+an unsolved problem).
 
 You may implement your own "map" functions to exploit parallelization paradigms
-other than Python's built-in :mod:`multiprocessing`, provided here. This
-includes distributed propagation, e.g. through ipyparallel_ clusters. To write
+other than Python's built-in {mod}`multiprocessing`, provided here. This
+includes distributed propagation, e.g., through
+[ipyparallel](https://ipyparallel.readthedocs.io/en/latest/) clusters. To write
 your own `parallel_map` functions, review the source code of
-:func:`.optimize_pulses` in detail.
+{func}`.optimize_pulses` in detail.
 
 In most cases, it will be difficult to obtain a linear speedup from
-parallelization: even with carefully tuned manual interprocess communication,
+parallelization: even with carefully tuned manual inter-process communication,
 the communication overhead can be substantial. For best results, it would be
 necessary to use `parallel_map` functions implemented in Cython, where the GIL
 can be released and the entire propagation (and storage of propagated states)
-can be done in shared-memory with no overhead.
+can be done in shared memory with no overhead.
 
 Also note that the overhead of multi-process parallelization is
-platform-dependent. On Linux, subprocesses are "forked" which causes them to
+platform-dependent. On Linux, subprocesses are "forked", which causes them to
 inherit the current state of the parent process without any explicit (and
 expensive) inter-process communication (IPC). On other platforms, most notably
-Windows and the combination of macOS with Python 3.8, subprocesses are
-"spawned" instead of "forked": The subprocesses start from a clean slate, and
-all objects must be transfered from the parent process via IPC. This is very
-slow, and you should not expect to be able to achieve any speedup from
-parallelization on such platforms.
+Windows and macOS, subprocesses are "spawned" instead of "forked": The
+subprocesses start from a clean slate, and all objects must be transferred from
+the parent process via IPC. This is very slow, and you should not expect to be
+able to achieve any speedup from parallelization on such platforms.
 
 Another caveat on platforms using "spawn" is that certain objects by default
-cannot be transferred via IPC, due to limitations of the :mod:`pickle`
-protocol. This affects :ref:`lambda` and functions defined in
-Jupyter notebooks, in particular. The third-party :mod:`loky` library provides
-an alternative implementation for multi-processes parallelization that does not
-have these restrictions, but causes even more overhead.
+cannot be transferred via IPC, due to limitations of the {mod}`pickle`
+protocol. This affects {ref}`lambda` and functions defined in Jupyter
+notebooks, in particular. The third-party {mod}`loky` library provides an
+alternative implementation for multi-process parallelization that does not have
+these restrictions, but causes even more overhead.
 
-You may attempt to use the various options to :func:`set_parallelization` in
+You may attempt to use the various options to {func}`.set_parallelization` in
 order to find a combination of settings that minimizes the runtime in your
 particular environment.
-
-.. _ipyparallel: https://ipyparallel.readthedocs.io/en/latest/
 """
 
 import contextlib
@@ -123,40 +119,40 @@ except ImportError:
     _HAS_LOKY = False
 
 USE_LOKY = False
-"""Whether to use :mod:`loky` instead of :mod:`multiprocessing`.
+"""Whether to use {mod}`loky` instead of {mod}`multiprocessing`.
 
-Set by :func:`set_parallelization`.
+Set by {func}`.set_parallelization`.
 """
 
 USE_THREADPOOL_LIMITS = True
 """Whether to limit the number of low-level BLAS/OpenMP threads.
 
 When using multi-process parallelization, *nested parallelization* must be
-avoided. That is, low-level numerical routines e.g. in :mod:`numpy` should not
-be allowed to use multiple threads. This would lead to over-subscribing CPUs
-and can slow down the entire program by orders of magnitude.
+avoided. That is, low-level numerical routines, e.g., in {mod}`numpy`, should
+not be allowed to use multiple threads. This would lead to over-subscribing
+CPUs and can slow down the entire program by orders of magnitude.
 
-If True, threadpoolctl_ will be used internally to attempt to eliminate any
-nested threads.
+If `True`, [threadpoolctl](https://github.com/joblib/threadpoolctl) will be
+used internally to attempt to eliminate any nested threads.
 
-Set by :func:`set_parallelization`.
+Set by {func}`.set_parallelization`.
 
-.. note::
+:::{note}
+Alternatively (or in addition), you may want to consider setting the following
+environment variables in your shell:
 
-    Alternatively (or in addition), you may want to consider setting the
-    following environment variables in your shell:
-
-    .. code-block:: shell
-
-        export MKL_NUM_THREADS=1
-        export NUMEXPR_NUM_THREADS=1
-        export OMP_NUM_THREADS=1
-
-.. _threadpoolctl: https://github.com/joblib/threadpoolctl
+```shell
+export MKL_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+```
+:::
 """
 
 
 __all__ = [
+    'USE_LOKY',
+    'USE_THREADPOOL_LIMITS',
     'set_parallelization',
     'parallel_map',
     'serial_map',
@@ -168,7 +164,7 @@ __all__ = [
 
 @contextlib.contextmanager
 def _no_threadpool_limits(*args, **kwargs):  # pragma: nocover
-    """No-op replacement for :func:`threadpool_limits`."""
+    """No-op replacement for `threadpool_limits`."""
     # this is just an empty context manager that does nothing.
     yield None
 
@@ -181,36 +177,42 @@ def set_parallelization(
 ):  # pragma: nocover
     """Configure multi-process parallelization.
 
-    Args:
-        use_loky (bool): Value for :obj:`USE_LOKY`.
-        start_method (None or str): One of 'fork', 'spawn', and 'forkserver',
-            see :func:`multiprocessing.set_start_method`. If ``use_loky=True``,
-            also 'loky' and 'loky_int_main', see :mod:`loky`. If None, a
-            platform and version-dependent default will be chosen automatically
-            (e.g., 'fork' on Linux, 'spawn' on Windows, 'loky' if
-            ``use_loky=True``)
-        loky_pickler (None or str): Serialization module to use for
-            :mod:`loky`. One of 'cloudpickle', 'pickle'. This forces the
-            serialization for *all* objects. The default value None chooses the
-            serialization automatically depending of the type of object. Using
-            'cloudpickle' is signficiantly slower than 'pickle' (but 'pickle'
-            cannot serialize all objects, such as lambda functions or functions
-            defined in a Jupyter notebook).
-        use_threadpool_limits (bool): Value for :obj:`USE_THREADPOOL_LIMITS`.
+    Arguments:
+
+    - `use_loky` (`bool`): Value for {data}`.USE_LOKY`
+    - `start_method` (`None` or `str`): One of `'fork'`, `'spawn'`, and
+      `'forkserver'`, see {func}`multiprocessing.set_start_method`. If
+      `use_loky=True`, also `'loky'` and `'loky_int_main'`, see {mod}`loky`. If
+      `None`, a platform and version-dependent default will be chosen
+      automatically (e.g., `'fork'` on Linux, `'spawn'` on Windows and macOS,
+      `'loky'` if `use_loky=True`).
+    - `loky_pickler` (`None` or `str`): Serialization module to use for
+      {mod}`loky`. One of `'cloudpickle'`, `'pickle'`. This forces the
+      serialization for *all* objects. The default value `None` chooses the
+      serialization automatically depending on the type of object. Using
+      `'cloudpickle'` is significantly slower than `'pickle'` (but `'pickle'`
+      cannot serialize all objects, such as lambda functions or functions
+      defined in a Jupyter notebook).
+    - `use_threadpool_limits` (`bool`): Value for
+      {data}`.USE_THREADPOOL_LIMITS`
 
     Raises:
-        ImportError: if ``use_loky=True`` but :mod:`loky` is not installed.
 
-    Note:
-        When working in Jupyter notebooks on systems that use the 'spawn'
-        `start_method` (Windows, or macOS with Python >= 3.8), you may have to
-        use :mod:`loky` (``use_loky=True``). This will incur a signficiant
-        increase in multi-processing overhead. Use Linux if you can.
+    - `ImportError`: If `use_loky=True` but {mod}`loky` is not installed
+    - `ValueError`: If `start_method` is not one of the supported values
 
-    Warning:
-        This function should only be called once per script/notebook, at its
-        very beginning. The :obj:`USE_LOKY` and :obj:`USE_THREADPOOL_LIMITS`
-        variables may be set at any time.
+    :::{note}
+    When working in Jupyter notebooks on systems that use the `'spawn'`
+    `start_method` (Windows or macOS), you may have to use {mod}`loky`
+    (`use_loky=True`). This will incur a significant increase in
+    multi-processing overhead. Use Linux if you can.
+    :::
+
+    :::{warning}
+    This function should only be called once per script/notebook, at its very
+    beginning. The {data}`.USE_LOKY` and {data}`.USE_THREADPOOL_LIMITS`
+    variables may be set at any time.
+    :::
     """
     global USE_LOKY
     start_methods = ['fork', 'spawn', 'forkserver']
@@ -241,10 +243,10 @@ def parallel_map(
     """Map function `task` onto `values`, in parallel.
 
     This function's interface is identical to
-    :func:`qutip.parallel.parallel_map` as of QuTiP 4.5.0, but has the option
-    of using :mod:`loky` as a backend (see :func:`set_parallelization`). It
+    {func}`qutip.parallel.parallel_map` as of QuTiP 4.5.0, but has the option
+    of using {mod}`loky` as a backend (see {func}`.set_parallelization`). It
     also eliminates internal threads, according to
-    :obj:`USE_THREADPOOL_LIMITS`.
+    {data}`.USE_THREADPOOL_LIMITS`.
     """
     # TODO: if QuTiP's parallel_map catches up, we can remove this function,
     # and put QuTiP's parallel_map into __all__ to maintain krotov's interface.
@@ -300,10 +302,10 @@ def parallel_map(
 
 
 def _process_threadpool_limits_initializier():
-    """Initializer for settings threadpool limits.
+    """Initializer for setting threadpool limits.
 
-    This is an initializer for :mod:`loky` Executors that deactivates threads
-    in the spawned sub-processes.
+    This is an initializer for `loky` Executors that deactivates threads in the
+    spawned sub-processes.
     """
     import numpy  # required for loky's autodetection
     from threadpoolctl import threadpool_limits
@@ -314,14 +316,15 @@ def _process_threadpool_limits_initializier():
 class Consumer(multiprocessing.Process):
     """A process-based task consumer.
 
-    This is for internal use in :func:`parallel_map_fw_prop_step`.
+    This is for internal use in {func}`.parallel_map_fw_prop_step`.
 
-    Args:
-        task_queue (multiprocessing.JoinableQueue): A queue from which to read
-            tasks.
-        result_queue (multiprocessing.Queue): A queue where to put the results
-            of a task
-        data: cached (in-process) data that will be passed to each task
+    Arguments:
+
+    - `task_queue` (`multiprocessing.JoinableQueue`): A queue from which to
+      read tasks
+    - `result_queue` (`multiprocessing.Queue`): A queue where to put the
+      results of a task
+    - `data`: Cached (in-process) data that will be passed to each task
     """
 
     def __init__(self, task_queue, result_queue, data):
@@ -334,9 +337,9 @@ class Consumer(multiprocessing.Process):
         """Execute all tasks on the `task_queue`.
 
         Each task must be a callable that takes `data` as its only argument.
-        The return value of the task will be put on the `result_queue`. A None
-        value on the `task_queue` acts as a "poison pill", causing the
-        :class:`Consumer` process to shut down.
+        The return value of the task will be put on the `result_queue`. A
+        `None` value on the `task_queue` acts as a "poison pill", causing the
+        {class}`.Consumer` process to shut down.
         """
         _threadpool_limits = _no_threadpool_limits
         if USE_THREADPOOL_LIMITS:
@@ -357,27 +360,27 @@ class Consumer(multiprocessing.Process):
 class FwPropStepTask:
     """A task that performs a single forward-propagation step.
 
-    The task object is a callable, receiving the single tuple of the same
-    form as `task_args` in :func:`parallel_map_fw_prop_step` as input. This
-    `data` is internally cached by the :class:`Consumer` that will execute
-    the task.
+    The task object is a callable, receiving a single tuple of the same form as
+    `task_args` in {func}`.parallel_map_fw_prop_step` as input. This `data` is
+    internally cached by the {class}`.Consumer` that will execute the task.
 
-    This is for internal use in :func:`parallel_map_fw_prop_step`.
+    This is for internal use in {func}`.parallel_map_fw_prop_step`.
 
-    Args:
-        i_state (int): The index of the state to propagation. That is, the
-            index of the objective from whose :attr:`~.Objective.initial_state`
-            the propagation started
-        pulse_vals (list[float]): the values of the pulses at `time_index` to
-            use.
-        time_index (int): the index of the interval on the time grid covered by
-            the propagation step
+    Arguments:
+
+    - `i_state` (`int`): The index of the state to propagate. That is, the
+      index of the objective from whose {attr}`.Objective.initial_state` the
+      propagation started.
+    - `pulse_vals` (`list` of `float`): The values of the pulses at
+      `time_index` to use
+    - `time_index` (`int`): The index of the interval on the time grid covered
+      by the propagation step
 
     The passed arguments update the internal state (`data`) of the
-    :class:`Consumer` executing the task; they are the minimal information that
-    must be passed via inter-process communication to enable the forward
-    propagation (assuming `propagate` in :func:`.optimize_pulses` has no
-    side-effects)
+    {class}`.Consumer` executing the task; they are the minimal information
+    that must be passed via inter-process communication to enable the forward
+    propagation (assuming `propagator` in {func}`.optimize_pulses` has no side
+    effects).
     """
 
     def __init__(self, i_state, pulse_vals, time_index):
@@ -431,30 +434,30 @@ class FwPropStepTask:
 
 
 def parallel_map_fw_prop_step(shared, values, task_args):
-    """`parallel_map` function for the forward-propagation by one time step.
+    """`parallel_map` function for the forward propagation by one time step.
 
-    Args:
-        shared: A global object to which we can attach attributes for sharing
-            data between different calls to :func:`parallel_map_fw_prop_step`,
-            allowing us to have long-running :class:`Consumer` processes,
-            avoiding process-management overhead.
-            This happens to be a callable (the original internal routine for
-            performing a forward-propagation), but here, it is (ab-)used as a
-            storage object only.
-        values (list): a list 0..(N-1) where N is the number of objectives
-        task_args (tuple): A tuple of 7 components:
+    Arguments:
 
-            1. A list of states to propagate, one for each objective.
-            2. The list of objectives
-            3. The list of optimized pulses (updated up to `time_index`)
-            4. The "pulses mapping", cf :func:`.extract_controls_mapping`
-            5. The list of time grid points
-            6. The index of the interval on the time grid over which to
-               propagate
-            7. A list of `propagate` callables, as passed to
-               :func:`.optimize_pulses`.  The propagators must not have
-               side-effects in order for :func:`parallel_map_fw_prop_step` to
-               work correctly.
+    - `shared`: A global object to which we can attach attributes for sharing
+      data between different calls to {func}`.parallel_map_fw_prop_step`,
+      allowing us to have long-running {class}`.Consumer` processes, avoiding
+      process-management overhead. This happens to be a callable (the original
+      internal routine for performing a forward propagation), but here, it is
+      (ab-)used as a storage object only.
+    - `values` (`list`): A list 0..(N-1) where N is the number of objectives
+    - `task_args` (`tuple`): A tuple of 7 components:
+
+      1. A list of states to propagate, one for each objective
+      2. The list of objectives
+      3. The list of optimized pulses (updated up to `time_index`)
+      4. The "pulses mapping", cf. {func}`.extract_controls_mapping`
+      5. The list of time grid points
+      6. The index of the interval on the time grid over which to propagate
+      7. A list of `propagator` callables, as passed to
+         {func}`.optimize_pulses`. The propagators must not have side effects
+         in order for {func}`.parallel_map_fw_prop_step` to work correctly.
+
+    Returns the list of propagated states, one for each objective.
     """
     # `shared` is the original task function
     # (krotov.optimize._forward_propagation_step), but here we abuse it
@@ -496,7 +499,7 @@ def parallel_map_fw_prop_step(shared, values, task_args):
 
 
 def _parallel_map_fw_prop_step_loky(shared, values, task_args):
-    """Loky-based implementation of :func:`parallel_map_fw_prop_step`."""
+    """Loky-based implementation of `parallel_map_fw_prop_step`."""
     tlist = task_args[4]
     pulses = task_args[2]
     time_index = task_args[5]
@@ -575,7 +578,7 @@ def _pmfw_initializer(
 def _pmfw_forward_prop_step(pulse_vals, time_index):
     """Propagate a single step, with minimal non-local data.
 
-    Most of the data taken from the process-local global storage set by the
+    Most of the data is taken from the process-local global storage set by the
     initializer.
     """
     # for internal use in _parallel_map_fw_prop_step_loky
