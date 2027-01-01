@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: `Objective.mesolve` ignored the `c_ops` argument on Windows and macOS [[#135]]
 * Fixed: `krotov.mu.derivative_wrt_pulse` did not return the commutator for a Hamiltonian in combination with density matrices [[#136]]
 * Fixed: `krotov.info_hooks.print_debug_information` crashed for a list of propagators [[#136]]
+* Fixed: `optimize_pulses` raised a `ZeroDivisionError` if a state returned by the `chi_constructor` was zero, e.g., with `krotov.functionals.chis_ss` for an initial state that evolves into a state orthogonal to its `target` [[#137], [#143]]
 
 ## [v1.3.0] - 2024-06-03
 
@@ -170,3 +171,5 @@ Note: due to the changes in the time discretization of the controls and update s
 [#119]: https://github.com/qucontrol/krotov/issues/119
 [#135]: https://github.com/qucontrol/krotov/pull/135
 [#136]: https://github.com/qucontrol/krotov/pull/136
+[#137]: https://github.com/qucontrol/krotov/issues/137
+[#143]: https://github.com/qucontrol/krotov/pull/143

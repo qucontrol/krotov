@@ -437,9 +437,20 @@ def optimize_pulses(
             fw_states_T=fw_states_T, objectives=objectives, tau_vals=tau_vals
         )
         chi_norms = [norm(chi) for chi in chi_states]
-        # normalizing χ improves numerical stability; the norm then has to be
-        # taken into account when calculating Δϵ
-        chi_states = [chi / nrm for (chi, nrm) in zip(chi_states, chi_norms)]
+        # Normalizing χ improves numerical stability; the norm then has to be
+        # taken into account when calculating Δϵ. For a state χ=0, the
+        # first-order term in Δϵ is zero.
+        chi_states = [
+            chi if nrm == 0 else chi / nrm
+            for (chi, nrm) in zip(chi_states, chi_norms)
+        ]
+        if all(nrm == 0 for nrm in chi_norms):
+            logger.warning(
+                "The pulses cannot be updated, as all states from the "
+                "chi_constructor are zero. Unless the optimization has "
+                "converged, use different guess controls or a different "
+                "functional."
+            )
 
         # Backward propagation
         backward_states = dynamics.propagate_backward(chi_states, guess_pulses)

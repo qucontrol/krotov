@@ -526,3 +526,38 @@ def test_continue_optimization(
             store_all_pulses=True,
         )
     assert "only possible from a Result object" in str(exc_info.value)
+
+
+@pytest.mark.parametrize('propagator', ['auto', krotov.propagators.expm])
+def test_zero_chi_state(propagator, caplog):
+    """Test an optimization where some or all of the states for the backward
+    propagation are zero."""
+    X, Z = qutip.sigmax(), qutip.sigmaz()
+    psi0, psi1 = qutip.basis(2, 0), qutip.basis(2, 1)
+    eps = lambda t, args: 0.0  # psi0 never leaves the orthogonal subspace
+    orthogonal = krotov.Objective(
+        initial_state=psi0, target=psi1, H=[Z, [X, eps]]
+    )
+    other = krotov.Objective(
+        initial_state=(psi0 + 1j * psi1).unit(), target=psi0, H=[Z, [X, eps]]
+    )
+
+    def optimize(objectives):
+        with caplog.at_level(logging.WARNING):
+            return krotov.optimize_pulses(
+                objectives,
+                {eps: dict(lambda_a=1.0, update_shape=1)},
+                np.linspace(0, 1, 11),
+                propagator=propagator,
+                chi_constructor=krotov.functionals.chis_ss,
+                info_hook=krotov.functionals.J_T_ss,
+                iter_stop=3,
+            )
+
+    result = optimize([orthogonal, other])
+    assert np.all(np.isfinite(result.optimized_controls[0]))
+    assert np.all(np.diff(result.info_vals) < 0)
+    assert "cannot be updated" not in caplog.text
+    result = optimize([orthogonal])
+    assert np.all(result.optimized_controls[0] == 0.0)
+    assert "cannot be updated" in caplog.text
