@@ -339,9 +339,17 @@ See {ref}`howto-store-result` for how to continue from an optimization that ende
 
 ## How to maximize numerical efficiency
 
-For systems of non-trivial size, the main numerical effort should be in the simulation of the system dynamics. Every iteration of Krotov's method requires a full backward propagation and a full forward propagation of the states associated with each objective, see {mod}`krotov.propagators`. Therefore, the best numerical efficiency can be achieved by optimizing the performance of the `propagator` that is passed to {func}`~krotov.optimize.optimize_pulses`.
+For systems of non-trivial size, the main numerical effort should be in the simulation of the system dynamics. Every iteration of Krotov's method requires a full backward propagation and a full forward propagation of the states associated with each objective, see {mod}`krotov.propagators`. Therefore, the numerical efficiency depends on the `propagator` that is passed to {func}`~krotov.optimize.optimize_pulses`.
 
-One possibility is to implement problem-specific propagators, such as {class}`krotov.propagators.DensityMatrixODEPropagator`. Going further, you might consider implementing the propagator with the help of lower-level instructions, e.g., by using [Cython](https://cython.org).
+Use `propagator='auto'`, or one of the specific methods listed in {func}`krotov.propagators.init_prop`. With these, the propagation works directly on preallocated arrays. In contrast, if `propagator` is a function such as {func}`krotov.propagators.expm`, every time step has to create new QuTiP objects. For small and medium-sized systems, this overhead is much larger than the effort for the actual propagation.
+
+To compare the methods for a particular system, time them with {func}`krotov.propagators.init_prop`, or with a small number of iterations of the optimization. The following guidelines apply:
+
+- The effort of `'cheby'` and `'taylor'` is proportional to the number of matrix-vector products in each time step. This number grows with the norm of the Hamiltonian or Liouvillian multiplied by the time step. Thus, use a rotating frame, and avoid large constant energies that do not affect the dynamics.
+- Both methods take advantage of sparse operators.
+- A function for `mu`, `overlap`, or `storage` adds the overhead of converting the states to QuTiP objects. Do not set these options unless you need to.
+
+If none of the available methods are a good fit, you can implement your own as a subclass of {class}`krotov.propagators.PWCPropagator`.
 
 ## How to deal with the optimization running out of memory
 

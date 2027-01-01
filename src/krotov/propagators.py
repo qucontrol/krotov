@@ -1,16 +1,39 @@
-r"""Routines that can be passed as `propagator` to {func}`.optimize_pulses`.
+r"""Time propagation, for use as `propagator` in {func}`.optimize_pulses`.
 
 The numerical effort involved in the optimization is almost entirely within the
 simulation of the system dynamics. In every iteration and for every objective,
 the system must be "propagated" once forward in time and once backward in time,
-see also {mod}`krotov.parallelization`.
+see also {mod}`krotov.parallelization`. The update in Krotov's method is
+"sequential": the value of the controls in each time step depends on the states
+at that time. This makes it impossible to use a routine like
+{func}`qutip.mesolve` for propagating over the entire time grid.
 
-The implementation of this time propagation must be inside the user-supplied
-routine `propagator` that is passed to {func}`.optimize_pulses` and must
-calculate the propagation over a single time step. In particular,
-{func}`qutip.mesolve` is not automatically used for simulating any
-dynamics within the optimization. The signature for any `propagator` must be
-the same as the "reference" {func}`.expm` propagator:
+## Propagation methods
+
+The recommended choice is `propagator='auto'`, or the name of one of the
+methods described in {func}`.init_prop`. For each objective, the optimization
+then sets up a {class}`.PWCPropagator` object that holds the propagated state
+and all required memory, and that steps through the time grid. This avoids
+converting between data structures in every time step.
+
+The options of a method can be set with {func}`functools.partial`. For example,
+to use the ODE solver of QuTiP with a specific integrator and precision, pass
+the following as `propagator`:
+
+```python
+>>> from functools import partial
+>>> from krotov.propagators import QutipPropagator
+>>> propagator = partial(QutipPropagator, integrator='vern7', atol=1e-10)
+
+```
+
+## Propagator functions
+
+Alternatively, the `propagator` may be a function that propagates a given state
+by a single time step. This is useful if the states or operators are not QuTiP
+objects, or for dynamics that are not covered by the above methods, such as
+time-dependent Lindblad operators. The signature of the function must be the
+same as that of the "reference" {func}`.expm` propagator:
 
 ```python
 >>> str(inspect.signature(krotov.propagators.expm))
@@ -48,23 +71,21 @@ The arguments are as follows (cf. {class}`.Propagator`):
   a time grid. If `False` in subsequent calls, the `propagator` may assume that
   the input `state` is the result of the previous call to `propagator`.
 
-:::{warning}
-The routines in this module are provided with no guarantee to be either general
-or efficient. The {func}`.expm` propagator is exact to machine precision, but
-generally extremely slow. For "production use", it is recommended to supply a
-problem-specific `propagator` that is highly optimized for speed. You might
-consider the use of [Cython](https://cython.org). This is key to minimize the
-runtime of the optimization.
-:::
+The {func}`.expm` propagator is exact to machine precision, but slow.
 
 The `initialize` flag enables "stateful" propagators that cache data between
 calls. This can significantly improve numerical efficiency.
 {class}`.DensityMatrixODEPropagator` is an example for such a propagator. In
-general, any stateful `propagator` should be an instance of
+general, any stateful `propagator` function should be an instance of
 {class}`.Propagator`.
 """
 
+import cmath
+import copy
+import math
 from abc import ABC, abstractmethod
+from functools import partial
+from types import SimpleNamespace
 
 import numpy as np
 import qutip
@@ -72,7 +93,930 @@ import scipy
 import threadpoolctl
 from qutip.core.superoperator import stack_columns, unstack_columns
 
-__all__ = ['expm', 'Propagator', 'DensityMatrixODEPropagator']
+from .conversions import (
+    _bind_args,
+    control_onto_interval,
+    discretize,
+    extract_controls,
+    extract_controls_mapping,
+)
+
+__all__ = [
+    'init_prop',
+    'PWCPropagator',
+    'ChebyPropagator',
+    'TaylorPropagator',
+    'ExpPropagator',
+    'QutipPropagator',
+    'PROPAGATION_METHODS',
+    'expm',
+    'Propagator',
+    'DensityMatrixODEPropagator',
+]
+__private__ = []
+
+
+def init_prop(
+    state,
+    H,
+    tlist,
+    *,
+    method='auto',
+    c_ops=None,
+    args=None,
+    backward=False,
+    **kwargs,
+):
+    r"""Initialize a propagator that steps through the time grid.
+
+    Arguments:
+
+    - `state` ({class}`qutip.Qobj`): The initial state, a ket or a density
+      matrix. Any operator is treated as a density matrix. For a backward
+      propagation, this is the state at the final time.
+    - `H` (`list` or {class}`qutip.Qobj`): The Hamiltonian or Liouvillian, in
+      nested-list format. Each control is a function or an array of values on
+      the points of `tlist`.
+    - `tlist` (`numpy.ndarray`): The time grid. The values must be strictly
+      increasing, but do not have to be uniform.
+    - `method` (`str` or `type`): One of `'auto'`, `'cheby'`, `'taylor'`,
+      `'expm'`, `'qutip'`, or a subclass of {class}`PWCPropagator`, see below.
+    - `c_ops` (`list` or `None`): Time-independent Lindblad operators. These
+      are combined with `H` into a Liouvillian, and require that `state` is a
+      density matrix.
+    - `args` (`dict` or `None`): Values for the static parameters of the
+      control functions
+    - `backward` (`bool`): If `True`, step backward from the end of the time
+      grid. For a Hamiltonian, this inverts the time evolution, except that
+      any `c_ops` enter as the adjoint of the dissipator. If `H` is a
+      Liouvillian $\Liouville$, each step applies $\exp[\Liouville \dd t]$
+      independently of the direction, so that `H` should be the *adjoint*
+      Liouvillian (the convention for the co-states in Krotov's method).
+    - `**kwargs`: Options for the `method`
+
+    Returns a {class}`PWCPropagator`.
+
+    The available methods are
+
+    - `'cheby'`: {class}`ChebyPropagator`, for a Hermitian Hamiltonian
+    - `'taylor'`: {class}`TaylorPropagator`, for any Hamiltonian or Liouvillian
+    - `'expm'`: {class}`ExpPropagator`, for very small systems
+    - `'qutip'`: {class}`QutipPropagator`, for using the ODE solvers of QuTiP
+    - `'auto'`: For a Hermitian Hamiltonian, `'expm'` up to a dimension of 10,
+      and `'cheby'` for larger systems. Otherwise, `'taylor'`.
+
+    For example, to propagate a two-level system:
+
+    ```python
+    >>> import numpy as np
+    >>> import qutip
+    >>> H = [qutip.sigmaz(), [qutip.sigmax(), lambda t: 0.5]]
+    >>> tlist = np.linspace(0, 1, 11)
+    >>> propagator = init_prop(qutip.basis(2, 0), H, tlist)
+    >>> while propagator.prop_step() is not None:
+    ...     pass
+    >>> print("t = %.1f" % propagator.t)
+    t = 1.0
+    >>> print("population: %.3f" % abs(propagator.state[1, 0])**2)
+    population: 0.162
+
+    ```
+    """
+    nested_list = H if isinstance(H, list) else [H]
+    for item in nested_list:
+        op = item[0] if isinstance(item, list) and len(item) == 2 else item
+        if not isinstance(op, qutip.Qobj):
+            msg = (
+                "H must be a qutip.Qobj, or a nested list of operators and "
+                "controls, not contain %r" % type(op)
+            )
+            raise TypeError(msg)
+    dynamics = SimpleNamespace(H=nested_list, c_ops=(c_ops or []))
+    controls = extract_controls([dynamics])
+    mapping = extract_controls_mapping([dynamics], controls)[0]
+    pulses = [
+        control_onto_interval(
+            discretize(_bind_args(control, args), tlist, args=())
+        )
+        for control in controls
+    ]
+    generator = _Generator(
+        state, nested_list, pulses, mapping, c_ops, backward=backward
+    )
+    return _init_prop(
+        state, generator, tlist, method=method, backward=backward, **kwargs
+    )
+
+
+def _init_prop(state, generator, tlist, *, method, backward, **kwargs):
+    """Initialize a propagator from a `_Generator`."""
+    if isinstance(method, str):
+        if method == 'auto':
+            method = 'taylor'
+            if generator.isherm:
+                method = 'expm' if generator.size <= 10 else 'cheby'
+        try:
+            method = PROPAGATION_METHODS[method]
+        except KeyError:
+            msg = "Unknown propagation method %r. Must be one of %s" % (
+                method,
+                ", ".join(
+                    repr(name) for name in ['auto', *PROPAGATION_METHODS]
+                ),
+            )
+            raise ValueError(msg) from None
+    return method(state, generator, tlist, backward=backward, **kwargs)
+
+
+_NO_METHOD_MSG = (
+    "%s has no option 'method'. Use 'integrator' for the integrator of "
+    "QutipPropagator"
+)
+
+
+def _parse_method(propagator):
+    """Split the `propagator` argument of `optimize_pulses` into a `method` and
+    `kwargs` for `_init_prop`.
+
+    Return `None` if `propagator` is instead a function (or `Propagator`) that
+    propagates a given state by a single time step.
+    """
+    args, kwargs = (), {}
+    if isinstance(propagator, partial):
+        args, kwargs = propagator.args, propagator.keywords
+        propagator = propagator.func
+    if isinstance(propagator, str):
+        return propagator, kwargs
+    if isinstance(propagator, type) and issubclass(propagator, PWCPropagator):
+        if len(args) > 0:
+            msg = "The options of %s must be keyword arguments" % (
+                propagator.__name__
+            )
+            raise TypeError(msg)
+        if 'method' in kwargs:
+            raise TypeError(_NO_METHOD_MSG % propagator.__name__)
+        return propagator, kwargs
+    if isinstance(propagator, PWCPropagator):
+        msg = (
+            "The propagator must be the name of a method or a subclass of "
+            "PWCPropagator, not an instance of %s" % type(propagator).__name__
+        )
+        raise TypeError(msg)
+    if not callable(propagator):
+        msg = (
+            "The propagator must be the name of a method, a subclass of "
+            "PWCPropagator, or a function, not %r" % (propagator,)
+        )
+        raise TypeError(msg)
+    return None
+
+
+class _Generator:
+    """Numerical data for the right-hand side of the equation of motion.
+
+    The equation of motion is `∂v/∂t = factor * H(t) * v`, where `v` is the
+    vector that represents the state, and `H(t) = H₀ + ∑ₗ ϵₗ(t) Hₗ`. For a
+    ket, `H` is the Hamiltonian and `factor` is -1j. For a density matrix, `v`
+    contains the stacked columns, `H` is the Liouvillian, and `factor` is 1.
+
+    Note that `H₀` is always the first element of `ops`, followed by one
+    element for each of the `pulses`. That element is `None` if the pulse does
+    not occur in the equation of motion.
+
+    With `backward=True`, if the generator for a density matrix is constructed
+    from a Hamiltonian, it is the one for the backward propagation. For a ket,
+    `PWCPropagator` takes care of the direction.
+    """
+
+    def __init__(
+        self, state, H, pulses, mapping, c_ops=None, *, backward=False
+    ):
+        c_ops = c_ops or []
+        if not isinstance(state, qutip.Qobj):
+            msg = "The state must be a qutip.Qobj, not %s" % type(state)
+            raise TypeError(msg)
+        if any(isinstance(c_op, list) for c_op in c_ops):
+            msg = (
+                "Time-dependent collapse operators are not implemented. "
+                "Use a time-dependent Liouvillian as H instead."
+            )
+            raise NotImplementedError(msg)
+        controlled = set(i for indices in mapping[0] for i in indices)
+        drift = [
+            # An item that is not controlled may be `[H1, value]`
+            item[0] * item[1] if isinstance(item, list) else item
+            for (i, item) in enumerate(H)
+            if i not in controlled
+        ]
+        is_super = any(
+            op.issuper for op in drift + [H[i][0] for i in controlled]
+        )
+        self.dims = state.dims
+        self.shape = state.shape
+        self.is_ket = state.isket and not is_super
+        self.factor = -1j if self.is_ket else 1.0
+        if self.is_ket and len(c_ops) > 0:
+            msg = "The state must be a density matrix if there are any c_ops"
+            raise ValueError(msg)
+        if not (self.is_ket or state.isoper or state.isoperket):
+            msg = "Cannot propagate a state of type %r" % state.type
+            raise ValueError(msg)
+
+        ops = [sum(drift[1:], start=drift[0]) if len(drift) > 0 else None]
+        for indices in mapping[0]:
+            terms = [H[i][0] for i in indices]
+            ops.append(sum(terms[1:], start=terms[0]) if terms else None)
+        if not self.is_ket:
+            if is_super:
+                dissipators = [qutip.lindblad_dissipator(c) for c in c_ops]
+                if len(dissipators) > 0:
+                    start = 0 if ops[0] is None else ops[0]
+                    ops[0] = sum(dissipators, start=start)
+            else:
+                sign = -1.0 if backward else 1.0
+                ops = [
+                    None if op is None else sign * qutip.liouvillian(op)
+                    for op in ops
+                ]
+                if len(c_ops) > 0:
+                    dissipator = qutip.liouvillian(None, c_ops)
+                    if backward:
+                        dissipator = dissipator.dag()
+                    ops[0] = (
+                        dissipator if ops[0] is None else ops[0] + dissipator
+                    )
+        self.size = math.prod(self.shape)
+        self.ops = [None if op is None else _as_sparse_array(op) for op in ops]
+        self.isherm = self.is_ket and all(
+            _is_hermitian(op) for op in self.ops if op is not None
+        )
+        for op in self.ops:
+            if op is not None and op.shape != (self.size, self.size):
+                msg = "The state %s is incompatible with an operator %s" % (
+                    self.shape,
+                    op.shape,
+                )
+                raise ValueError(msg)
+        self.pulses = pulses
+
+    def adjoint(self):
+        """The generator for the backward propagation of co-states."""
+        result = copy.copy(self)
+        result.ops = [
+            None if op is None else op.conj().T.tocsr() for op in self.ops
+        ]
+        return result
+
+    def to_vec(self, state):
+        """Convert a `Qobj` to a one-dimensional array."""
+        return state.full(order='F').ravel(order='F').astype(complex)
+
+    def to_state(self, vec):
+        """Convert a one-dimensional array to a `Qobj`, with its own data."""
+        data = np.array(vec).reshape(self.shape, order='F')
+        return qutip.Qobj(data, dims=self.dims, copy=False)
+
+    def derivative_operators(self):
+        """For each pulse, a tuple `(factor, op)` for the operator μ = ∂H/∂ϵ in
+        the abstract equation of motion `∂v/∂t = -1j * H(t) * v`."""
+        # The abstract H for a Liouvillian `L` is `1j * L`
+        factor = 1.0 if self.is_ket else 1j
+        return [
+            None if op is None else (factor, _as_data(op))
+            for op in self.ops[1:]
+        ]
+
+
+def _as_sparse_array(op):
+    """Convert a `Qobj` to a sparse array."""
+    result = scipy.sparse.csr_array(op.to('csr').data.as_scipy(), copy=True)
+    result.eliminate_zeros()
+    return result
+
+
+_HERM_TOL = 1e-13
+
+
+def _is_hermitian(op):
+    """Whether a sparse array is Hermitian.
+
+    The tolerance is relative to the largest matrix element. In contrast,
+    `Qobj.isherm` has an absolute tolerance, and ignores the decay rates in
+    units where these have small values.
+    """
+    if op.nnz == 0:
+        return True
+    return abs(op - op.conj().T).max() <= _HERM_TOL * abs(op).max()
+
+
+def _as_data(op):
+    """Convert a sparse array to the QuTiP format for fast multiplication."""
+    n = op.shape[0]
+    if op.nnz > 0.25 * n**2 and n > 16:
+        return qutip.data.Dense(np.asfortranarray(op.toarray()), copy=False)
+    data = (op.data.astype(complex), *_int32(op.indices, op.indptr))
+    return qutip.data.CSR(data, shape=op.shape, copy=False)
+
+
+def _int32(*arrays):
+    return tuple(a.astype(np.int32) for a in arrays)
+
+
+def _as_column(vec):
+    """Wrap a one-dimensional array for `_multiply`, sharing its memory."""
+    return qutip.data.Dense(vec.reshape((-1, 1)), copy=False)
+
+
+_multiply = qutip.data.matmul
+# The call `_multiply(op, a, scale, b)` adds `scale * op @ a` to `b` in-place.
+# For small systems, this is several times faster than the equivalent in scipy.
+
+
+class _LinearCombination:
+    """The operator `∑ᵢ cᵢ Aᵢ` with pre-allocated memory for the result.
+
+    All operators share the sparsity pattern of the sum, so that calculating a
+    linear combination is a product of `coeffs` with a dense matrix.
+    """
+
+    def __init__(self, ops):
+        size = ops[0].shape[0]
+        # Adding random numbers instead of the entries avoids cancellation
+        rng = np.random.default_rng(seed=0)
+        pattern = scipy.sparse.csr_array((size, size))
+        for op in ops:
+            values = 1.0 + rng.random(op.nnz)
+            pattern = pattern + scipy.sparse.csr_array(
+                (values, op.indices, op.indptr), shape=op.shape
+            )
+        pattern.sort_indices()
+        self._is_dense = pattern.nnz > 0.25 * size**2 and size > 16
+        if self._is_dense:
+            self._terms = np.array([op.toarray().ravel('F') for op in ops])
+            self._values = np.zeros(size**2, dtype=complex)
+        else:
+            rows = np.repeat(np.arange(size), np.diff(pattern.indptr))
+            index = rows.astype(np.int64) * size + pattern.indices
+            self._terms = np.zeros((len(ops), pattern.nnz), dtype=complex)
+            for i, op in enumerate(ops):
+                op = op.tocoo()
+                positions = np.searchsorted(
+                    index, op.row.astype(np.int64) * size + op.col
+                )
+                np.add.at(self._terms[i], positions, op.data)
+            self._values = np.zeros(pattern.nnz, dtype=complex)
+            self._indices = pattern.indices.astype(np.int32)
+            self._indptr = pattern.indptr.astype(np.int32)
+        self.size = size
+        self._wrap()
+
+    def _wrap(self):
+        """Set `data`, which shares its memory with `_values`."""
+        size = self.size
+        if self._is_dense:
+            array = self._values.reshape((size, size), order='F')
+            self.data = qutip.data.Dense(array, copy=False)
+        else:
+            arrays = (self._values, self._indices, self._indptr)
+            self.data = qutip.data.CSR(arrays, shape=(size, size), copy=False)
+
+    def set_coeffs(self, coeffs):
+        """Update `data` for the given `coeffs`, and return it."""
+        np.dot(coeffs, self._terms, out=self._values)
+        return self.data
+
+    def toarray(self):
+        """The current operator as a dense array."""
+        return self.data.to_array()
+
+    # The copied or unpickled `data` would not share its memory with `_values`
+
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        del state['data']
+        return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._wrap()
+
+
+class PWCPropagator(ABC):
+    r"""Abstract base class for propagators that step through a time grid.
+
+    The dynamics are piecewise constant (PWC), on the intervals of the time
+    grid. A propagator keeps its internal state between the steps, and
+    allocates memory only when it is initialized. The interface follows the
+    Julia package
+    [QuantumPropagators.jl](https://github.com/JuliaQuantumControl/QuantumPropagators.jl).
+
+    Use {func}`init_prop` to instantiate one of the subclasses. To optimize
+    with a particular subclass, pass it as the `propagator` to
+    {func}`.optimize_pulses`.
+
+    The values in {attr}`parameters` may be modified at any time, and take
+    effect in the next {meth}`prop_step`. This is what makes the "sequential"
+    update in Krotov's method possible. The values must be real.
+
+    To implement a custom propagation method, define a subclass with a method
+    {meth}`step_vec`. This may use {meth}`get_generator`. For example:
+
+    ```python
+    >>> import scipy.sparse.linalg
+    >>> class KrylovPropagator(PWCPropagator):
+    ...     def step_vec(self, vec, n, dt):
+    ...         G = self.get_generator(n)
+    ...         return scipy.sparse.linalg.expm_multiply(G * dt, vec)
+
+    ```
+
+    A subclass that extends `__init__` must accept the same arguments, followed
+    by keyword arguments for any options.
+    """
+
+    tlist: np.ndarray
+    """The time grid."""
+
+    parameters: list
+    """The values of each control on the intervals of the time grid, as a list
+    of arrays."""
+
+    backward: bool
+    """Whether the propagation runs backward in time."""
+
+    def __init__(self, state, generator, tlist, *, backward=False):
+        self.tlist = np.asarray(tlist, dtype=float)
+        self.parameters = generator.pulses
+        self.backward = bool(backward)
+        self._generator = generator
+        self._dt = np.diff(self.tlist)
+        if not np.all(self._dt > 0.0):
+            raise ValueError("The values in tlist must be strictly increasing")
+        self._factor = generator.factor
+        if backward:
+            self._factor = np.conjugate(self._factor)
+        present = [i for i, op in enumerate(generator.ops) if op is not None]
+        if len(present) == 0:
+            raise ValueError("The Hamiltonian must not be empty")
+        # index of the pulse for each operator, where -1 is the drift
+        self._pulse_indices = [i - 1 for i in present]
+        self._ops = [generator.ops[i] for i in present]
+        self._coeffs = np.ones(len(present), dtype=complex)
+        self.reinit_prop(state)
+
+    @abstractmethod
+    def step_vec(self, vec, n, dt):
+        r"""Apply the time evolution operator for a single interval.
+
+        Arguments:
+
+        - `vec` (`numpy.ndarray`): The current state as a one-dimensional
+          array (the stacked columns of a density matrix)
+        - `n` (`int`): The index of the interval of the time grid
+        - `dt` (`float`): The duration of the interval (always positive)
+
+        Returns the propagated state $\exp[G_n \dd t] \vec{v}$ for the state
+        $\vec{v}$ and the result $G_n$ of {meth}`get_generator`. The `vec` may
+        be modified.
+        """
+
+    def get_generator(self, n):
+        r"""The operator $G_n$ in the equation of motion for the interval `n`.
+
+        The equation of motion is $\partial \vec{v} / \partial t = G_n \vec{v}$
+        for the vector $\vec{v}$ that represents the state. That is,
+        $G_n = -i \Op{H}$ (or $+i \Op{H}$ for a backward propagation) for a
+        Hamiltonian, and $G_n = \Liouville$ for a Liouvillian.
+
+        Returns a {class}`scipy.sparse.csr_array`.
+        """
+        terms = [c * op for (c, op) in zip(self._update_coeffs(n), self._ops)]
+        return self._factor * sum(terms[1:], start=terms[0])
+
+    @property
+    def state(self):
+        """The current state ({class}`qutip.Qobj`)."""
+        return self._generator.to_state(self._vec)
+
+    @property
+    def t(self):
+        """The current time, a point in {attr}`tlist`."""
+        return float(self.tlist[self._index])
+
+    def reinit_prop(self, state=None):
+        """Return to the beginning of the propagation.
+
+        If a `state` is given, it becomes the initial state. Otherwise, the
+        previous initial state is used again.
+        """
+        if state is not None:
+            self._initial_vec = self._to_vec(state)
+        self._reinit()
+
+    def set_state(self, state):
+        """Replace the current state, without changing the time."""
+        self._vec = self._to_vec(state)
+
+    def prop_step(self):
+        """Advance the propagation by a single time step.
+
+        Returns the new {attr}`state`, or `None` if the propagation was already
+        at the end of the time grid.
+        """
+        if self._advance():
+            return self.state
+        return None
+
+    def _to_vec(self, state):
+        if state.shape != self._generator.shape:
+            msg = "The shape of the state must be %s, not %s" % (
+                self._generator.shape,
+                state.shape,
+            )
+            raise ValueError(msg)
+        return self._generator.to_vec(state)
+
+    def _reinit(self):
+        self._vec = self._initial_vec.copy()
+        self._index = len(self.tlist) - 1 if self.backward else 0
+
+    def _advance(self):
+        """Like `prop_step`, but return only whether there was a step."""
+        if self.backward:
+            n = self._index - 1  # the interval to propagate over
+            if n < 0:
+                return False
+            self._vec = self.step_vec(self._vec, n, self._dt[n])
+            self._index = n
+        else:
+            n = self._index
+            if n >= len(self._dt):
+                return False
+            self._vec = self.step_vec(self._vec, n, self._dt[n])
+            self._index = n + 1
+        return True
+
+    def _update_coeffs(self, n):
+        """Set `_coeffs` to the coefficient of each operator in `_ops` for the
+        interval `n`."""
+        for i, pulse_index in enumerate(self._pulse_indices):
+            if pulse_index >= 0:
+                self._coeffs[i] = self.parameters[pulse_index][n]
+        return self._coeffs
+
+    def _propagate(self, storage=None):
+        """Propagate from the beginning to the end of the time grid.
+
+        If given, `storage` must be a container with an item for each point of
+        the time grid. If it is a two-dimensional array, it is filled with the
+        vectors for the propagated states, and otherwise with the states.
+        """
+        use_vecs = isinstance(storage, np.ndarray) and storage.ndim == 2
+        self._reinit()
+        while True:
+            if storage is not None:
+                storage[self._index] = self._vec if use_vecs else self.state
+            if not self._advance():
+                break
+
+
+class ChebyPropagator(PWCPropagator):
+    r"""Propagation by expansion into Chebychev polynomials.
+
+    This is very efficient, but requires a Hermitian Hamiltonian. The number of
+    matrix-vector products in each time step is determined by the spectral
+    range of the Hamiltonian, which is estimated automatically as an upper
+    bound from the eigenvalues of the individual operators. If the norm of the
+    state is not preserved, {meth}`step_vec` raises a {exc}`RuntimeError`.
+
+    The option `limit` is the magnitude of the coefficients at which to
+    truncate the expansion, and thus determines the precision. It must be
+    between 0 and 1.
+    """
+
+    def __init__(
+        self, state, generator, tlist, *, backward=False, limit=1e-12
+    ):
+        if not generator.isherm:
+            msg = "ChebyPropagator requires a ket and a Hermitian Hamiltonian"
+            if generator.is_ket:
+                msg += (
+                    ". The given operators are not Hermitian within a "
+                    "relative tolerance of %.0e. If this is only due to "
+                    "rounding errors, use (H + H.dag()) / 2" % _HERM_TOL
+                )
+            raise ValueError(msg)
+        super().__init__(state, generator, tlist, backward=backward)
+        self.limit = _check_limit(limit)
+        ranges = [_spectral_range(op) for op in self._ops]
+        self._center = np.array([0.5 * (a + b) for (a, b) in ranges])
+        self._radius = np.array([0.5 * (b - a) for (a, b) in ranges])
+        identity = scipy.sparse.eye_array(generator.size, format='csr')
+        # Shifting the operators centers the spectrum at zero
+        self._H = _LinearCombination(
+            [op - c * identity for (op, c) in zip(self._ops, self._center)]
+        )
+        self._series = {}  # cached expansion coefficients
+        self._tmp = np.zeros(generator.size, dtype=complex)
+
+    def _get_series(self, radius, dt):
+        """The expansion coefficients, and the actual radius they apply to.
+
+        There are only few distinct values of the radius, so that the
+        coefficients do not have to be calculated in every time step.
+        """
+        if radius == 0.0:
+            return 1.0, [1.0]
+        # round up to the next power of 1.05
+        exponent = math.ceil(math.log(radius * dt) / _LOG_STEP)
+        alpha = math.exp(exponent * _LOG_STEP)
+        key = (exponent, self.limit)
+        if key not in self._series:
+            order = np.arange(int(1.5 * alpha) + 50)
+            coeffs = scipy.special.jv(order, alpha)
+            coeffs[1:] *= 2
+            relevant = np.nonzero(np.abs(coeffs) > self.limit)[0]
+            # For a very long time step, all coefficients may be small
+            n = relevant[-1] + 1 if len(relevant) > 0 else len(coeffs)
+            self._series[key] = coeffs[:n].tolist()
+        return alpha / dt, self._series[key]
+
+    def step_vec(self, vec, n, dt):
+        coeffs = self._update_coeffs(n)
+        if coeffs.imag.any():
+            raise ValueError("ChebyPropagator requires real parameters")
+        norm = _norm(vec)
+        H = self._H.set_coeffs(coeffs)
+        radius, series = self._get_series(
+            float(np.abs(coeffs) @ self._radius), dt
+        )
+        # Recursion for ϕₖ₊₁ = 2 X ϕₖ + ϕₖ₋₁ with X = ∓i H / radius. Only two
+        # of these vectors are needed at any time.
+        a = vec
+        col_a = _as_column(a)
+        result = series[0] * a
+        if len(series) > 1:
+            c = self._factor / radius
+            tmp = self._tmp
+            b = np.zeros_like(a)
+            col_b = _as_column(b)
+            _multiply(H, col_a, c, col_b)
+            result += np.multiply(b, series[1], out=tmp)
+            c = 2 * c
+            for coeff in series[2:]:
+                _multiply(H, col_b, c, col_a)
+                a, b, col_a, col_b = b, a, col_b, col_a
+                result += np.multiply(b, coeff, out=tmp)
+        phase = self._factor * float(coeffs.real @ self._center) * dt
+        result *= cmath.exp(phase)
+        # The expansion diverges outside of the assumed spectral range. This
+        # must not go unnoticed, if the range was underestimated. The last term
+        # is for the rounding errors in an expansion with very many terms.
+        tolerance = 10 * self.limit + 1e-10 + 1e-16 * radius * dt
+        if not abs(_norm(result) - norm) <= tolerance * norm:
+            msg = (
+                "The Chebychev expansion did not preserve the norm of the "
+                "state in time step %d. Use the 'taylor' method instead." % n
+            )
+            raise RuntimeError(msg)
+        return result
+
+
+_LOG_STEP = math.log(1.05)
+
+
+def _norm(vec):
+    return math.sqrt(np.vdot(vec, vec).real)
+
+
+def _check_limit(limit):
+    if not 0.0 < limit < 1.0:
+        raise ValueError("The limit must be between 0 and 1, not %r" % limit)
+    return limit
+
+
+def _spectral_range(op):
+    """Lower and upper bound for the eigenvalues of a Hermitian operator."""
+    if op.shape[0] <= 200:
+        eigenvalues = np.linalg.eigvalsh(op.toarray())
+        return eigenvalues[0], eigenvalues[-1]
+    # Gershgorin's theorem is a strict bound, but may be too generous
+    diag = op.diagonal().real
+    offdiag = abs(op).sum(axis=1) - abs(op.diagonal())
+    lower, upper = np.min(diag - offdiag), np.max(diag + offdiag)
+    width = upper - lower
+    if width <= 0.0:
+        return lower, upper
+    # ARPACK may miss an eigenvalue that is exactly zero, e.g., for the ground
+    # state of a Hamiltonian that preserves the number of excitations. Thus,
+    # map the eigenvalues from the above bounds to the range from 1 to 2.
+    identity = scipy.sparse.eye_array(op.shape[0], format='csr')
+    scaled = (op - lower * identity) / width + identity
+    v0 = np.random.default_rng(seed=0).normal(size=op.shape[0])
+    try:
+        a, b = (
+            lower
+            + width
+            * (
+                scipy.sparse.linalg.eigsh(
+                    scaled,
+                    k=1,
+                    which=which,
+                    v0=v0.astype(scaled.dtype),
+                    tol=1e-6,
+                    return_eigenvectors=False,
+                )[0]
+                - 1.0
+            )
+            for which in ('SA', 'LA')
+        )
+        margin = 0.01 * (b - a) + 1e-5 * width
+        return max(lower, a - margin), min(upper, b + margin)
+    except scipy.sparse.linalg.ArpackError:
+        return lower, upper
+
+
+class TaylorPropagator(PWCPropagator):
+    r"""Propagation by a Taylor expansion of the time evolution operator.
+
+    This works for any Hamiltonian or Liouvillian. If necessary, a time step
+    is divided into smaller steps. The order of the expansion is chosen
+    automatically, based on the norm of the operators.
+
+    The option `limit` is the magnitude at which to truncate the expansion, and
+    thus determines the precision. It must be between 0 and 1.
+    """
+
+    def __init__(
+        self, state, generator, tlist, *, backward=False, limit=1e-12
+    ):
+        super().__init__(state, generator, tlist, backward=backward)
+        self.limit = _check_limit(limit)
+        size = generator.size
+        identity = scipy.sparse.eye_array(size, format='csr')
+        # Subtracting the average eigenvalue minimizes the norm
+        self._center = np.array([op.trace() / size for op in self._ops])
+        ops = [op - c * identity for (op, c) in zip(self._ops, self._center)]
+        self._norms = np.array([_norm_bound(op) for op in ops])
+        self._H = _LinearCombination(ops)
+        self._tmp = np.zeros(size, dtype=complex)
+
+    def _get_order(self, norm):
+        """The number of sub-steps, and the order of the expansion."""
+        substeps = max(1, math.ceil(norm / 3.0))
+        norm /= substeps
+        order, term = 1, norm
+        while term > self.limit:
+            order += 1
+            term *= norm / order
+        return substeps, order
+
+    def step_vec(self, vec, n, dt):
+        coeffs = self._update_coeffs(n)
+        H = self._H.set_coeffs(coeffs)
+        substeps, order = self._get_order(
+            float(np.abs(coeffs) @ self._norms) * dt
+        )
+        c = self._factor * dt / substeps
+        # Applying this only once, after the last sub-step, could overflow
+        phase = cmath.exp(c * complex(coeffs @ self._center))
+        term, out = vec, self._tmp
+        col_term, col_out = _as_column(term), _as_column(out)
+        for _ in range(substeps):
+            result = term.copy()
+            for k in range(1, order + 1):
+                out.fill(0.0)
+                _multiply(H, col_term, c / k, col_out)
+                term, out, col_term, col_out = out, term, col_out, col_term
+                result += term
+            result *= phase
+            np.copyto(term, result)
+        return result
+
+
+def _norm_bound(op):
+    """Upper bound for the 2-norm of a sparse array."""
+    if op.nnz == 0:
+        return 0.0
+    magnitude = abs(op)
+    return math.sqrt(magnitude.sum(axis=0).max() * magnitude.sum(axis=1).max())
+
+
+class ExpPropagator(PWCPropagator):
+    """Propagation by exact exponentiation of the Hamiltonian or Liouvillian.
+
+    The numerical effort scales with the third power of the size of the vector
+    that represents the state. Thus, this is suitable only for very small
+    systems, or to verify the precision of the other propagators.
+    """
+
+    def __init__(self, state, generator, tlist, *, backward=False):
+        super().__init__(state, generator, tlist, backward=backward)
+        self._H = _LinearCombination(self._ops)
+
+    def step_vec(self, vec, n, dt):
+        coeffs = self._update_coeffs(n)
+        self._H.set_coeffs(coeffs)
+        H = self._H.toarray()
+        if self._generator.isherm and not coeffs.imag.any():
+            values, vectors = np.linalg.eigh(H)
+            phases = np.exp(self._factor * dt * values)
+            return vectors @ (phases * (vectors.conj().T @ vec))
+        return scipy.linalg.expm(self._factor * dt * H) @ vec
+
+
+class QutipPropagator(PWCPropagator):
+    """Propagation with the ODE solvers of QuTiP.
+
+    This uses {class}`qutip.SESolver` for a Hamiltonian, respectively
+    {class}`qutip.MESolver` for a Liouvillian. The option `integrator` is the
+    name of the integrator, e.g. `'vern7'`, which QuTiP calls the `method` of
+    the solver. Any other keyword arguments are passed as `options` to the
+    solver. In particular, `atol` and `rtol` determine the precision.
+
+    The integrator has to be restarted in every time step, as the values of the
+    controls change discontinuously. This makes it slower than the other
+    propagators in most cases.
+    """
+
+    def __init__(
+        self,
+        state,
+        generator,
+        tlist,
+        *,
+        backward=False,
+        integrator='adams',
+        **options,
+    ):
+        if 'method' in options:
+            raise TypeError(_NO_METHOD_MSG % 'QutipPropagator')
+        super().__init__(state, generator, tlist, backward=backward)
+        self.options = {
+            **options,
+            'method': integrator,
+            'progress_bar': '',
+            'normalize_output': False,
+        }
+        self._init_solver()
+
+    def _init_solver(self):
+        generator = self._generator
+        if generator.is_ket:
+            solver_class = qutip.SESolver
+            dims = [generator.dims[0], generator.dims[0]]
+            # The solver always integrates forward in its own time variable
+            sign = -1.0 if self.backward else 1.0
+        else:
+            solver_class = qutip.MESolver
+            # An operator-ket has the dimensions of the operator in `dims[0]`
+            dims = generator.dims
+            if generator.shape[1] == 1 and isinstance(dims[0][0], list):
+                dims = dims[0]
+            dims = [dims, dims]
+            sign = 1.0
+        H = [
+            [
+                qutip.Qobj(_as_data(sign * op), dims=dims),
+                _CurrentValue(self._coeffs, i),
+            ]
+            for (i, op) in enumerate(self._ops)
+        ]
+        self._solver = solver_class(qutip.QobjEvo(H), options=self.options)
+
+    def step_vec(self, vec, n, dt):
+        self._update_coeffs(n)  # accessed by `_solver`
+        self._solver.start(self._generator.to_state(vec), 0.0)
+        return self._generator.to_vec(self._solver.step(dt))
+
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        del state['_solver']
+        return state
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._init_solver()
+
+
+class _CurrentValue:
+    """Function of time that returns the current value of `array[i]`."""
+
+    def __init__(self, array, i):
+        self.array = array
+        self.i = i
+
+    def __call__(self, t):
+        return self.array[self.i]
+
+
+PROPAGATION_METHODS = {
+    'cheby': ChebyPropagator,
+    'taylor': TaylorPropagator,
+    'expm': ExpPropagator,
+    'qutip': QutipPropagator,
+}
+"""The propagation methods that can be referred to by name."""
 
 
 def expm(H, state, dt, c_ops=None, backwards=False, initialize=False):

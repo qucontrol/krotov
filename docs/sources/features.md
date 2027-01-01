@@ -2,6 +2,7 @@
 
 - Simultaneously optimize over an arbitrary list of objectives
 - Optimize over multiple control fields at the same time
+- Efficient built-in propagation methods for Hamiltonians and Liouvillians, see {mod}`krotov.propagators`
 - Arbitrary equations of motion, through a `propagator` callback function
 - Arbitrary optimization functionals, through a `chi_constructor` callback function
 - Allows injection of arbitrary code, through a `modify_params_after_iter` function

@@ -29,6 +29,8 @@ from .conversions import (
     extract_controls_mapping,
     plug_in_pulse_values,
 )
+from .info_hooks import _propagator_name
+from .propagators import _parse_method, init_prop
 
 __all__ = [
     'Objective',
@@ -357,8 +359,9 @@ class Objective:
 
         Arguments:
 
-        - `propagator` (`callable`): The function that propagates a state by a
-          single time step, see {mod}`krotov.propagators`
+        - `propagator` (`callable` or `str` or `type`): The propagation method,
+          or a function that propagates a state by a single time step, see
+          {mod}`krotov.propagators`
         - `expect` (`callable`): The function used to calculate expectation
           values. It receives two parameters, an operator from `e_ops` and a
           state, and must return the expectation value of the operator.
@@ -390,17 +393,26 @@ class Objective:
         }
         result = QutipSolverResult(e_ops=e_ops, options=result_options)
 
-        try:
-            result.solver = propagator.__name__
-        except AttributeError:
-            try:
-                result.solver = propagator.__class__.__name__
-            except AttributeError:
-                result.solver = 'n/a'
+        result.solver = _propagator_name(propagator)
         state = rho0
         if state is None:
             state = self.initial_state
         result.add(tlist[0], state)
+        method = _parse_method(propagator)
+        if method is not None:
+            method, kwargs = method
+            propagator = init_prop(
+                state,
+                H,
+                tlist,
+                method=method,
+                c_ops=c_ops,
+                args=args,
+                **kwargs,
+            )
+            for t in tlist[1:]:
+                result.add(t, propagator.prop_step())
+            return result
         controls = extract_controls([self])
         pulses_mapping = extract_controls_mapping([self], controls)
         mapping = pulses_mapping[0]  # "first objective" (dummy structure)

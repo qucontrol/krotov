@@ -15,8 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Changed: The documentation is now written in Markdown, and the page names no longer start with a number
 * Changed: With Python 3.14 and later, multi-process parallelization on Linux no longer "forks" the current process by default, so that functions defined in a notebook or as a `lambda` may fail to transfer to the subprocesses. Call `krotov.parallelization.set_parallelization(start_method='fork')` for the earlier behavior [[#135]]
 * Added: Support for Python 3.13, 3.14, and 3.15 [[#135]]
+* Added: Propagators that hold their state while stepping through the time grid, with the methods `'cheby'`, `'taylor'`, `'expm'`, and `'qutip'`. Use these by passing the name of a method, or `'auto'`, as `propagator` to `optimize_pulses` and `Objective.propagate`. This reduces the runtime of an optimization by an order of magnitude compared to `propagator=krotov.propagators.expm` for typical systems. Propagator functions continue to work as before [[#119], [#136]]
+* Added: `krotov.propagators.init_prop` and the abstract base class `PWCPropagator` for stepping through a propagation manually, and for implementing custom propagation methods [[#119], [#136]]
 * Added: Control functions can have the signature `f(t, E0, ...)` recommended by QuTiP 5, in addition to `f(t, args)` [[#135]]
 * Fixed: `Objective.mesolve` ignored the `c_ops` argument on Windows and macOS [[#135]]
+* Fixed: `krotov.mu.derivative_wrt_pulse` did not return the commutator for a Hamiltonian in combination with density matrices [[#136]]
+* Fixed: `krotov.info_hooks.print_debug_information` crashed for a list of propagators [[#136]]
 
 ## [v1.3.0] - 2024-06-03
 
@@ -163,4 +167,6 @@ Note: due to the changes in the time discretization of the controls and update s
 [#80]: https://github.com/qucontrol/krotov/issues/80
 [#82]: https://github.com/qucontrol/krotov/issues/82
 [#96]: https://github.com/qucontrol/krotov/issues/96
+[#119]: https://github.com/qucontrol/krotov/issues/119
 [#135]: https://github.com/qucontrol/krotov/pull/135
+[#136]: https://github.com/qucontrol/krotov/pull/136

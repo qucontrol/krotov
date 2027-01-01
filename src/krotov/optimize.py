@@ -8,22 +8,22 @@ from functools import partial
 
 import numpy as np
 import threadpoolctl
-from qutip import Qobj, serial_map
+from qutip import serial_map
 
+from ._dynamics import CallableDynamics, SteppingDynamics
 from .conversions import (
     _bind_args,
     control_onto_interval,
     discretize,
     extract_controls,
     extract_controls_mapping,
-    plug_in_pulse_values,
     pulse_onto_tlist,
     pulse_options_dict_to_list,
 )
 from .info_hooks import chain
 from .mu import derivative_wrt_pulse
 from .parallelization import USE_THREADPOOL_LIMITS
-from .propagators import Propagator, expm
+from .propagators import Propagator, _parse_method, expm
 from .result import Result
 from .second_order import _overlap
 from .shapes import one_shape, zero_shape
@@ -93,12 +93,17 @@ def optimize_pulses(
 
     - `tlist` (`numpy.ndarray`): Array of time grid values, cf.
       {func}`qutip.mesolve`
-    - `propagator` (`callable` or `list[callable]`): Function that propagates
-      the state backward or forward in time by a single time step, between two
-      points in `tlist`. Alternatively, a list of functions, one for each
-      objective. If the propagator is stateful, it should be an instance of
-      {class}`krotov.propagators.Propagator`. See {mod}`krotov.propagators` for
-      details.
+    - `propagator` (`str`, `type`, `callable`, or a `list` of these): The
+      method for the time propagation. This should usually be `'auto'`, or the
+      name of a specific method, such as `'cheby'`, see
+      {func}`krotov.propagators.init_prop`. It can also be a subclass of
+      {class}`krotov.propagators.PWCPropagator`, with {func}`functools.partial`
+      for setting any options. Alternatively, a function that propagates a
+      given state backward or forward in time by a single time step, between
+      two points in `tlist`. This is less efficient, but required if
+      `modify_params_after_iter` modifies the dynamics in the `objectives`. A
+      list must have one element for each objective. See
+      {mod}`krotov.propagators` for details.
     - `chi_constructor` (`callable`): Function that calculates the boundary
       condition for the backward propagation. This is where the final-time
       functional (indirectly) enters the optimization. See
@@ -139,8 +144,12 @@ def optimize_pulses(
       `info_hook` via the `shared_data` argument.
     - `storage` (`callable`): Storage constructor for the storage of propagated
       states. Must accept an integer parameter `N` and return an empty
-      array-like container of length `N`. The default value `'array'` is
-      equivalent to `functools.partial(numpy.empty, dtype=object)`.
+      array-like container of length `N`. Each state is stored as soon as it
+      has been calculated. For the default value `'array'`, the states are kept
+      in memory. If `propagator` is a function, this is equivalent to
+      `functools.partial(numpy.empty, dtype=object)`. Otherwise, the states are
+      stored as a single numerical array, and converted to
+      {class}`qutip.Qobj` when they are accessed.
     - `parallel_map` (`callable` or `tuple` or `None`): Parallel function
       evaluator. If given as a callable, the argument must have the same
       specification as {func}`qutip.serial_map`. A value of `None` is
@@ -149,7 +158,8 @@ def optimize_pulses(
       same specification as {func}`qutip.serial_map`. These three
       callables are used to parallelize (1) the initial forward propagation,
       (2) the backward propagation under the guess pulses, and (3) the forward
-      propagation by a single time step under the optimized pulses. See
+      propagation by a single time step under the optimized pulses. The third
+      callable is used only if `propagator` is a function. See
       {mod}`krotov.parallelization` for details.
     - `store_all_pulses` (`bool`): Whether or not to store the optimized pulses
       from *all* iterations in {class}`.Result`.
@@ -234,13 +244,9 @@ def optimize_pulses(
     if limit_thread_pool:
         logger.debug("Setting threadpoolctrl.threadpool_limits")
         thread_pool_limiter = threadpoolctl.threadpool_limits(limits=1)
-    if mu is None:
-        mu = derivative_wrt_pulse
     second_order = sigma is not None
     if norm is None:
         norm = lambda state: state.norm()
-    if overlap is None:
-        overlap = _overlap
     if modify_params_after_iter is not None:
         # From a technical perspective, the `modify_params_after_iter` is
         # really just another info_hook, the only difference is the
@@ -256,11 +262,17 @@ def optimize_pulses(
         propagators = [copy.deepcopy(propagator) for _ in objectives]
         # copy.deepcopy will only do something on Propagator objects. For
         # functions (even with closures), it just returns the same function.
-    _check_propagators_interface(propagators, logger)
+    methods = [_parse_method(propagator) for propagator in propagators]
+    use_stepping = any(method is not None for method in methods)
+    if use_stepping and any(method is None for method in methods):
+        raise ValueError(
+            "The list of propagators must not combine propagation methods "
+            "and propagator functions"
+        )
+    if not use_stepping:
+        _check_propagators_interface(propagators, logger)
 
     adjoint_objectives = [obj.adjoint() for obj in objectives]
-    if storage == 'array':
-        storage = partial(np.empty, dtype=object)
     if parallel_map is None:
         parallel_map = serial_map
     if not isinstance(parallel_map, (tuple, list)):
@@ -276,6 +288,39 @@ def optimize_pulses(
     if continue_from is not None:
         guess_controls, guess_pulses = _restore_from_previous_result(
             continue_from, objectives, tlist, store_all_pulses
+        )
+
+    if use_stepping:
+        dynamics = SteppingDynamics(
+            objectives,
+            guess_pulses,
+            pulses_mapping,
+            tlist,
+            methods=methods,
+            storage=(None if storage == 'array' else storage),
+            parallel_map=parallel_map,
+            mu=mu,
+            overlap=overlap,
+            store_forward=second_order,
+        )
+    if mu is None:
+        mu = derivative_wrt_pulse
+    if overlap is None:
+        overlap = _overlap
+    if not use_stepping:
+        if storage == 'array':
+            storage = partial(np.empty, dtype=object)
+        dynamics = CallableDynamics(
+            objectives,
+            adjoint_objectives,
+            pulses_mapping,
+            tlist,
+            propagators=propagators,
+            storage=storage,
+            parallel_map=parallel_map,
+            mu=mu,
+            overlap=overlap,
+            store_forward=second_order,
         )
 
     g_a_integrals = np.zeros(len(guess_pulses))
@@ -297,18 +342,7 @@ def optimize_pulses(
             objectives, continue_from, sigma, logger
         )
     else:
-        forward_states = parallel_map[0](
-            _forward_propagation,
-            list(range(len(objectives))),
-            (
-                objectives,
-                guess_pulses,
-                pulses_mapping,
-                tlist,
-                propagators,
-                storage,
-            ),
-        )
+        forward_states = dynamics.propagate_initial(guess_pulses)
     toc = time.time()
 
     fw_states_T = [states[-1] for states in forward_states]
@@ -408,96 +442,40 @@ def optimize_pulses(
         chi_states = [chi / nrm for (chi, nrm) in zip(chi_states, chi_norms)]
 
         # Backward propagation
-        backward_states = parallel_map[1](
-            _backward_propagation,
-            list(range(len(objectives))),
-            (
-                chi_states,
-                adjoint_objectives,
-                guess_pulses,
-                pulses_mapping,
-                tlist,
-                propagators,
-                storage,
-            ),
-        )
+        backward_states = dynamics.propagate_backward(chi_states, guess_pulses)
 
         # Forward propagation and pulse update
         logger.info("Started forward propagation/pulse update")
-        if second_order:
-            forward_states = [
-                storage(len(tlist)) for _ in range(len(objectives))
-            ]
         g_a_integrals[:] = 0.0
-        if second_order:
-            # In the update for the pulses in the first time interval, we use
-            # the states at t=0. Hence, Δϕ(t=0) = 0
-            delta_phis = [
-                Qobj(np.zeros(shape=chi_states[k].shape))
-                for k in range(len(objectives))
-            ]
-        if second_order:
-            for i_obj in range(len(objectives)):
-                forward_states[i_obj][0] = objectives[i_obj].initial_state
-        delta_eps = [
-            np.zeros(len(tlist) - 1, dtype=np.complex128) for _ in guess_pulses
-        ]
         optimized_pulses = copy.deepcopy(guess_pulses)
-        fw_states = [obj.initial_state for obj in objectives]
+        dynamics.start_forward(optimized_pulses, forward_states0)
         for time_index in range(len(tlist) - 1):  # iterate over time intervals
             dt = tlist[time_index + 1] - tlist[time_index]
             if second_order:
                 σ = sigma(tlist[time_index] + 0.5 * dt)
             # pulse update
-            for i_pulse, guess_pulse in enumerate(guess_pulses):
-                for i_obj, objective in enumerate(objectives):
-                    χ = backward_states[i_obj][time_index]
-                    μ = mu(
-                        objectives,
-                        i_obj,
-                        guess_pulses,
-                        pulses_mapping,
-                        i_pulse,
-                        time_index,
+            for i_pulse in range(len(guess_pulses)):
+                Δϵ_1 = 0.0  # update for "step size" 1
+                for i_obj, chi_norm in enumerate(chi_norms):
+                    # ⟨χ|μ|Ψ⟩, ⟨Δϕ|μ|Ψ⟩ ∈ ℂ
+                    χ_μ_Ψ, Δϕ_μ_Ψ = dynamics.overlaps(
+                        i_obj, guess_pulses, i_pulse, time_index
                     )
-                    Ψ = fw_states[i_obj]
-                    update = overlap(χ, μ(Ψ))  # ⟨χ|μ|Ψ⟩ ∈ ℂ
-                    update *= chi_norms[i_obj]
+                    update = chi_norm * χ_μ_Ψ
                     if second_order:
-                        update += 0.5 * σ * overlap(delta_phis[i_obj], μ(Ψ))
-                    delta_eps[i_pulse][time_index] += update
+                        update += 0.5 * σ * Δϕ_μ_Ψ
+                    Δϵ_1 += update.imag
                 λₐ = lambda_vals[i_pulse]
                 S_t = shape_arrays[i_pulse][time_index]
-                Δϵ_1 = delta_eps[i_pulse][time_index].imag  # for "step size" 1
                 Δϵ = (S_t / λₐ) * Δϵ_1  # ∈ ℝ
                 g_a_integrals[i_pulse] += (S_t / λₐ) * abs(Δϵ_1) ** 2 * dt
                 # dt may vary! -- hence we've included it in each summand
                 optimized_pulses[i_pulse][time_index] += Δϵ
             # forward propagation
-            fw_states = parallel_map[2](
-                _forward_propagation_step,
-                list(range(len(objectives))),
-                (
-                    fw_states,
-                    objectives,
-                    optimized_pulses,
-                    pulses_mapping,
-                    tlist,
-                    time_index,
-                    propagators,
-                ),
-            )
-            if second_order:
-                # Δϕ(t + dt), to be used for the update in the next interval
-                delta_phis = [
-                    fw_states[k] - forward_states0[k][time_index + 1]
-                    for k in range(len(objectives))
-                ]
-                # storage
-                for i_obj in range(len(objectives)):
-                    forward_states[i_obj][time_index + 1] = fw_states[i_obj]
+            dynamics.step(time_index)
+        forward_states = dynamics.finish_forward()
         logger.info("Finished forward propagation/pulse update")
-        fw_states_T = fw_states
+        fw_states_T = dynamics.fw_states
         tau_vals = np.array(
             [
                 overlap(obj.target, fw_state_T)
@@ -804,113 +782,3 @@ def _skip_initial_forward_propagation(objectives, result, sigma, logger):
         # hundreds of iterations. So, this is an undocumented feature.
         forward_states = [[None] for _ in objectives]
     return forward_states
-
-
-def _forward_propagation(
-    i_objective,
-    objectives,
-    pulses,
-    pulses_mapping,
-    tlist,
-    propagators,
-    storage,
-    store_all=True,
-):
-    """Forward-propagate the initial state of a single objective.
-
-    The propagation is over the entire `tlist`.
-    """
-    logger = logging.getLogger('krotov')
-    logger.info(
-        "Started initial forward propagation of objective %d", i_objective
-    )
-    obj = objectives[i_objective]
-    state = obj.initial_state
-    if store_all:
-        storage_array = storage(len(tlist))
-        storage_array[0] = state
-    mapping = pulses_mapping[i_objective]
-    for time_index in range(len(tlist) - 1):  # index over intervals
-        H = plug_in_pulse_values(obj.H, pulses, mapping[0], time_index)
-        c_ops = [
-            plug_in_pulse_values(c_op, pulses, mapping[ic + 1], time_index)
-            for (ic, c_op) in enumerate(obj.c_ops)
-        ]
-        dt = tlist[time_index + 1] - tlist[time_index]
-        state = propagators[i_objective](
-            H, state, dt, c_ops, initialize=(time_index == 0)
-        )
-        if store_all:
-            storage_array[time_index + 1] = state
-    logger.info(
-        "Finished initial forward propagation of objective %d", i_objective
-    )
-    if store_all:
-        return storage_array
-    else:
-        return state
-
-
-def _backward_propagation(
-    i_state,
-    chi_states,
-    adjoint_objectives,
-    pulses,
-    pulses_mapping,
-    tlist,
-    propagators,
-    storage,
-):
-    """Backward-propagate `chi_states[i_state]` over the entire `tlist`."""
-    logger = logging.getLogger('krotov')
-    logger.info("Started backward propagation of state %d", i_state)
-    state = chi_states[i_state]
-    obj = adjoint_objectives[i_state]
-    storage_array = storage(len(tlist))
-    storage_array[-1] = state
-    mapping = pulses_mapping[i_state]
-    for time_index in range(len(tlist) - 2, -1, -1):  # index bw over intervals
-        H = plug_in_pulse_values(
-            obj.H, pulses, mapping[0], time_index, conjugate=True
-        )
-        c_ops = [
-            plug_in_pulse_values(c_op, pulses, mapping[ic + 1], time_index)
-            for (ic, c_op) in enumerate(obj.c_ops)
-        ]
-        dt = tlist[time_index + 1] - tlist[time_index]
-        state = propagators[i_state](
-            H,
-            state,
-            dt,
-            c_ops,
-            backwards=True,
-            initialize=(time_index == len(tlist) - 2),
-        )
-        storage_array[time_index] = state
-    logger.info("Finished backward propagation of state %d", i_state)
-    return storage_array
-
-
-def _forward_propagation_step(
-    i_state,
-    states,
-    objectives,
-    pulses,
-    pulses_mapping,
-    tlist,
-    time_index,
-    propagators,
-):
-    """Forward-propagate `states[i_state]` by a single time step."""
-    state = states[i_state]
-    obj = objectives[i_state]
-    mapping = pulses_mapping[i_state]
-    H = plug_in_pulse_values(obj.H, pulses, mapping[0], time_index)
-    c_ops = [
-        plug_in_pulse_values(c_op, pulses, mapping[ic + 1], time_index)
-        for (ic, c_op) in enumerate(obj.c_ops)
-    ]
-    dt = tlist[time_index + 1] - tlist[time_index]
-    return propagators[i_state](
-        H, state, dt, c_ops, initialize=(time_index == 0)
-    )
