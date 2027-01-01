@@ -29,7 +29,7 @@ dependencies = [
     "glom>=23.5",
     "grapheme>=0.6",
     "numpy>=1.25,<2.0",
-    "qutip>=4.7.5,<5.0",
+    "qutip>=4.7.5,<6.0",
     "scipy>=1.11",
     "threadpoolctl>=3.1",
 ]
