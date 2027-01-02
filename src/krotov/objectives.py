@@ -483,6 +483,9 @@ class Objective:
         - `a` for numpy arrays (of any dimension)
         - `u` for (callable) control functions
 
+        A control that is a string is shown directly, truncated to 40
+        characters.
+
         For example:
 
         ```python
@@ -667,7 +670,12 @@ def _plug_in_qutip_coefficients(H, tlist, args=None):
         control = item[1]
         if isinstance(control, np.ndarray):
             item[1] = _array_as_coefficient(control, tlist)
-        elif isinstance(control, (qutip.Coefficient, qutip.QobjEvo)):
+        elif isinstance(control, qutip.Coefficient):
+            if args:
+                # With QuTiP 5.1, `mesolve` ignores the `args` for a
+                # `Coefficient` if the state is a density matrix
+                item[1] = control.replace_arguments(args)
+        elif isinstance(control, qutip.QobjEvo):
             continue
         elif callable(control):
             # Strings and numbers are not callable, and left to QuTiP

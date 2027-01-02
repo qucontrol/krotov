@@ -68,8 +68,9 @@ def optimize_pulses(
       control. There must be options given for *every* control. As numpy arrays
       are unhashable and thus cannot be used as dict keys, the options for a
       control that is an array must be set using the key `id(control)` (see the
-      example below). The options of any particular control *must* contain the
-      following keys:
+      example below). This also applies to `qutip.Coefficient` objects, which
+      are unhashable in recent versions of QuTiP. The options of any particular
+      control *must* contain the following keys:
 
       - `'lambda_a'`: The Krotov step size (float value). This governs the
         overall magnitude of the pulse update. Large values result in small
@@ -89,7 +90,8 @@ def optimize_pulses(
         signature `(t, args)` receives the entire dict as `args` (`None`, if
         `'args'` is not specified). Otherwise, as recommended by QuTiP, e.g.
         for the signature `(t, E0)`, the control receives each value as a
-        separate keyword argument.
+        separate keyword argument. If the control is a string, the dict
+        contains the values for the names that occur in the string.
 
     - `tlist` (`numpy.ndarray`): Array of time grid values, cf.
       {func}`qutip.mesolve`

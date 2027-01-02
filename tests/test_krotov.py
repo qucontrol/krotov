@@ -561,3 +561,78 @@ def test_zero_chi_state(propagator, caplog):
     result = optimize([orthogonal])
     assert np.all(result.optimized_controls[0] == 0.0)
     assert "cannot be updated" in caplog.text
+
+
+@pytest.mark.parametrize('propagator', ['auto', krotov.propagators.expm])
+@pytest.mark.parametrize('use_coefficient', [False, True])
+def test_string_controls(use_coefficient, propagator, tmp_path):
+    """Test that the optimization for a control that is a string or a
+    `Coefficient` is the same as for the equivalent function."""
+    tlist = np.linspace(0, 5, 51)
+    ket0, ket1 = qutip.basis(2, 0), qutip.basis(2, 1)
+    X, Y, Z = qutip.sigmax(), qutip.sigmay(), qutip.sigmaz()
+    options = dict(lambda_a=5, update_shape=1, args={'E0': 0.2})
+
+    def optimize(eps, key, eps_y=None, **kwargs):
+        H = [-0.5 * Z, [X, eps], [Y, eps if eps_y is None else eps_y]]
+        objective = krotov.Objective(initial_state=ket0, target=ket1, H=H)
+        return krotov.optimize_pulses(
+            [objective],
+            pulse_options={key: options},
+            tlist=tlist,
+            propagator=propagator,
+            chi_constructor=krotov.functionals.chis_ss,
+            info_hook=lambda **kws: krotov.functionals.J_T_ss(**kws),
+            **kwargs,
+        )
+
+    def func(t, E0):
+        return E0 * np.sin(t) ** 2
+
+    expected = optimize(func, func, iter_stop=3)
+    assert expected.info_vals[-1] < 0.9 * expected.info_vals[0]
+
+    if use_coefficient:
+        eps = qutip.coefficient('E0 * sin(t)**2', args={'E0': 1.0})
+        result = optimize(eps, id(eps), iter_stop=3)
+    else:
+        eps = 'E0 * sin(t)**2'
+        eps_y = ''.join(['E0 * ', 'sin(t)**2'])
+        assert eps_y is not eps
+        result = optimize(eps, eps, eps_y, iter_stop=3)
+    assert len(result.optimized_controls) == 1
+    for name in ('guess_controls', 'optimized_controls'):
+        control = getattr(result, name)[0]
+        control_expected = getattr(expected, name)[0]
+        assert np.max(np.abs(control - control_expected)) < 1e-12
+
+    if not use_coefficient:
+        # Unlike functions, strings are preserved in a dump file
+        filename = str(tmp_path / 'result.dump')
+        result.dump(filename)
+        result = krotov.result.Result.load(filename)
+        assert result.objectives[0].H[1][1] == eps
+        result = optimize(eps, eps, continue_from=result, iter_stop=4)
+        expected = optimize(func, func, iter_stop=4)
+        delta = result.optimized_controls[0] - expected.optimized_controls[0]
+        assert np.max(np.abs(delta)) < 1e-12
+
+
+def test_complex_string_control_rejection():
+    """Test that a string is rejected if it is not real-valued."""
+    eps = '0.2 * exp(1j * t)'
+    objective = krotov.Objective(
+        initial_state=qutip.basis(2, 0),
+        target=qutip.basis(2, 1),
+        H=[qutip.sigmaz(), [qutip.sigmax(), eps]],
+    )
+    with pytest.raises(ValueError) as exc_info:
+        krotov.optimize_pulses(
+            [objective],
+            pulse_options={eps: dict(lambda_a=5, update_shape=1)},
+            tlist=np.linspace(0, 5, 51),
+            propagator='auto',
+            chi_constructor=krotov.functionals.chis_re,
+            iter_stop=0,
+        )
+    assert 'all controls must be real-valued' in str(exc_info.value)

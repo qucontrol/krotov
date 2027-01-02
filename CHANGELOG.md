@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Added: Propagators that hold their state while stepping through the time grid, with the methods `'cheby'`, `'taylor'`, `'expm'`, and `'qutip'`. Use these by passing the name of a method, or `'auto'`, as `propagator` to `optimize_pulses` and `Objective.propagate`. This reduces the runtime of an optimization by an order of magnitude compared to `propagator=krotov.propagators.expm` for typical systems. Propagator functions continue to work as before [[#119], [#136]]
 * Added: `krotov.propagators.init_prop` and the abstract base class `PWCPropagator` for stepping through a propagation manually, and for implementing custom propagation methods [[#119], [#136]]
 * Added: Control functions can have the signature `f(t, E0, ...)` recommended by QuTiP 5, in addition to `f(t, args)` [[#135]]
+* Added: The controls in the `objectives` can be in QuTiP's string format, e.g. `'E0 * sin(t)'`, or any other `qutip.Coefficient` object [[#2], [#148]]
 * Fixed: `Objective.mesolve` ignored the `c_ops` argument on Windows and macOS [[#135]]
 * Fixed: `krotov.mu.derivative_wrt_pulse` did not return the commutator for a Hamiltonian in combination with density matrices [[#136]]
 * Fixed: `krotov.info_hooks.print_debug_information` crashed for a list of propagators [[#136]]
@@ -143,6 +144,7 @@ Note: due to the changes in the time discretization of the controls and update s
 [v0.3.0]: https://github.com/qucontrol/krotov/releases/tag/v0.3.0
 [v0.2.0]: https://github.com/qucontrol/krotov/releases/tag/v0.2.0
 [v0.1.0]: https://github.com/qucontrol/krotov/releases/tag/v0.1.0
+[#2]: https://github.com/qucontrol/krotov/issues/2
 [#26]: https://github.com/qucontrol/krotov/issues/26
 [#29]: https://github.com/qucontrol/krotov/issues/29
 [#32]: https://github.com/qucontrol/krotov/issues/32
@@ -186,3 +188,4 @@ Note: due to the changes in the time discretization of the controls and update s
 [#145]: https://github.com/qucontrol/krotov/pull/145
 [#146]: https://github.com/qucontrol/krotov/pull/146
 [#147]: https://github.com/qucontrol/krotov/pull/147
+[#148]: https://github.com/qucontrol/krotov/pull/148
