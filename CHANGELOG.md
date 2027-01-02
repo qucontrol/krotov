@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: When `optimize_pulses` ended with an exception, low-level numerical libraries remained limited to a single thread [[#128], [#150]]
 * Fixed: With `krotov.parallelization.parallel_map_fw_prop_step`, a script could hang at exit if the optimization ended with an exception or an interrupt [[#150]]
 * Fixed: On Linux, with `threadpoolctl` 3.6 or earlier, `optimize_pulses` often ignored a keyboard interrupt when using the `krotov.propagators.expm` propagator [[#128], [#150]]
+* Fixed: `krotov.functionals.F_avg` raised an exception for Hilbert space states in a logical subspace, and `krotov.functionals.gate` returned an object with incorrect `dims` for such states
 
 ## [v1.3.0] - 2024-06-03
 
