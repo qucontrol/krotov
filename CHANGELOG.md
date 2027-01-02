@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: `krotov.objectives.ensemble_objectives` dropped custom attributes such as `weight`. This changes the result of an ensemble optimization with weighted objectives. Delete the attribute from the new objectives to get the earlier behavior [[#140], [#146]]
 * Fixed: The objectives in `Result.optimized_objectives` and from `Result.objectives_with_controls` did not have custom attributes such as `weight` [[#140], [#146]]
 * Fixed: `krotov.conversions.discretize` modified the global warning filters, so that any later `ComplexWarning` was raised as an exception [[#141], [#147]]
+* Fixed: On Linux, with `threadpoolctl` 3.6 or earlier, `optimize_pulses` often ignored a keyboard interrupt when using the `krotov.propagators.expm` propagator [[#128], [#150]]
 
 ## [v1.3.0] - 2024-06-03
 
@@ -178,6 +179,7 @@ Note: due to the changes in the time discretization of the controls and update s
 [#82]: https://github.com/qucontrol/krotov/issues/82
 [#96]: https://github.com/qucontrol/krotov/issues/96
 [#119]: https://github.com/qucontrol/krotov/issues/119
+[#128]: https://github.com/qucontrol/krotov/issues/128
 [#135]: https://github.com/qucontrol/krotov/pull/135
 [#136]: https://github.com/qucontrol/krotov/pull/136
 [#137]: https://github.com/qucontrol/krotov/issues/137
@@ -192,3 +194,4 @@ Note: due to the changes in the time discretization of the controls and update s
 [#147]: https://github.com/qucontrol/krotov/pull/147
 [#148]: https://github.com/qucontrol/krotov/pull/148
 [#149]: https://github.com/qucontrol/krotov/pull/149
+[#150]: https://github.com/qucontrol/krotov/pull/150
