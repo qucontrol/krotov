@@ -361,3 +361,21 @@ def test_gate_dims(sqrt_SWAP_basis, canonical_basis):
     U = krotov.functionals.gate(canonical_basis, sqrt_SWAP_basis)
     assert U.dims == [[2, 2], [2, 2]]
     assert (U - qutip_gates.sqrtswap()).norm('max') < 1e-14
+
+
+def test_gate_density_matrices(sqrt_SWAP_basis, canonical_basis):
+    """Test that density matrices are rejected (#123)
+
+    The overlaps of density matrices are transition probabilities, not the
+    elements of a gate, and the projectors onto the basis states do not
+    determine the phases of the gate.
+    """
+    rhos = [qutip.ket2dm(psi) for psi in canonical_basis]
+    rhos_T = [qutip.ket2dm(psi) for psi in sqrt_SWAP_basis]
+    for args in [
+        (rhos, rhos_T),
+        (canonical_basis, rhos_T),
+        (rhos, sqrt_SWAP_basis),
+    ]:
+        with pytest.raises(ValueError, match="not states of type 'oper'"):
+            krotov.functionals.gate(*args)

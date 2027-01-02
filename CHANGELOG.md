@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: When `optimize_pulses` ended with an exception, low-level numerical libraries remained limited to a single thread [[#128], [#150]]
 * Fixed: With `krotov.parallelization.parallel_map_fw_prop_step`, a script could hang at exit if the optimization ended with an exception or an interrupt [[#150]]
 * Fixed: On Linux, with `threadpoolctl` 3.6 or earlier, `optimize_pulses` often ignored a keyboard interrupt when using the `krotov.propagators.expm` propagator [[#128], [#150]]
+* Fixed: `krotov.functionals.gate` raises a `ValueError` for density matrices, instead of returning the matrix of transition probabilities `|Uᵢⱼ|²`. Calculate the gate from the propagated Hilbert space basis states, or use `krotov.functionals.F_avg` for dissipative dynamics. If you need the transition probabilities, calculate the overlaps of the density matrices with `qutip.Qobj.overlap` [[#123]]
 * Fixed: `krotov.functionals.F_avg` raised an exception for Hilbert space states in a logical subspace, and `krotov.functionals.gate` returned an object with incorrect `dims` for such states
 
 ## [v1.3.0] - 2024-06-03
@@ -183,6 +184,7 @@ Note: due to the changes in the time discretization of the controls and update s
 [#82]: https://github.com/qucontrol/krotov/issues/82
 [#96]: https://github.com/qucontrol/krotov/issues/96
 [#119]: https://github.com/qucontrol/krotov/issues/119
+[#123]: https://github.com/qucontrol/krotov/issues/123
 [#128]: https://github.com/qucontrol/krotov/issues/128
 [#135]: https://github.com/qucontrol/krotov/pull/135
 [#136]: https://github.com/qucontrol/krotov/pull/136
