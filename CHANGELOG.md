@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: The objectives in `Result.optimized_objectives` and from `Result.objectives_with_controls` did not have custom attributes such as `weight` [[#140], [#146]]
 * Fixed: `krotov.conversions.discretize` modified the global warning filters, so that any later `ComplexWarning` was raised as an exception [[#141], [#147]]
 * Fixed: When `optimize_pulses` ended with an exception, low-level numerical libraries remained limited to a single thread [[#128], [#150]]
+* Fixed: With `krotov.parallelization.parallel_map_fw_prop_step`, a script could hang at exit if the optimization ended with an exception or an interrupt [[#150]]
 * Fixed: On Linux, with `threadpoolctl` 3.6 or earlier, `optimize_pulses` often ignored a keyboard interrupt when using the `krotov.propagators.expm` propagator [[#128], [#150]]
 
 ## [v1.3.0] - 2024-06-03

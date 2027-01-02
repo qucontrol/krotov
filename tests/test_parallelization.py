@@ -1,6 +1,8 @@
 """Tests of krotov.parallelization."""
 
 import io
+import subprocess
+import sys
 from functools import partial
 
 import numpy as np
@@ -184,3 +186,59 @@ def test_parallel_map_fw_prop_step_loky(transmon_xgate_system):
     except RuntimeError:
         # parallelization without LOKY doesn't work on all platforms
         pass
+
+
+_INTERRUPTED_SCRIPT = """
+import numpy as np
+import qutip
+
+import krotov
+
+
+def guess(t, args):
+    return 0.2
+
+
+def mu(objectives, i_objective, pulses, pulses_mapping, i_pulse, time_index):
+    # only called in the main process
+    if time_index == 5:
+        raise KeyboardInterrupt
+    return objectives[i_objective].H[1][0]
+
+
+if __name__ == "__main__":
+    objective = krotov.Objective(
+        initial_state=qutip.ket('0'),
+        target=qutip.ket('1'),
+        H=[qutip.sigmaz(), [qutip.sigmax(), guess]],
+    )
+    result = krotov.optimize_pulses(
+        [objective],
+        pulse_options={guess: dict(lambda_a=5, update_shape=1)},
+        tlist=np.linspace(0, 5, 10),
+        propagator=krotov.propagators.expm,
+        chi_constructor=krotov.functionals.chis_re,
+        mu=mu,
+        parallel_map=(
+            qutip.serial_map,
+            qutip.serial_map,
+            krotov.parallelization.parallel_map_fw_prop_step,
+        ),
+    )
+    print(result.message)
+"""
+
+
+def test_exit_after_interrupt(tmp_path):
+    """Test that a script exits if an interrupt does not reach the processes
+    for the parallel forward propagation."""
+    script = tmp_path / 'script.py'
+    script.write_text(_INTERRUPTED_SCRIPT)
+    process = subprocess.run(
+        [sys.executable, str(script)],
+        stdout=subprocess.PIPE,
+        text=True,
+        timeout=60,
+        check=True,
+    )
+    assert process.stdout.strip() == "Interrupted by user"
