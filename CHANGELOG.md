@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Changed: `Objective.propagate` returns a QuTiP 5 `Result` object [[#135]]
 * Changed: The documentation is now written in Markdown, and the page names no longer start with a number
 * Changed: With Python 3.14 and later, multi-process parallelization on Linux no longer "forks" the current process by default, so that functions defined in a notebook or as a `lambda` may fail to transfer to the subprocesses. Call `krotov.parallelization.set_parallelization(start_method='fork')` for the earlier behavior [[#135]]
+* Changed: After a keyboard interrupt (`Ctrl-C`, or "Interrupt Kernel" in a Jupyter notebook), `optimize_pulses` returns the `Result` from the last completed iteration, with the `message` `"Interrupted by user"`, instead of raising a `KeyboardInterrupt`. Thus, the code after the optimization now runs also after an interrupt. To stop a script, check `result.message`. Interrupting before the end of the initial forward propagation still raises a `KeyboardInterrupt` [[#128], [#150]]
 * Added: Support for Python 3.13, 3.14, and 3.15 [[#135]]
 * Added: Propagators that hold their state while stepping through the time grid, with the methods `'cheby'`, `'taylor'`, `'expm'`, and `'qutip'`. Use these by passing the name of a method, or `'auto'`, as `propagator` to `optimize_pulses` and `Objective.propagate`. This reduces the runtime of an optimization by an order of magnitude compared to `propagator=krotov.propagators.expm` for typical systems. Propagator functions continue to work as before [[#119], [#136]]
 * Added: `krotov.propagators.init_prop` and the abstract base class `PWCPropagator` for stepping through a propagation manually, and for implementing custom propagation methods [[#119], [#136]]
@@ -29,6 +30,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: `krotov.objectives.ensemble_objectives` dropped custom attributes such as `weight`. This changes the result of an ensemble optimization with weighted objectives. Delete the attribute from the new objectives to get the earlier behavior [[#140], [#146]]
 * Fixed: The objectives in `Result.optimized_objectives` and from `Result.objectives_with_controls` did not have custom attributes such as `weight` [[#140], [#146]]
 * Fixed: `krotov.conversions.discretize` modified the global warning filters, so that any later `ComplexWarning` was raised as an exception [[#141], [#147]]
+* Fixed: When `optimize_pulses` ended with an exception, low-level numerical libraries remained limited to a single thread [[#128], [#150]]
+* Fixed: With `krotov.parallelization.parallel_map_fw_prop_step`, a script could hang at exit if the optimization ended with an exception or an interrupt [[#150]]
+* Fixed: On Linux, with `threadpoolctl` 3.6 or earlier, `optimize_pulses` often ignored a keyboard interrupt when using the `krotov.propagators.expm` propagator [[#128], [#150]]
 
 ## [v1.3.0] - 2024-06-03
 
@@ -178,6 +182,7 @@ Note: due to the changes in the time discretization of the controls and update s
 [#82]: https://github.com/qucontrol/krotov/issues/82
 [#96]: https://github.com/qucontrol/krotov/issues/96
 [#119]: https://github.com/qucontrol/krotov/issues/119
+[#128]: https://github.com/qucontrol/krotov/issues/128
 [#135]: https://github.com/qucontrol/krotov/pull/135
 [#136]: https://github.com/qucontrol/krotov/pull/136
 [#137]: https://github.com/qucontrol/krotov/issues/137
@@ -192,3 +197,4 @@ Note: due to the changes in the time discretization of the controls and update s
 [#147]: https://github.com/qucontrol/krotov/pull/147
 [#148]: https://github.com/qucontrol/krotov/pull/148
 [#149]: https://github.com/qucontrol/krotov/pull/149
+[#150]: https://github.com/qucontrol/krotov/pull/150

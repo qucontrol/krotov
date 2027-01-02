@@ -636,3 +636,246 @@ def test_complex_string_control_rejection():
             iter_stop=0,
         )
     assert 'all controls must be real-valued' in str(exc_info.value)
+
+
+class _RaiseInIteration:
+    """Propagator that raises an exception inside of the given iteration, in
+    the middle of the forward propagation with the pulse update."""
+
+    def __init__(self, iteration, nt, exc, cause=None):
+        # Before `iteration`, there is the initial propagation, and a backward
+        # and a forward propagation in every iteration.
+        self.countdown = (2 * iteration) * (nt - 1) + nt // 2
+        self.exc = exc
+        self.cause = cause
+
+    def __call__(self, *args, **kwargs):
+        self.countdown -= 1
+        if self.countdown == 0:
+            if self.cause is None:
+                raise self.exc  # unlike `from None`, keep the `__context__`
+            raise self.exc from self.cause
+        return krotov.propagators.expm(*args, **kwargs)
+
+    def __deepcopy__(self, memo):
+        return self
+
+
+@pytest.fixture
+def optimize(simple_state_to_state_system):
+    """Function for running an optimization of a simple system."""
+    objectives, pulse_options, _ = simple_state_to_state_system
+    tlist = np.linspace(0, 5, 50)
+
+    def _optimize(**kwargs):
+        options = dict(
+            pulse_options=pulse_options,
+            tlist=tlist,
+            propagator=krotov.propagators.expm,
+            chi_constructor=krotov.functionals.chis_re,
+            info_hook=lambda **args: args['iteration'],
+            store_all_pulses=True,
+        )
+        options.update(kwargs)
+        return krotov.optimize_pulses(objectives, **options)
+
+    return _optimize
+
+
+@pytest.mark.parametrize(
+    'exc, cause',
+    [
+        (KeyboardInterrupt(), None),
+        # like `scipy.integrate.ode`
+        (ValueError("must not return a tuple"), KeyboardInterrupt()),
+    ],
+)
+def test_interrupt(exc, cause, optimize, caplog):
+    """Test that an interrupt in the middle of a pulse update returns the
+    result of the last completed iteration, and that it can be continued."""
+    expected = optimize(iter_stop=2)
+    result = optimize(
+        propagator=_RaiseInIteration(3, 50, exc, cause), iter_stop=5
+    )
+    assert "interrupted" in caplog.text
+    assert result.end_local_time is not None
+    assert result.iters == [0, 1, 2]
+    _assert_same_result(result, expected)
+
+    continued = optimize(continue_from=result, iter_stop=4)
+    expected = optimize(iter_stop=4)
+    assert continued.iters == [0, 1, 2, 3, 4]
+    assert continued.message == "Reached 4 iterations"
+    assert np.allclose(
+        continued.optimized_controls, expected.optimized_controls
+    )
+
+
+def _assert_same_result(result, expected):
+    """Check that an interrupted `result` is the same as the `expected` result
+    of an optimization that was not interrupted."""
+    n = len(expected.iters)
+    assert result.message == "Interrupted by user"
+    assert result.iters == expected.iters
+    assert result.info_vals == expected.info_vals
+    assert len(result.iter_seconds) == n
+    assert np.array_equal(result.tau_vals, expected.tau_vals)
+    assert np.array_equal(result.all_pulses, expected.all_pulses)
+    assert len(result.all_pulses) == n
+    assert np.array_equal(
+        result.optimized_controls, expected.optimized_controls
+    )
+    assert result.states == expected.states
+
+
+class _Sigma(krotov.second_order.Sigma):
+    """Constant σ(t), optionally with an interrupt in `refresh`."""
+
+    def __init__(self, interrupt_in=None):
+        self.interrupt_in = interrupt_in
+
+    def __call__(self, t):
+        return -0.1
+
+    def refresh(self, *, result, **kwargs):
+        if result.iters[-1] == self.interrupt_in:
+            raise KeyboardInterrupt
+
+
+@pytest.mark.parametrize(
+    'where, last_iter',
+    [
+        ('info_hook', 2),
+        ('check_convergence', 3),
+        ('refresh', 3),
+    ],
+)
+@pytest.mark.parametrize('use_continue_from', [False, True])
+def test_interrupt_in_callback(where, last_iter, use_continue_from, optimize):
+    """Test an interrupt in iteration 3, outside of the propagation, for a
+    second-order optimization with a stateful propagator."""
+
+    def info_hook(**args):
+        if where == 'info_hook' and args['iteration'] == 3:
+            raise KeyboardInterrupt
+        return args['iteration']
+
+    def check_convergence(result):
+        if where == 'check_convergence' and result.iters[-1] == 3:
+            raise KeyboardInterrupt
+
+    def _optimize(**kwargs):
+        return optimize(propagator='auto', **kwargs)
+
+    options = {}
+    if use_continue_from:
+        options['continue_from'] = _optimize(sigma=_Sigma(), iter_stop=1)
+    expected = _optimize(sigma=_Sigma(), iter_stop=last_iter, **options)
+    result = _optimize(
+        sigma=_Sigma(3 if where == 'refresh' else None),
+        info_hook=info_hook,
+        check_convergence=check_convergence,
+        **options,
+    )
+    _assert_same_result(result, expected)
+
+
+@pytest.mark.parametrize('name', ['optimized_controls', 'states'])
+def test_interrupt_while_updating_result(name, optimize, monkeypatch):
+    """Test an interrupt when some of the attributes of the result are already
+    updated for the current iteration."""
+    expected = optimize(iter_stop=2)
+
+    class _Result(krotov.result.Result):
+        def __setattr__(self, key, value):
+            if key == name and self.iters[-1:] == [3] and not self._raised:
+                self.__dict__['_raised'] = True
+                raise KeyboardInterrupt
+            super().__setattr__(key, value)
+
+        _raised = False
+
+    monkeypatch.setattr(krotov.optimize, 'Result', _Result)
+    result = optimize()
+    assert result._raised
+    _assert_same_result(result, expected)
+
+
+@pytest.mark.parametrize(
+    'exc, cause',
+    [
+        (KeyboardInterrupt(), None),
+        (ValueError("must not return a tuple"), KeyboardInterrupt()),
+    ],
+)
+def test_interrupt_without_result(exc, cause, optimize):
+    """Test that an interrupt in the initial propagation is raised."""
+    with pytest.raises(KeyboardInterrupt):
+        optimize(propagator=_RaiseInIteration(0, 50, exc, cause))
+
+
+def test_exception_is_not_interrupt(optimize):
+    """Test that other exceptions are raised, including when the optimization
+    runs while a `KeyboardInterrupt` is being handled."""
+    with pytest.raises(ValueError, match="invalid"):
+        optimize(propagator=_RaiseInIteration(2, 50, ValueError("invalid")))
+    try:
+        raise KeyboardInterrupt
+    except KeyboardInterrupt:
+        with pytest.raises(ValueError, match="invalid"):
+            optimize(
+                propagator=_RaiseInIteration(2, 50, ValueError("invalid"))
+            )
+
+
+def test_exception_while_handling_interrupt(optimize):
+    """Test that an error is raised if it occurs in user code that handles an
+    interrupt."""
+
+    def info_hook(**args):
+        if args['iteration'] == 2:
+            try:
+                raise KeyboardInterrupt
+            except KeyboardInterrupt:
+                raise OSError("cannot write file")
+
+    with pytest.raises(OSError, match="cannot write file"):
+        optimize(info_hook=info_hook)
+
+
+def test_circular_exception_chain(optimize):
+    """Test that an exception that is its own cause is raised."""
+    exc = ValueError("invalid")
+    with pytest.raises(ValueError, match="invalid"):
+        optimize(propagator=_RaiseInIteration(2, 50, exc, cause=exc))
+
+
+@pytest.mark.parametrize('iteration', [0, 2])
+@pytest.mark.parametrize('exc', [KeyboardInterrupt(), ValueError("invalid")])
+def test_restore_thread_limits(iteration, exc, optimize, monkeypatch):
+    """Test that the thread limits are removed after an exception."""
+    limits = []
+
+    class _ThreadpoolLimits:
+        def __init__(self, limits):
+            self.limits = limits
+            self.active = True
+
+        def unregister(self):
+            self.active = False
+
+    def threadpool_limits(**kwargs):
+        limits.append(_ThreadpoolLimits(**kwargs))
+        return limits[-1]
+
+    monkeypatch.setattr(
+        krotov.optimize.threadpoolctl, 'threadpool_limits', threadpool_limits
+    )
+    try:
+        optimize(
+            propagator=_RaiseInIteration(iteration, 50, exc),
+            limit_thread_pool=True,
+        )
+    except (KeyboardInterrupt, ValueError):
+        pass
+    assert [limit.active for limit in limits] == [False]

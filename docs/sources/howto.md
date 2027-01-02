@@ -389,6 +389,15 @@ Optimizations usually take several hundred to several thousand iterations to ful
 
 In order to continue after such a crash, you can restore a {class}`.Result` object containing the recent state of the optimization using {meth}`.Result.load` (with the original `objectives` and `finalize=True` if the dump file originates from {func}`.dump_result`). You may then call {func}`.optimize_pulses` and pass the loaded {class}`.Result` object as `continue_from`. The new optimization will start from the most recent optimized controls as a guess, and continue to count iterations from the previous result. See {ref}`howto-continue-optimization` for further details.
 
+You can also end an optimization early on purpose, with `Ctrl-C` in a terminal, or with "Interrupt Kernel" in a Jupyter notebook. In this case, {func}`.optimize_pulses` returns the {class}`.Result` from the last completed iteration, with `"Interrupted by user"` as the {attr}`~.Result.message`. You can analyze or store that result as usual, and pass it as `continue_from` to resume the optimization. Only an interrupt before the end of the initial forward propagation raises a {exc}`KeyboardInterrupt`.
+
+Note that the interrupt does not stop the code that follows the optimization. In a notebook, "Run All" continues with the next cell. Similarly, a script that runs several optimizations in a loop continues with the next one, unless you check the result:
+
+```python
+if result.message.startswith("Interrupted"):
+    break
+```
+
 (howto-continue-optimization)=
 ## How to continue from a previous optimization
 

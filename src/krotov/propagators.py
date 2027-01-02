@@ -84,7 +84,7 @@ import cmath
 import copy
 import math
 from abc import ABC, abstractmethod
-from functools import partial
+from functools import cache, partial
 from types import SimpleNamespace
 
 import numpy as np
@@ -1035,6 +1035,16 @@ PROPAGATION_METHODS = {
 """The propagation methods that can be referred to by name."""
 
 
+@cache
+def _threadpool_controller():
+    """The thread pools of the current process."""
+    # Finding the thread pools requires a scan of all loaded libraries. This is
+    # too slow to do in every time step. Also, on Linux, threadpoolctl < 3.7
+    # does the scan in a ctypes callback, where Python prints and then ignores
+    # any KeyboardInterrupt.
+    return threadpoolctl.ThreadpoolController()
+
+
 def expm(H, state, dt, c_ops=None, backwards=False, initialize=False):
     """Propagate using matrix exponentiation.
 
@@ -1072,7 +1082,7 @@ def expm(H, state, dt, c_ops=None, backwards=False, initialize=False):
         state.type in ['ket', 'bra'] and A.type == 'oper'
     )
     if ok_types:
-        with threadpoolctl.threadpool_limits(limits=1):
+        with _threadpool_controller().limit(limits=1):
             return ((A * dt).expm())(state)
     else:
         raise NotImplementedError(

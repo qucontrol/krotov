@@ -76,7 +76,7 @@ class Result:
 
     message: str
     """Description of why {func}`.optimize_pulses` completed, e.g., "Reached
-    1000 iterations"."""
+    1000 iterations", or "Interrupted by user"."""
 
     time_fmt = "%Y-%m-%d %H:%M:%S"
     """Format used in {attr}`start_local_time_str` and

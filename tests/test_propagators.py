@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 import qutip
 import scipy.sparse.linalg
+import threadpoolctl
 
 import krotov
 
@@ -35,6 +36,26 @@ def test_density_matrix_ode_propagator(reentrant, slope, dtype):
         rho = propagator(H, rho, 0.1, initialize=(step == 0))
         rho_expm = krotov.propagators.expm(H, rho_expm, 0.1)
     assert np.max(np.abs((rho - rho_expm).full())) < 1e-9
+
+
+def test_expm_scans_libraries_once(monkeypatch):
+    """Test that `expm` does not search for thread pools in every step."""
+    scans = []
+    load_libraries = threadpoolctl.ThreadpoolController._load_libraries
+
+    def _load_libraries(self):
+        scans.append(self)
+        return load_libraries(self)
+
+    monkeypatch.setattr(
+        threadpoolctl.ThreadpoolController, '_load_libraries', _load_libraries
+    )
+    krotov.propagators._threadpool_controller.cache_clear()
+    psi = qutip.basis(2, 0)
+    for _ in range(3):
+        psi = krotov.propagators.expm([qutip.sigmax()], psi, 0.1)
+    assert abs(psi.norm() - 1) < 1e-12
+    assert len(scans) == 1
 
 
 def _system(kind, N=4):

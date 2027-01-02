@@ -333,7 +333,9 @@ class Consumer(multiprocessing.Process):
     """
 
     def __init__(self, task_queue, result_queue, data):
-        super().__init__()
+        # If the optimization ends early, there is no "poison pill". A daemon
+        # process does not keep the interpreter from exiting.
+        super().__init__(daemon=True)
         self.task_queue = task_queue
         self.result_queue = result_queue
         self.data = data
@@ -350,16 +352,18 @@ class Consumer(multiprocessing.Process):
         if USE_THREADPOOL_LIMITS:
             _threadpool_limits = threadpool_limits
 
-        while True:
-            next_task = self.task_queue.get()
-            if next_task is None:
-                # Poison pill means shutdown
-                self.task_queue.task_done()
-                break
-            with _threadpool_limits(limits=1):
+        # Setting the limits requires a slow scan of all loaded libraries, so
+        # this must not happen for every task
+        with _threadpool_limits(limits=1):
+            while True:
+                next_task = self.task_queue.get()
+                if next_task is None:
+                    # Poison pill means shutdown
+                    self.task_queue.task_done()
+                    break
                 answer = next_task(self.data)
-            self.task_queue.task_done()
-            self.result_queue.put(answer)
+                self.task_queue.task_done()
+                self.result_queue.put(answer)
 
 
 class FwPropStepTask:
