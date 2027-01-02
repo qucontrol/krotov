@@ -6,6 +6,7 @@
 - Arbitrary equations of motion, through a `propagator` callback function
 - Arbitrary optimization functionals, through a `chi_constructor` callback function
 - Allows injection of arbitrary code, through a `modify_params_after_iter` function
+- Amplitude constraints and non-linear controls, through parameterization, see {mod}`krotov.parameterizations`
 - Customizable parallelization of the propagation of different objectives
 - Customizable analysis and convergence check
 - Support for dissipative dynamics (Liouville space)
@@ -13,5 +14,4 @@
 
 **Not yet implemented:**
 
-- non-linear controls
 - state-dependent constraints

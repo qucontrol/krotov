@@ -255,25 +255,24 @@ to constrain the spectrum of the pulse to angular frequencies $\omega \in [0, 7]
 
 Modifying the optimized pulses "manually" through a `modify_params_after_iter` function means that we lose all guarantees of monotonic convergence. If the optimization with a spectral filter does not converge, you should increase the value of $\lambda_a$ in the `pulse_options` that are passed to {func}`.optimize_pulses`. A larger value of $\lambda_a$ results in smaller updates in each iteration. This should also translate into the filtered pulses being closer to the unfiltered pulses, increasing the probability that the changes due to the filter do not undo the monotonic convergence. You may also find that the optimization fails if the control problem physically cannot be solved with controls in the desired spectral range. Without a good physical intuition, trial and error may be required.
 
+(howto-limit-amplitude)=
 ## How to limit the amplitude of the controls
 
-Amplitude constraints on the control can be realized indirectly through parametrization {cite}`MuellerPRA2011`. For example, consider the physical Hamiltonian $\Op{H} = \Op{H}_0 + \epsilon(t) \Op{H}_1$.
+Amplitude constraints on the control can be realized indirectly through parameterization {cite}`MuellerPRA2011`. For example, consider the physical Hamiltonian $\Op{H} = \Op{H}_0 + \epsilon(t) \Op{H}_1$. The amplitude $\epsilon(t)$ is expressed in terms of an unconstrained control $u(t)$, and Krotov's method calculates the update $\Delta u(t)$ in each iteration. The {mod}`krotov.parameterizations` module provides several functions $\epsilon(u)$:
 
-There are several possible parametrizations of $\epsilon(t)$ in terms of an unconstrained function $u(t)$:
-
-- For $\epsilon(t) \ge 0$:
+- For $\epsilon(t) \ge 0$, {class}`.SquareParameterization`:
 
   $$
   \epsilon(t) = u^2(t)
   $$
 
-- For $0 \le \epsilon(t) < \epsilon_{\max}$:
+- For $0 \le \epsilon(t) < \epsilon_{\max}$, {class}`.TanhSqParameterization`, or the similar {class}`.LogisticSqParameterization`:
 
   $$
   \epsilon(t) = \epsilon_{\max} \tanh^2\left(u(t)\right)
   $$
 
-- For $\epsilon_{\min} < \epsilon(t) < \epsilon_{\max}$:
+- For $\epsilon_{\min} < \epsilon(t) < \epsilon_{\max}$, {class}`.TanhParameterization`, or the similar {class}`.LogisticParameterization`:
 
   $$
   \epsilon(t)
@@ -282,9 +281,54 @@ There are several possible parametrizations of $\epsilon(t)$ in terms of an unco
         + \frac{\epsilon_{\max} + \epsilon_{\min}}{2}
   $$
 
-Krotov's method can now calculate the update $\Delta u(t)$ in each iteration, and then $\Delta \epsilon(t)$ via the above equations.
+In the Hamiltonian, use a {class}`.ParameterizedAmplitude` instead of the control. Usually, the easiest way to construct it is from a guess for the physical amplitude $\epsilon(t)$:
 
-There is a caveat: In the update equation {eq}`krotov_first_order_update`, we now have the term
+```python
+>>> import numpy as np
+>>> import qutip
+>>> import krotov
+>>> from krotov.parameterizations import (
+...     ParameterizedAmplitude, TanhParameterization
+... )
+>>> def guess(t, args):
+...     return 0.2 * np.sin(np.pi * t / 5)
+>>> ampl = ParameterizedAmplitude.from_epsilon(
+...     guess, TanhParameterization(-0.5, 0.5)
+... )
+>>> H = [-0.5 * qutip.sigmaz(), [qutip.sigmax(), ampl]]
+>>> objective = krotov.Objective(
+...     initial_state=qutip.basis(2, 0), target=qutip.basis(2, 1), H=H
+... )
+
+```
+
+The control for the optimization is $u(t)$, which is the `control` attribute of the amplitude. This is the key for the `pulse_options`:
+
+```python
+>>> tlist = np.linspace(0, 5, 100)
+>>> result = krotov.optimize_pulses(
+...     [objective],
+...     pulse_options={ampl.control: dict(lambda_a=0.5, update_shape=1)},
+...     tlist=tlist,
+...     propagator='auto',
+...     chi_constructor=krotov.functionals.chis_ss,
+...     iter_stop=5,
+... )
+
+```
+
+Accordingly, `result.optimized_controls` contains the values of $u(t)$, and the reported $\int g_a(t) \dd t$ is for the update $\Delta u(t)$. The {attr}`.Result.optimized_objectives` contain the amplitude for the optimized $u(t)$, so that their {meth}`~.Objective.mesolve` and {meth}`~.Objective.propagate` methods simulate the dynamics for the physical amplitude. Use {func}`.discretize` to obtain the values of $\epsilon(t)$:
+
+```python
+>>> opt_ampl = result.optimized_objectives[0].H[1][1]
+>>> epsilon = krotov.conversions.discretize(opt_ampl, tlist)
+>>> assert np.all(np.abs(epsilon) < 0.5)
+
+```
+
+See the notebook [Optimization with Amplitude Constraints](notebooks/10_example_amplitude_constraints.ipynb) for a full example.
+
+There are two caveats. First, in the update equation {eq}`krotov_first_order_update`, we now have the term
 
 $$
 \Bigg(
@@ -296,9 +340,22 @@ $$
 \Bigg)
 $$
 
-on the right-hand side. As the dependence of $\epsilon(t)$ on $u(t)$ is non-linear, we are left with a dependency on the unknown updated parametrization $u^{(i+1)}(t)$. We resolve this by approximating $u^{(i+1)}(t) \approx u^{(i)}(t)$, or equivalently $\Delta u(t) \ll u(t)$, which can be enforced by choosing a sufficiently large value of $\lambda_a$ in the `pulse_options` that are passed to {func}`.optimize_pulses`.
+on the right-hand side. As the dependence of $\epsilon(t)$ on $u(t)$ is non-linear, we are left with a dependency on the unknown updated control $u^{(i+1)}(t)$. We resolve this by approximating $u^{(i+1)}(t) \approx u^{(i)}(t)$. This requires a sufficiently small update $\Delta u(t)$, and thus a sufficiently large value of $\lambda_a$. If the value of the functional increases in any iteration, increase $\lambda_a$. Note that a suitable value may be very different from that for optimizing $\epsilon(t)$ directly, as $\lambda_a$ now applies to $u(t)$.
 
-Currently, the `krotov` package does not yet support parametrizations in the above form, although this is a {issue}`planned feature <23>`. In the meantime, you could modify the control to fit within the desired amplitude constraints in the same way as applying spectral constraints, see {ref}`howto-spectral-constraints`.
+Second, the update is proportional to $\partial\epsilon/\partial u$, and thus vanishes where that derivative is zero. This is the case where $\epsilon(t)$ reaches $\epsilon_{\min}$ or $\epsilon_{\max}$, and also where $u(t) = 0$ for the parameterizations that are quadratic in $u$ around zero ({class}`.SquareParameterization`, {class}`.TanhSqParameterization`, and {class}`.LogisticSqParameterization`). The optimization cannot change the control at these points, so the guess should avoid them, except where it has to be zero, e.g., at the beginning and end of the pulse.
+
+The same mechanism can describe a physical coupling that is non-linear in the control. For example, with a control function `u`, the Hamiltonian
+
+```python
+>>> from krotov.parameterizations import SquareParameterization
+>>> def u(t, args):
+...     return 0.2 * np.sin(np.pi * t / 5)
+>>> u_squared = ParameterizedAmplitude(u, SquareParameterization())
+>>> H = [-0.5 * qutip.sigmaz(), [qutip.sigmax(), u], [qutip.sigmaz(), u_squared]]
+
+```
+
+has a single control $u(t)$ that couples both linearly to $\Op{\sigma}_x$ and quadratically to $\Op{\sigma}_z$. For functions other than the predefined ones, subclass {class}`.PulseParameterization`.
 
 ## How to parallelize the optimization
 

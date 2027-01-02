@@ -87,7 +87,7 @@ class SteppingDynamics:
         self.nt = len(tlist)
         self.storage = storage  # None for StateStorage
         self.parallel_map = parallel_map
-        self.mu = mu  # None for ∂H/∂ϵ from the linear H
+        self.mu = mu  # None for ∂H/∂u from the terms of the generator
         self.overlap = overlap  # None for np.vdot
         self.store_forward = store_forward
         self.generators = []
@@ -193,16 +193,20 @@ class SteppingDynamics:
         generator = self.generators[i_obj]
         mu_psi = self._mu_psi[i_obj]
         if self.mu is None:
-            if self._mu_ops[i_obj][i_pulse] is None:
+            terms = self._mu_ops[i_obj][i_pulse]
+            if len(terms) == 0:
                 return 0.0, 0.0
-            factor, op = self._mu_ops[i_obj][i_pulse]
             mu_psi.fill(0.0)
-            _multiply(
-                op,
-                self._psi_columns[i_obj],
-                factor,
-                self._mu_psi_columns[i_obj],
-            )
+            for parameterization, factor, op in terms:
+                if parameterization is not None:
+                    u = pulses[i_pulse][n]
+                    factor = factor * parameterization.derivative(u)
+                _multiply(
+                    op,
+                    self._psi_columns[i_obj],
+                    factor,
+                    self._mu_psi_columns[i_obj],
+                )
         else:
             mu = self.mu(
                 self.objectives, i_obj, pulses, self.pulses_mapping, i_pulse, n

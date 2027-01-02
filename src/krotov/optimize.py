@@ -23,6 +23,7 @@ from .conversions import (
 from .info_hooks import chain
 from .mu import derivative_wrt_pulse
 from .parallelization import USE_THREADPOOL_LIMITS
+from .parameterizations import ParameterizedAmplitude, _check_real
 from .propagators import Propagator, _parse_method, expm
 from .result import Result
 from .second_order import _overlap
@@ -69,7 +70,10 @@ def optimize_pulses(
       are unhashable and thus cannot be used as dict keys, the options for a
       control that is an array must be set using the key `id(control)` (see the
       example below). This also applies to `qutip.Coefficient` objects, which
-      are unhashable in recent versions of QuTiP. The options of any particular
+      are unhashable in recent versions of QuTiP. For a
+      {class}`.ParameterizedAmplitude`, the key is its
+      {attr}`~.ParameterizedAmplitude.control`, and the options apply to that
+      control, not to the physical amplitude. The options of any particular
       control *must* contain the following keys:
 
       - `'lambda_a'`: The Krotov step size (float value). This governs the
@@ -291,6 +295,7 @@ def optimize_pulses(
         guess_controls, guess_pulses = _restore_from_previous_result(
             continue_from, objectives, tlist, store_all_pulses
         )
+    _check_amplitudes(objectives, guess_pulses, pulses_mapping)
 
     if use_stepping:
         dynamics = SteppingDynamics(
@@ -478,6 +483,8 @@ def optimize_pulses(
                     if second_order:
                         update += 0.5 * σ * Δϕ_μ_Ψ
                     Δϵ_1 += update.imag
+                # For a `ParameterizedAmplitude`, μ depends on the value of the
+                # pulse. We approximate the updated pulse by the guess pulse.
                 λₐ = lambda_vals[i_pulse]
                 S_t = shape_arrays[i_pulse][time_index]
                 Δϵ = (S_t / λₐ) * Δϵ_1  # ∈ ℝ
@@ -695,6 +702,18 @@ def _initialize_krotov_controls(objectives, pulse_options, tlist):
         lambda_vals,
         shape_arrays,
     )
+
+
+def _check_amplitudes(objectives, pulses, pulses_mapping):
+    """Check that every `ParameterizedAmplitude` is real-valued."""
+    for objective, mapping in zip(objectives, pulses_mapping):
+        for nested_list, control_mapping in zip(
+            [objective.H, *objective.c_ops], mapping
+        ):
+            for pulse, indices in zip(pulses, control_mapping):
+                for i in indices:
+                    if isinstance(nested_list[i][1], ParameterizedAmplitude):
+                        _check_real(nested_list[i][1], pulse)
 
 
 def _restore_from_previous_result(result, objectives, tlist, store_all_pulses):

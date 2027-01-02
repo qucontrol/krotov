@@ -9,6 +9,7 @@ from textwrap import dedent
 
 from .conversions import _nested_list_shallow_copy, pulse_onto_tlist
 from .objectives import Objective, _ControlPlaceholder, _Objective_reduce
+from .parameterizations import _get_control, _replace_control
 
 __all__ = ['Result']
 __private__ = []
@@ -40,11 +41,15 @@ class Result:
     state, an empty list."""
 
     guess_controls: 'list[numpy.ndarray]'
-    """List of the guess controls in array format."""
+    """List of the guess controls in array format. For a
+    {class}`.ParameterizedAmplitude`, this is the underlying control $u(t)$,
+    not the physical amplitude."""
 
     optimized_controls: 'list[numpy.ndarray]'
     """List of the optimized control fields, in the order corresponding to
-    {attr}`guess_controls`."""
+    {attr}`guess_controls`. As for the guess, these are the values of $u(t)$
+    for a {class}`.ParameterizedAmplitude`. The {attr}`optimized_objectives`
+    contain the amplitude for the optimized $u(t)$."""
 
     controls_mapping: list
     """A nested list that indicates where in {attr}`objectives` the
@@ -156,7 +161,9 @@ class Result:
           {attr}`guess_controls` and {attr}`optimized_controls`.
 
         Returns a copy of {attr}`objectives`, where all control fields are
-        replaced by the elements of the `controls` (`list[Objective]`).
+        replaced by the elements of the `controls` (`list[Objective]`). A
+        {class}`.ParameterizedAmplitude` remains, with a new underlying
+        control.
 
         Raises:
 
@@ -283,7 +290,7 @@ def _contains_control_placeholders(lst):
     if isinstance(lst, list):
         return any([_contains_control_placeholders(v) for v in lst])
     else:
-        return isinstance(lst, _ControlPlaceholder)
+        return isinstance(_get_control(lst), _ControlPlaceholder)
 
 
 def _plug_in_optimized_controls(H, controls, mapping):
@@ -291,5 +298,5 @@ def _plug_in_optimized_controls(H, controls, mapping):
     H = _nested_list_shallow_copy(H)
     for control, control_mapping in zip(controls, mapping):
         for i in control_mapping:
-            H[i][1] = control
+            H[i][1] = _replace_control(H[i][1], control)
     return H

@@ -16,6 +16,12 @@ import warnings
 import numpy as np
 import qutip
 
+from .parameterizations import (
+    ParameterizedAmplitude,
+    _get_control,
+    _get_parameterization,
+)
+
 __all__ = [
     'control_onto_interval',
     'discretize',
@@ -145,6 +151,32 @@ def _bind_args(control, args):
     return lambda t: control(t, **kwargs)
 
 
+def _pulses_for_propagation(H, controls, tlist, args):
+    """Convert the `controls` to pulses on the intervals of `tlist`.
+
+    This is for the propagation of a single `H`, as a nested list.
+    """
+    parameterized = [
+        item[1].control
+        for item in H
+        if isinstance(item, list)
+        and isinstance(item[1], ParameterizedAmplitude)
+    ]
+    pulses = []
+    for control in controls:
+        func = _bind_args(control, args)
+        if callable(func) and _find_in_list(control, parameterized) >= 0:
+            # The control may change rapidly where the amplitude is close to a
+            # limit. Then, `control_onto_interval` is numerically unstable.
+            times = _tlist_midpoints(tlist)
+            times[0], times[-1] = tlist[0], tlist[-1]
+            pulses.append(discretize(func, times, args=()))
+        else:
+            control = discretize(func, tlist, args=())
+            pulses.append(control_onto_interval(control))
+    return pulses
+
+
 def _as_float_array(values):
     """Convert the iterable `values` to an array of floats.
 
@@ -168,7 +200,9 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
     - `control` (callable or {class}`numpy.ndarray`): Control to be
       discretized. If callable, must take time value `t` as its first argument.
       This includes `qutip.Coefficient` objects. Use {func}`qutip.coefficient`
-      to convert a control that is a string.
+      to convert a control that is a string. For a
+      {class}`.ParameterizedAmplitude`, the underlying control is discretized,
+      and the result contains the values of the physical amplitude.
     - `tlist` ({class}`numpy.ndarray`): Time grid to discretize onto
     - `args` (`tuple` or `list`): If `control` is a callable, further
       positional arguments to pass to `control`. The default passes a single
@@ -201,6 +235,15 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
     {ref}`time-discretization`.
     :::
     """
+    if isinstance(control, ParameterizedAmplitude):
+        u_vals = discretize(
+            control.control,
+            tlist,
+            args=args,
+            kwargs=kwargs,
+            via_midpoints=via_midpoints,
+        )
+        return control.parameterization.epsilon_of_u(u_vals)
     if callable(control):
         if kwargs is None:
             kwargs = {}
@@ -246,6 +289,8 @@ def extract_controls(objectives):
     Two controls are the same if they are the same object, cf. Python's
     [`is` keyword](https://docs.python.org/3/reference/expressions.html#is), if
     they are the same method of the same object, or if they are equal strings.
+    For a {class}`.ParameterizedAmplitude`, the control is the underlying
+    {attr}`.ParameterizedAmplitude.control`.
 
     Arguments:
 
@@ -260,7 +305,7 @@ def extract_controls(objectives):
         for i_ham, ham in enumerate(objective.H):
             if isinstance(ham, list):
                 assert len(ham) == 2
-                control = ham[1]
+                control = _get_control(ham[1])
                 if _find_in_list(control, controls) < 0:
                     controls.append(control)
     return controls
@@ -275,7 +320,7 @@ def _control_indices_in_nested_list(nested_list, control):
     for i, item in enumerate(nested_list):
         if isinstance(item, list):
             assert len(item) == 2
-            if _is_same_control(item[1], control):
+            if _is_same_control(_get_control(item[1]), control):
                 result.append(i)
     return result
 
@@ -397,10 +442,13 @@ def pulse_options_dict_to_list(pulse_options, controls):
                 opts = pulse_options[id(control)]
             pulse_options_list.append(opts)
         except KeyError:
-            raise ValueError(
-                "The control %s does not have any associated pulse options"
-                % str(control)
+            msg = (
+                "The control %s does not have any associated pulse options. "
+                "The key must be the control, or `id(control)` if the control "
+                "is an array. For a ParameterizedAmplitude, use its `control` "
+                "as the key" % str(control)
             )
+            raise ValueError(msg)
     return pulse_options_list
 
 
@@ -419,7 +467,9 @@ def plug_in_pulse_values(H, pulses, mapping, time_index, conjugate=False):
 
     Returns a list with the same structure as `H` that contains the same
     {class}`qutip.Qobj` operators as `H`, but where every time dependency is
-    replaced by the value of the appropriate pulse at `time_index`.
+    replaced by the value of the appropriate pulse at `time_index`. A
+    {class}`.ParameterizedAmplitude` in `H` is replaced by the value of the
+    physical amplitude.
 
     Example:
 
@@ -436,7 +486,7 @@ def plug_in_pulse_values(H, pulses, mapping, time_index, conjugate=False):
 
     :::{note}
     It is of no consequence whether `H` contains the `pulses`, as long as it
-    has the right structure:
+    has the right structure (including any {class}`.ParameterizedAmplitude`):
 
     ```python
     >>> H = [X, [X, None], [Y, None], [Z, None]]
@@ -449,10 +499,11 @@ def plug_in_pulse_values(H, pulses, mapping, time_index, conjugate=False):
     H = _nested_list_shallow_copy(H)
     for pulse, pulse_mapping in zip(pulses, mapping):
         for i in pulse_mapping:
-            if conjugate:
-                H[i][1] = np.conjugate(pulse[time_index])
-            else:
-                H[i][1] = pulse[time_index]
+            value = pulse[time_index]
+            parameterization = _get_parameterization(H[i][1])
+            if parameterization is not None:
+                value = parameterization.epsilon_of_u(value)
+            H[i][1] = np.conjugate(value) if conjugate else value
     return H
 
 

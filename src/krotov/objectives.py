@@ -22,14 +22,20 @@ from scipy.interpolate import BSpline, PPoly
 from .conversions import (
     _bind_args,
     _nested_list_shallow_copy,
+    _pulses_for_propagation,
     _takes_args_dict,
-    control_onto_interval,
     discretize,
     extract_controls,
     extract_controls_mapping,
     plug_in_pulse_values,
 )
 from .info_hooks import _propagator_name
+from .parameterizations import (
+    ParameterizedAmplitude,
+    _get_control,
+    _is_same_parameterization,
+    _replace_control,
+)
 from .propagators import _parse_method, init_prop
 
 __all__ = [
@@ -417,12 +423,12 @@ class Objective:
         controls = extract_controls([self])
         pulses_mapping = extract_controls_mapping([self], controls)
         mapping = pulses_mapping[0]  # "first objective" (dummy structure)
-        pulses = [  # defined on the tlist intervals
-            control_onto_interval(
-                discretize(_bind_args(control, args), tlist, args=())
-            )
-            for control in controls
-        ]
+        pulses = _pulses_for_propagation(
+            [item for h in (H, *c_ops) if isinstance(h, list) for item in h],
+            controls,
+            tlist,
+            args,
+        )
         for time_index in range(len(tlist) - 1):  # index over intervals
             H_at_t = plug_in_pulse_values(H, pulses, mapping[0], time_index)
             c_ops_at_t = [
@@ -482,6 +488,8 @@ class Objective:
         - `𝓛` (`Lv`) for {class}`qutip.Qobj` super-operators (Liouvillians)
         - `a` for numpy arrays (of any dimension)
         - `u` for (callable) control functions
+        - `ϵ(…)` (`eps(…)`) for a {class}`.ParameterizedAmplitude`, with the
+          underlying control as the argument
 
         A control that is a string is shown directly, truncated to 40
         characters.
@@ -646,8 +654,9 @@ def _remove_functions_from_nested_list(lst):
     if isinstance(lst, list):
         return [_remove_functions_from_nested_list(v) for v in lst]
     else:
-        if callable(lst) and not isinstance(lst, qutip.Qobj):
-            return _ControlPlaceholder(id(lst))
+        control = _get_control(lst)
+        if callable(control) and not isinstance(control, qutip.Qobj):
+            return _replace_control(lst, _ControlPlaceholder(id(control)))
         else:
             return lst
 
@@ -668,7 +677,9 @@ def _plug_in_qutip_coefficients(H, tlist, args=None):
         items = [H]  # a single term `[op, control]`, usually in `c_ops`
     for item in items:
         control = item[1]
-        if isinstance(control, np.ndarray):
+        if isinstance(control, ParameterizedAmplitude):
+            item[1] = _amplitude_as_coefficient(control, tlist, args)
+        elif isinstance(control, np.ndarray):
             item[1] = _array_as_coefficient(control, tlist)
         elif isinstance(control, qutip.Coefficient):
             if args:
@@ -690,6 +701,26 @@ def _array_as_coefficient(array, tlist):
     # With `order=0`, `array[i]` applies from `switch_times[i]` onwards
     switch_times = np.concatenate((tlist[:1], midpoints))
     return qutip.coefficient(array, tlist=switch_times, order=0)
+
+
+def _amplitude_as_coefficient(ampl, tlist, args):
+    """Convert a `ParameterizedAmplitude` for use in QuTiP solvers."""
+    epsilon_of_u = ampl.parameterization.epsilon_of_u
+    if isinstance(ampl.control, np.ndarray):
+        return _array_as_coefficient(epsilon_of_u(ampl.control), tlist)
+    control = _bind_args(ampl.control, args)
+    try:
+        # An exception inside of `epsilon` would be obscured by QuTiP
+        discretize(control, tlist, args=())
+    except (TypeError, np.exceptions.ComplexWarning) as exc_info:
+        msg = "The control in %r must be real-valued: %s" % (ampl, exc_info)
+        raise ValueError(msg) from exc_info
+
+    def epsilon(t):
+        # Most `qutip.Coefficient` objects return complex numbers
+        return _as_number(epsilon_of_u(np.real(control(t))))
+
+    return epsilon
 
 
 def _as_qutip_function(func, args):
@@ -1343,6 +1374,11 @@ def _summarize_component(
         return _summarize_nested_list(
             obj, role, counter, count_cache, use_unicode
         )
+    elif isinstance(obj, ParameterizedAmplitude):
+        control = _summarize_component(
+            obj.control, role, counter, count_cache, use_unicode
+        )
+        return ("ϵ(%s)" if use_unicode else "eps(%s)") % control
     elif isinstance(obj, _ControlPlaceholder):
         return str(obj)
     elif isinstance(obj, (float, complex)):
@@ -1433,6 +1469,10 @@ def _recursive_eq(a, b):
         return len(a) == len(b) and all(
             _recursive_eq(v, b[k]) for (k, v) in a.items()
         )
+    elif isinstance(a, ParameterizedAmplitude):
+        return _is_same_parameterization(
+            a.parameterization, b.parameterization
+        ) and _recursive_eq(a.control, b.control)
     else:
         try:
             return bool(a == b)
