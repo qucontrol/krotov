@@ -179,11 +179,11 @@ Examples are [Jupyter notebooks](https://jupyter.org) in the folder `docs/source
     %watermark -v --iversions
     ~~~
 
-2.  If the notebook uses the TeX macros, redefine them in a Markdown cell below the imports, so that they also work outside of the documentation. Copy that cell from one of the existing notebooks.
+2.  If the notebook uses the TeX macros, redefine them in a Markdown cell below the imports, so that they also work outside of the documentation. Copy that cell from one of the existing notebooks. In all Markdown cells, do not start a line inside a formula with a character that has a meaning in Markdown, such as `#`, `+`, `-`, `*`, or `>`. GitHub would render it as a heading or a list, even inside of `$...$`.
 
 3.  Evaluate the notebook in the development environment with `make NOTEBOOKS=docs/sources/notebooks/<name>.ipynb notebooks`.
 
-4.  Check that the notebook passes `make test-notebooks` and renders correctly with `make docs`.
+4.  Check that the notebook passes `make test-notebooks` and renders correctly with `make docs`. After pushing your branch, also check the notebook on GitHub, since it may fail to render formulas that are correct in the documentation.
 
 Run `make jupyter-lab` to edit the notebooks in the development environment. To get readable diffs for notebooks, install [nbdime](https://nbdime.readthedocs.io/en/latest/) and run `nbdime config-git --enable --global`.
 

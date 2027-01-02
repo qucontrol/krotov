@@ -90,7 +90,7 @@ Then,
 2. create a list of objectives, as instances of {class}`krotov.Objective <krotov.objectives.Objective>`.
 3. call {func}`krotov.optimize_pulses <krotov.optimize.optimize_pulses>` to perform an optimization of an arbitrary number of control fields over all the objectives.
 
-See {ref}`using-krotov-with-qutip` and {ref}`krotov-example-notebooks` for details. You can read the example notebooks [on nbviewer](https://nbviewer.org/github/qucontrol/krotov/blob/master/docs/sources/notebooks/), or [run them on Binder](https://mybinder.org/v2/gh/qucontrol/krotov/master?filepath=docs%2Fsources%2Fnotebooks) without installing anything.
+See {ref}`using-krotov-with-qutip` and {ref}`krotov-example-notebooks` for details. You can download the example notebooks [from GitHub](https://github.com/qucontrol/krotov/tree/master/docs/sources/notebooks), or [run them on Binder](https://mybinder.org/v2/gh/qucontrol/krotov/master?filepath=docs%2Fsources%2Fnotebooks) without installing anything.
 
 (citing-krotov)=
 ## Citing the Krotov Package
