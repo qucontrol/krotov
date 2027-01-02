@@ -192,10 +192,16 @@ def optimize_pulses(
       restrictions on multi-threading. The default value (`None`) delegates to
       {data}`krotov.parallelization.USE_THREADPOOL_LIMITS`.
 
-    Returns the result of the optimization ({class}`.Result`).
+    Returns the result of the optimization ({class}`.Result`). A keyboard
+    interrupt (`Ctrl-C`, or "Interrupt Kernel" in a Jupyter notebook) ends the
+    optimization early. The result then contains the data up to the last
+    completed iteration, and its {attr}`~.Result.message` is
+    `"Interrupted by user"`. It can be passed as `continue_from`.
 
     Raises:
 
+    - {exc}`KeyboardInterrupt`: If interrupted before the end of the initial
+      forward propagation
     - {exc}`ValueError`: If any controls are not real-valued, or if any update
       shape is not a real-valued function in the range $[0, 1]$; if using
       `continue_from` with a {class}`.Result` with differing `objectives`; or
@@ -244,12 +250,6 @@ def optimize_pulses(
 
     # Initialization
     logger.info("Initializing optimization with Krotov's method")
-    thread_pool_limiter = None
-    if limit_thread_pool is None:
-        limit_thread_pool = USE_THREADPOOL_LIMITS
-    if limit_thread_pool:
-        logger.debug("Setting threadpoolctrl.threadpool_limits")
-        thread_pool_limiter = threadpoolctl.threadpool_limits(limits=1)
     second_order = sigma is not None
     if norm is None:
         norm = lambda state: state.norm()
@@ -297,293 +297,383 @@ def optimize_pulses(
         )
     _check_amplitudes(objectives, guess_pulses, pulses_mapping)
 
-    if use_stepping:
-        dynamics = SteppingDynamics(
-            objectives,
-            guess_pulses,
-            pulses_mapping,
-            tlist,
-            methods=methods,
-            storage=(None if storage == 'array' else storage),
-            parallel_map=parallel_map,
-            mu=mu,
-            overlap=overlap,
-            store_forward=second_order,
-        )
-    if mu is None:
-        mu = derivative_wrt_pulse
-    if overlap is None:
-        overlap = _overlap
-    if not use_stepping:
-        if storage == 'array':
-            storage = partial(np.empty, dtype=object)
-        dynamics = CallableDynamics(
-            objectives,
-            adjoint_objectives,
-            pulses_mapping,
-            tlist,
-            propagators=propagators,
-            storage=storage,
-            parallel_map=parallel_map,
-            mu=mu,
-            overlap=overlap,
-            store_forward=second_order,
-        )
-
-    g_a_integrals = np.zeros(len(guess_pulses))
-    # ∫gₐ(t)dt is a very useful measure of whether λₐ is too small (large
-    # ∫gₐ(t)dt, relative to the pulse amplitude), and whether we're approaching
-    # convergence ("speeding up" for increasing values, "slowing down" for
-    # decreasing values)
-
-    if continue_from is None:
-        result = Result()
-        result.start_local_time = time.localtime()
-    else:
-        result = copy.deepcopy(continue_from)
-
-    # Initial forward-propagation
-    tic = time.time()
-    if skip_initial_forward_propagation:
-        forward_states = _skip_initial_forward_propagation(
-            objectives, continue_from, sigma, logger
-        )
-    else:
-        forward_states = dynamics.propagate_initial(guess_pulses)
-    toc = time.time()
-
-    fw_states_T = [states[-1] for states in forward_states]
-    tau_vals = np.array(
-        [
-            overlap(obj.target, state_T)
-            for (state_T, obj) in zip(fw_states_T, objectives)
-        ]
-    )
-
-    if second_order:
-        forward_states0 = forward_states  # ∀t: Δϕ=0, for iteration 0
-    else:
-        # the forward-propagated states only need to be stored for the second
-        # order update
-        forward_states0 = forward_states = None
-
-    info = None
-    optimized_pulses = copy.deepcopy(guess_pulses)
-    info_hook_static_args = dict(
-        # these do not change between iterations (although
-        # `modify_params_after_iter` may modify any of these, to
-        # the extent that they're mutable)
-        objectives=objectives,
-        adjoint_objectives=adjoint_objectives,
-        lambda_vals=lambda_vals,
-        shape_arrays=shape_arrays,
-        tlist=tlist,
-        propagator=propagator,
-        chi_constructor=chi_constructor,
-        mu=mu,
-        sigma=sigma,
-        iter_start=iter_start,
-        iter_stop=iter_stop,
-    )
-    if info_hook is not None:
-        info = info_hook(
-            backward_states=None,
-            forward_states=forward_states,
-            forward_states0=forward_states0,
-            guess_pulses=guess_pulses,
-            optimized_pulses=optimized_pulses,
-            g_a_integrals=g_a_integrals,
-            fw_states_T=fw_states_T,
-            tau_vals=tau_vals,
-            start_time=tic,
-            stop_time=toc,
-            iteration=0,
-            info_vals=[],
-            shared_data={},
-            **info_hook_static_args,
-        )
-
-    # Initialize Result object
-    result.tlist = tlist
-    result.objectives = objectives
-    result.guess_controls = guess_controls
-    result.optimized_controls = optimized_pulses
-    result.controls_mapping = pulses_mapping
-    if continue_from is None:
-        # we only store information about the "0" iteration if we're starting a
-        # new optimization
-        if info is not None:
-            result.info_vals.append(info)
-        result.iters.append(0)
-        result.iter_seconds.append(int(toc - tic))
-        if not np.all(tau_vals == None):  # noqa
-            result.tau_vals.append(tau_vals)
-        if store_all_pulses:
-            result.all_pulses.append(guess_pulses)
-    else:
-        iter_start = continue_from.iters[-1]
-        logger.info(
-            "Continuing from previous result, with iteration %d",
-            iter_start + 1,
-        )
-    result.states = fw_states_T
-
-    # Main optimization loop
-    for krotov_iteration in range(iter_start + 1, iter_stop + 1):
-
-        logger.info("Started Krotov iteration %d", krotov_iteration)
-        tic = time.time()
-
-        # Boundary condition for the backward propagation
-        # -- this is where the functional enters the optimization.
-        # `fw_states_T` are the states forward-propagated under the guess pulse
-        # of the current iteration, which is the optimized pulse of the
-        # previous iteration. This is how we get the `fw_states_T` here: they
-        # are left over from the forward-propagation in the previous iteration.
-        chi_states = chi_constructor(
-            fw_states_T=fw_states_T, objectives=objectives, tau_vals=tau_vals
-        )
-        chi_norms = [norm(chi) for chi in chi_states]
-        # Normalizing χ improves numerical stability; the norm then has to be
-        # taken into account when calculating Δϵ. For a state χ=0, the
-        # first-order term in Δϵ is zero.
-        chi_states = [
-            chi if nrm == 0 else chi / nrm
-            for (chi, nrm) in zip(chi_states, chi_norms)
-        ]
-        if all(nrm == 0 for nrm in chi_norms):
-            logger.warning(
-                "The pulses cannot be updated, as all states from the "
-                "chi_constructor are zero. Unless the optimization has "
-                "converged, use different guess controls or a different "
-                "functional."
+    thread_pool_limiter = None
+    if limit_thread_pool is None:
+        limit_thread_pool = USE_THREADPOOL_LIMITS
+    interrupted = False
+    # Function that resets `result` to the last completed iteration
+    restore_result = None
+    try:
+        if limit_thread_pool:
+            logger.debug("Setting threadpoolctrl.threadpool_limits")
+            thread_pool_limiter = threadpoolctl.threadpool_limits(limits=1)
+        if use_stepping:
+            dynamics = SteppingDynamics(
+                objectives,
+                guess_pulses,
+                pulses_mapping,
+                tlist,
+                methods=methods,
+                storage=(None if storage == 'array' else storage),
+                parallel_map=parallel_map,
+                mu=mu,
+                overlap=overlap,
+                store_forward=second_order,
+            )
+        if mu is None:
+            mu = derivative_wrt_pulse
+        if overlap is None:
+            overlap = _overlap
+        if not use_stepping:
+            if storage == 'array':
+                storage = partial(np.empty, dtype=object)
+            dynamics = CallableDynamics(
+                objectives,
+                adjoint_objectives,
+                pulses_mapping,
+                tlist,
+                propagators=propagators,
+                storage=storage,
+                parallel_map=parallel_map,
+                mu=mu,
+                overlap=overlap,
+                store_forward=second_order,
             )
 
-        # Backward propagation
-        backward_states = dynamics.propagate_backward(chi_states, guess_pulses)
+        g_a_integrals = np.zeros(len(guess_pulses))
+        # ∫gₐ(t)dt is a very useful measure of whether λₐ is too small (large
+        # ∫gₐ(t)dt, relative to the pulse amplitude), and whether we're
+        # approaching convergence ("speeding up" for increasing values,
+        # "slowing down" for decreasing values)
 
-        # Forward propagation and pulse update
-        logger.info("Started forward propagation/pulse update")
-        g_a_integrals[:] = 0.0
-        optimized_pulses = copy.deepcopy(guess_pulses)
-        dynamics.start_forward(optimized_pulses, forward_states0)
-        for time_index in range(len(tlist) - 1):  # iterate over time intervals
-            dt = tlist[time_index + 1] - tlist[time_index]
-            if second_order:
-                σ = sigma(tlist[time_index] + 0.5 * dt)
-            # pulse update
-            for i_pulse in range(len(guess_pulses)):
-                Δϵ_1 = 0.0  # update for "step size" 1
-                for i_obj, chi_norm in enumerate(chi_norms):
-                    # ⟨χ|μ|Ψ⟩, ⟨Δϕ|μ|Ψ⟩ ∈ ℂ
-                    χ_μ_Ψ, Δϕ_μ_Ψ = dynamics.overlaps(
-                        i_obj, guess_pulses, i_pulse, time_index
-                    )
-                    update = chi_norm * χ_μ_Ψ
-                    if second_order:
-                        update += 0.5 * σ * Δϕ_μ_Ψ
-                    Δϵ_1 += update.imag
-                # For a `ParameterizedAmplitude`, μ depends on the value of the
-                # pulse. We approximate the updated pulse by the guess pulse.
-                λₐ = lambda_vals[i_pulse]
-                S_t = shape_arrays[i_pulse][time_index]
-                Δϵ = (S_t / λₐ) * Δϵ_1  # ∈ ℝ
-                g_a_integrals[i_pulse] += (S_t / λₐ) * abs(Δϵ_1) ** 2 * dt
-                # dt may vary! -- hence we've included it in each summand
-                optimized_pulses[i_pulse][time_index] += Δϵ
-            # forward propagation
-            dynamics.step(time_index)
-        forward_states = dynamics.finish_forward()
-        logger.info("Finished forward propagation/pulse update")
-        fw_states_T = dynamics.fw_states
+        if continue_from is None:
+            result = Result()
+            result.start_local_time = time.localtime()
+        else:
+            result = copy.deepcopy(continue_from)
+
+        # Initial forward-propagation
+        tic = time.time()
+        if skip_initial_forward_propagation:
+            forward_states = _skip_initial_forward_propagation(
+                objectives, continue_from, sigma, logger
+            )
+        else:
+            forward_states = dynamics.propagate_initial(guess_pulses)
+        toc = time.time()
+
+        fw_states_T = [states[-1] for states in forward_states]
         tau_vals = np.array(
             [
-                overlap(obj.target, fw_state_T)
-                for (fw_state_T, obj) in zip(fw_states_T, objectives)
+                overlap(obj.target, state_T)
+                for (state_T, obj) in zip(fw_states_T, objectives)
             ]
         )
 
-        toc = time.time()
+        if second_order:
+            forward_states0 = forward_states  # ∀t: Δϕ=0, for iteration 0
+        else:
+            # the forward-propagated states only need to be stored for the
+            # second order update
+            forward_states0 = forward_states = None
 
-        # Display information about iteration
+        info = None
+        optimized_pulses = copy.deepcopy(guess_pulses)
+        info_hook_static_args = dict(
+            # these do not change between iterations (although
+            # `modify_params_after_iter` may modify any of these, to
+            # the extent that they're mutable)
+            objectives=objectives,
+            adjoint_objectives=adjoint_objectives,
+            lambda_vals=lambda_vals,
+            shape_arrays=shape_arrays,
+            tlist=tlist,
+            propagator=propagator,
+            chi_constructor=chi_constructor,
+            mu=mu,
+            sigma=sigma,
+            iter_start=iter_start,
+            iter_stop=iter_stop,
+        )
         if info_hook is not None:
             info = info_hook(
-                backward_states=backward_states,
+                backward_states=None,
                 forward_states=forward_states,
                 forward_states0=forward_states0,
-                fw_states_T=fw_states_T,
                 guess_pulses=guess_pulses,
                 optimized_pulses=optimized_pulses,
                 g_a_integrals=g_a_integrals,
+                fw_states_T=fw_states_T,
                 tau_vals=tau_vals,
                 start_time=tic,
                 stop_time=toc,
-                info_vals=result.info_vals,
+                iteration=0,
+                info_vals=[],
                 shared_data={},
-                iteration=krotov_iteration,
                 **info_hook_static_args,
             )
-        # Update optimization `result` with info from finished iteration
-        result.iters.append(krotov_iteration)
-        result.iter_seconds.append(int(toc - tic))
-        if info is not None:
-            result.info_vals.append(info)
-        if not np.all(tau_vals == None):  # noqa
-            result.tau_vals.append(tau_vals)
+
+        # Initialize Result object
+        result.tlist = tlist
+        result.objectives = objectives
+        result.guess_controls = guess_controls
         result.optimized_controls = optimized_pulses
-        # pulses (time intervals) will be converted to controls (time grid
-        # points) farther below in "Finalize"
-        if store_all_pulses:
-            # we need to make a copy, so that the conversion in "Finalize"
-            # doesn't affect `all_pulses` as well.
-            result.all_pulses.append(copy.deepcopy(optimized_pulses))
-        result.states = fw_states_T
-
-        logger.info("Finished Krotov iteration %d", krotov_iteration)
-
-        # Convergence check
-        msg = None
-        if check_convergence is not None:
-            msg = check_convergence(result)
-        if krotov_iteration >= info_hook_static_args['iter_stop']:
-            # modify_params_after_iter may change iter_stop!
-            iter_stop = info_hook_static_args['iter_stop']
-            result.message = "Reached %d iterations" % iter_stop
-            break
-        if bool(msg) is True:  # this is not an anti-pattern!
-            result.message = "Reached convergence"
-            if isinstance(msg, str):
-                result.message += ": " + msg
-            break
+        result.controls_mapping = pulses_mapping
+        if continue_from is None:
+            # we only store information about the "0" iteration if we're
+            # starting a new optimization
+            if info is not None:
+                result.info_vals.append(info)
+            result.iters.append(0)
+            result.iter_seconds.append(int(toc - tic))
+            if not np.all(tau_vals == None):  # noqa
+                result.tau_vals.append(tau_vals)
+            if store_all_pulses:
+                result.all_pulses.append(guess_pulses)
         else:
-            # prepare for next iteration
-            guess_pulses = optimized_pulses
-
-        if second_order:
-            sigma.refresh(
-                forward_states=forward_states,
-                forward_states0=forward_states0,
-                chi_states=chi_states,
-                chi_norms=chi_norms,
-                optimized_pulses=optimized_pulses,
-                guess_pulses=guess_pulses,
-                objectives=objectives,
-                result=result,
+            iter_start = continue_from.iters[-1]
+            logger.info(
+                "Continuing from previous result, with iteration %d",
+                iter_start + 1,
             )
-            forward_states0 = forward_states
+        result.states = fw_states_T
+        restore_result = _checkpoint(result)
 
-    else:  # optimization finished without `check_convergence` break
+        # Main optimization loop
+        for krotov_iteration in range(iter_start + 1, iter_stop + 1):
 
-        result.message = "Reached %d iterations" % max(iter_start, iter_stop)
+            logger.info("Started Krotov iteration %d", krotov_iteration)
+            tic = time.time()
+
+            # Boundary condition for the backward propagation
+            # -- this is where the functional enters the optimization.
+            # `fw_states_T` are the states forward-propagated under the guess
+            # pulse of the current iteration, which is the optimized pulse of
+            # the previous iteration. This is how we get the `fw_states_T`
+            # here: they are left over from the forward-propagation in the
+            # previous iteration.
+            chi_states = chi_constructor(
+                fw_states_T=fw_states_T,
+                objectives=objectives,
+                tau_vals=tau_vals,
+            )
+            chi_norms = [norm(chi) for chi in chi_states]
+            # Normalizing χ improves numerical stability; the norm then has to
+            # be taken into account when calculating Δϵ. For a state χ=0, the
+            # first-order term in Δϵ is zero.
+            chi_states = [
+                chi if nrm == 0 else chi / nrm
+                for (chi, nrm) in zip(chi_states, chi_norms)
+            ]
+            if all(nrm == 0 for nrm in chi_norms):
+                logger.warning(
+                    "The pulses cannot be updated, as all states from the "
+                    "chi_constructor are zero. Unless the optimization has "
+                    "converged, use different guess controls or a different "
+                    "functional."
+                )
+
+            # Backward propagation
+            backward_states = dynamics.propagate_backward(
+                chi_states, guess_pulses
+            )
+
+            # Forward propagation and pulse update
+            logger.info("Started forward propagation/pulse update")
+            g_a_integrals[:] = 0.0
+            optimized_pulses = copy.deepcopy(guess_pulses)
+            dynamics.start_forward(optimized_pulses, forward_states0)
+            # iterate over time intervals
+            for time_index in range(len(tlist) - 1):
+                dt = tlist[time_index + 1] - tlist[time_index]
+                if second_order:
+                    σ = sigma(tlist[time_index] + 0.5 * dt)
+                # pulse update
+                for i_pulse in range(len(guess_pulses)):
+                    Δϵ_1 = 0.0  # update for "step size" 1
+                    for i_obj, chi_norm in enumerate(chi_norms):
+                        # ⟨χ|μ|Ψ⟩, ⟨Δϕ|μ|Ψ⟩ ∈ ℂ
+                        χ_μ_Ψ, Δϕ_μ_Ψ = dynamics.overlaps(
+                            i_obj, guess_pulses, i_pulse, time_index
+                        )
+                        update = chi_norm * χ_μ_Ψ
+                        if second_order:
+                            update += 0.5 * σ * Δϕ_μ_Ψ
+                        Δϵ_1 += update.imag
+                    # For a `ParameterizedAmplitude`, μ depends on the value of
+                    # the pulse. We approximate the updated pulse by the guess
+                    # pulse.
+                    λₐ = lambda_vals[i_pulse]
+                    S_t = shape_arrays[i_pulse][time_index]
+                    Δϵ = (S_t / λₐ) * Δϵ_1  # ∈ ℝ
+                    g_a_integrals[i_pulse] += (S_t / λₐ) * abs(Δϵ_1) ** 2 * dt
+                    # dt may vary! -- hence we've included it in each summand
+                    optimized_pulses[i_pulse][time_index] += Δϵ
+                # forward propagation
+                dynamics.step(time_index)
+            forward_states = dynamics.finish_forward()
+            logger.info("Finished forward propagation/pulse update")
+            fw_states_T = dynamics.fw_states
+            tau_vals = np.array(
+                [
+                    overlap(obj.target, fw_state_T)
+                    for (fw_state_T, obj) in zip(fw_states_T, objectives)
+                ]
+            )
+
+            toc = time.time()
+
+            # Display information about iteration
+            if info_hook is not None:
+                info = info_hook(
+                    backward_states=backward_states,
+                    forward_states=forward_states,
+                    forward_states0=forward_states0,
+                    fw_states_T=fw_states_T,
+                    guess_pulses=guess_pulses,
+                    optimized_pulses=optimized_pulses,
+                    g_a_integrals=g_a_integrals,
+                    tau_vals=tau_vals,
+                    start_time=tic,
+                    stop_time=toc,
+                    info_vals=result.info_vals,
+                    shared_data={},
+                    iteration=krotov_iteration,
+                    **info_hook_static_args,
+                )
+            # Update optimization `result` with info from finished iteration
+            if store_all_pulses:
+                # we need to make a copy, so that later modifications don't
+                # affect `all_pulses` as well.
+                result.all_pulses.append(copy.deepcopy(optimized_pulses))
+            result.iters.append(krotov_iteration)
+            result.iter_seconds.append(int(toc - tic))
+            if info is not None:
+                result.info_vals.append(info)
+            if not np.all(tau_vals == None):  # noqa
+                result.tau_vals.append(tau_vals)
+            result.optimized_controls = optimized_pulses
+            # pulses (time intervals) will be converted to controls (time grid
+            # points) farther below in "Finalize"
+            result.states = fw_states_T
+            restore_result = _checkpoint(result)
+
+            logger.info("Finished Krotov iteration %d", krotov_iteration)
+
+            # Convergence check
+            msg = None
+            if check_convergence is not None:
+                msg = check_convergence(result)
+            if krotov_iteration >= info_hook_static_args['iter_stop']:
+                # modify_params_after_iter may change iter_stop!
+                iter_stop = info_hook_static_args['iter_stop']
+                result.message = "Reached %d iterations" % iter_stop
+                break
+            if bool(msg) is True:  # this is not an anti-pattern!
+                result.message = "Reached convergence"
+                if isinstance(msg, str):
+                    result.message += ": " + msg
+                break
+            else:
+                # prepare for next iteration
+                guess_pulses = optimized_pulses
+
+            if second_order:
+                sigma.refresh(
+                    forward_states=forward_states,
+                    forward_states0=forward_states0,
+                    chi_states=chi_states,
+                    chi_norms=chi_norms,
+                    optimized_pulses=optimized_pulses,
+                    guess_pulses=guess_pulses,
+                    objectives=objectives,
+                    result=result,
+                )
+                forward_states0 = forward_states
+
+        else:  # optimization finished without `check_convergence` break
+
+            result.message = "Reached %d iterations" % max(
+                iter_start, iter_stop
+            )
+
+    except Exception as exc_info:
+        # An interrupt inside of a compiled extension may surface as a
+        # different exception. For example, `scipy.integrate.ode` may raise a
+        # ValueError.
+        if not _is_caused_by_interrupt(exc_info):
+            raise
+        if restore_result is None:
+            raise KeyboardInterrupt from exc_info
+        logger.debug("Interrupted by %r", exc_info, exc_info=True)
+        interrupted = True
+    except KeyboardInterrupt:
+        if restore_result is None:
+            raise
+        interrupted = True
+    finally:
+        if thread_pool_limiter is not None:
+            logger.debug("Unsetting threadpoolctrl.threadpool_limits")
+            thread_pool_limiter.unregister()
+
+    if interrupted:
+        restore_result()
+        result.message = "Interrupted by user"
+        logger.warning(
+            "The optimization was interrupted. The result is from iteration "
+            "%d, the last one that was completed.",
+            result.iters[-1],
+        )
 
     # Finalize
     result.end_local_time = time.localtime()
-    for i, pulse in enumerate(optimized_pulses):
-        result.optimized_controls[i] = pulse_onto_tlist(pulse)
-    if thread_pool_limiter is not None:
-        logger.debug("Unsetting threadpoolctrl.threadpool_limits")
-        thread_pool_limiter.unregister()
+    # After an interrupt, `optimized_pulses` may be only partially updated, but
+    # `result` always has the pulses from the last completed iteration
+    result.optimized_controls = [
+        pulse_onto_tlist(pulse) for pulse in result.optimized_controls
+    ]
     return result
+
+
+def _checkpoint(result):
+    """Return a function that resets `result` to its current state.
+
+    An interrupt may arrive between any two updates of the attributes that
+    `optimize_pulses` modifies in every iteration.
+    """
+    lengths = {
+        name: len(getattr(result, name))
+        for name in (
+            'iters',
+            'iter_seconds',
+            'info_vals',
+            'tau_vals',
+            'all_pulses',
+        )
+    }
+    optimized_controls = result.optimized_controls
+    states = result.states
+
+    def restore():
+        for name, length in lengths.items():
+            del getattr(result, name)[length:]
+        result.optimized_controls = optimized_controls
+        result.states = states
+
+    return restore
+
+
+def _is_caused_by_interrupt(exc):
+    """Whether `exc` was explicitly raised from a `KeyboardInterrupt`."""
+    # This does not consider `__context__`: an exception that is raised while
+    # handling an interrupt, e.g., in an `info_hook`, is an actual error.
+    seen = set()  # the chain of exceptions may be circular
+    while exc is not None and id(exc) not in seen:
+        if isinstance(exc, KeyboardInterrupt):
+            return True
+        seen.add(id(exc))
+        exc = exc.__cause__
+    return False
 
 
 def _shape_val_to_callable(val):
