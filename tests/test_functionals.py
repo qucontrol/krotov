@@ -318,3 +318,64 @@ def test_F_avg_rho(sqrt_SWAP_basis, canonical_basis):
         gate=qutip_gates.cphase(np.pi),
     )
     assert abs(F - 0.3) < 1e-14
+
+
+@pytest.fixture
+def transmon_basis():
+    """Two-qubit logical subspace of two three-level transmons"""
+    return [ket(nums, dim=[3, 3]) for nums in [(0, 0), (0, 1), (1, 0), (1, 1)]]
+
+
+def test_F_avg_subspace(transmon_basis):
+    """Test that F_avg for a logical subspace is the same for kets and density
+    matrices, including loss from the subspace."""
+    O = qutip_gates.cphase(np.pi)
+    mapped = krotov.functionals.mapped_basis(
+        qutip_gates.sqrtswap(), transmon_basis
+    )
+    F = krotov.functionals.F_avg(mapped, transmon_basis, O)
+    assert abs(F - 0.3) < 1e-14
+    ket02 = ket((0, 2), dim=[3, 3])
+    leaked = [*mapped[:3], (mapped[3] + ket02).unit()]
+    F_psi = krotov.functionals.F_avg(leaked, transmon_basis, O)
+    F_rho = krotov.functionals.F_avg(
+        [psi * phi.dag() for (psi, phi) in product(leaked, leaked)],
+        transmon_basis,
+        O,
+    )
+    assert abs(F_psi - F_rho) < 1e-14
+    assert abs(F_psi - F) > 1e-3
+
+
+def test_gate_subspace(transmon_basis):
+    """Test the gate for basis states that span a logical subspace"""
+    SWAP = qutip_gates.sqrtswap()
+    mapped = krotov.functionals.mapped_basis(SWAP, transmon_basis)
+    U = krotov.functionals.gate(transmon_basis, mapped)
+    assert U.dims == [[4], [4]]
+    assert np.max(np.abs(U.full() - SWAP.full())) < 1e-14
+
+
+def test_gate_dims(sqrt_SWAP_basis, canonical_basis):
+    """Test that the gate keeps the tensor structure of the full space"""
+    U = krotov.functionals.gate(canonical_basis, sqrt_SWAP_basis)
+    assert U.dims == [[2, 2], [2, 2]]
+    assert (U - qutip_gates.sqrtswap()).norm('max') < 1e-14
+
+
+def test_gate_density_matrices(sqrt_SWAP_basis, canonical_basis):
+    """Test that density matrices are rejected (#123)
+
+    The overlaps of density matrices are transition probabilities, not the
+    elements of a gate, and the projectors onto the basis states do not
+    determine the phases of the gate.
+    """
+    rhos = [qutip.ket2dm(psi) for psi in canonical_basis]
+    rhos_T = [qutip.ket2dm(psi) for psi in sqrt_SWAP_basis]
+    for args in [
+        (rhos, rhos_T),
+        (canonical_basis, rhos_T),
+        (rhos, sqrt_SWAP_basis),
+    ]:
+        with pytest.raises(ValueError, match="not states of type 'oper'"):
+            krotov.functionals.gate(*args)

@@ -571,14 +571,52 @@ def _F_avg_rho(
 def _F_avg_psi(fw_states_T, basis_states, O, imag_limit=1e-10):
     """Implementation of `F_avg` in Hilbert space."""
     N = len(basis_states)
-    U = gate(basis_states, fw_states_T)
+    # The target gate may have a tensor structure (e.g. two qubits) that the
+    # states in the full Hilbert space do not reveal
+    U = qutip.Qobj(gate(basis_states, fw_states_T).full(), dims=O.dims)
     F = abs((O.dag() * U).tr()) ** 2 + (O.dag() * U * U.dag() * O).tr()
     assert abs(F.imag) < imag_limit, "%.2e > %.2e" % (F.imag, imag_limit)
     return F.real / (N * (N + 1))
 
 
 def gate(basis_states, fw_states_T):
-    """Gate that maps `basis_states` to `fw_states_T`.
+    r"""Gate that maps `basis_states` to `fw_states_T`.
+
+    The gate is the $N \times N$ matrix with the elements
+
+    $$
+    U_{ij} = \Braket{\phi_i}{\Psi_j(T)}
+    $$
+
+    where $\ket{\phi_i}$ is the $i$'th element of `basis_states`, and
+    $\ket{\Psi_j(T)}$ is the $j$'th element of `fw_states_T`.
+
+    Arguments:
+
+    - `basis_states` (`list` of {class}`qutip.Qobj`): The $N$ Hilbert space
+      logical basis states. These may span a subspace of a larger Hilbert
+      space.
+    - `fw_states_T` (`list` of {class}`qutip.Qobj`): The result of the
+      forward propagation of the `basis_states`
+
+    Returns the gate as a {class}`qutip.Qobj`. It has the tensor structure
+    (`dims`) of the states if the `basis_states` span the entire Hilbert space,
+    and the `dims` `[[N], [N]]` for a logical subspace. It is not unitary if
+    the dynamics lead out of the logical subspace.
+
+    Raises:
+
+    - `ValueError`: If any of the states is not a ket. The overlap of the
+      density matrices $\ketbra{\phi_i}{\phi_i}$ and
+      $\ketbra{\Psi_j(T)}{\Psi_j(T)}$ is the transition probability
+      $\AbsSq{U_{ij}}$, without the phase of $U_{ij}$. Even for unitary
+      dynamics, the propagated projectors onto the $N$ basis states determine
+      the gate only up to $N$ phases, one for each column of $\Op{U}$.
+      Reconstructing a unitary from density matrices requires at least one
+      more state, and for dissipative dynamics, the result depends on the
+      method of reconstruction {cite}`RomerQST2026`. To compare the dynamics
+      to a target gate, use {func}`.F_avg` with the forward propagation of all
+      $N^2$ dyadic combinations of the basis states.
 
     Example:
 
@@ -595,12 +633,23 @@ def gate(basis_states, fw_states_T):
 
     ```
     """
+    for state in (*basis_states, *fw_states_T):
+        if not state.isket:
+            msg = (
+                "The `gate` function requires Hilbert space states (type "
+                "'ket'), not states of type %r. For density matrices, use "
+                "F_avg to compare the dynamics to a target gate."
+            )
+            raise ValueError(msg % state.type)
     N = len(basis_states)
     U = np.zeros((N, N), dtype=np.complex128)
     for j in range(N):
         for i in range(N):
             U[i, j] = basis_states[i].overlap(fw_states_T[j])
-    dims = [basis_states[0].dims[0], fw_states_T[0].dims[0]]
+    if basis_states[0].shape[0] == N:
+        dims = [basis_states[0].dims[0], fw_states_T[0].dims[0]]
+    else:  # logical subspace
+        dims = [[N], [N]]
     return qutip.Qobj(U, dims=dims)
 
 
