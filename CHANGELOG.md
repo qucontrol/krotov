@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: `krotov.info_hooks.print_debug_information` crashed for a list of propagators [[#136]]
 * Fixed: `optimize_pulses` raised a `ZeroDivisionError` if a state returned by the `chi_constructor` was zero, e.g., with `krotov.functionals.chis_ss` for an initial state that evolves into a state orthogonal to its `target` [[#137], [#143]]
 * Fixed: The second-order update with a propagator function raised an exception for density matrices of composite systems [[#138], [#144]]
+* Fixed: A control function that occurs in several terms of a Hamiltonian was treated as several independent controls if an earlier term contained an array as a control. Also, if the control was a method of an object, `extract_controls_mapping` found only one of the terms [[#139], [#145]]
 
 ## [v1.3.0] - 2024-06-03
 
@@ -174,5 +175,7 @@ Note: due to the changes in the time discretization of the controls and update s
 [#136]: https://github.com/qucontrol/krotov/pull/136
 [#137]: https://github.com/qucontrol/krotov/issues/137
 [#138]: https://github.com/qucontrol/krotov/issues/138
+[#139]: https://github.com/qucontrol/krotov/issues/139
 [#143]: https://github.com/qucontrol/krotov/pull/143
 [#144]: https://github.com/qucontrol/krotov/pull/144
+[#145]: https://github.com/qucontrol/krotov/pull/145

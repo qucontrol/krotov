@@ -41,22 +41,24 @@ def _tlist_midpoints(tlist):
     return np.array(tlist_midpoints)
 
 
-def _find_in_list(val, list_to_search):
-    """Return index of `val` in `list_to_search`, or -1.
+def _is_same_control(a, b):
+    """Whether `a` and `b` are the same control.
 
-    Works even if `val` is a `numpy.ndarray`. In this case, comparison is by
-    object identity.
+    Controls are compared by identity, so that two controls with the same
+    values can be optimized independently. The exception is the method of an
+    object: accessing it creates a new (but equal) Python object every time.
     """
-    if isinstance(val, np.ndarray):
-        for i, v in enumerate(list_to_search):
-            if v is val:
-                return i
-        return -1
-    else:
-        try:
-            return list_to_search.index(val)
-        except ValueError:
-            return -1
+    if a is b:
+        return True
+    return inspect.ismethod(a) and inspect.ismethod(b) and a == b
+
+
+def _find_in_list(val, list_to_search):
+    """Return index of the control `val` in `list_to_search`, or -1."""
+    for i, v in enumerate(list_to_search):
+        if _is_same_control(v, val):
+            return i
+    return -1
 
 
 def _takes_args_dict(control, args=None):
@@ -189,8 +191,9 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
 def extract_controls(objectives):
     """Extract a list of (unique) controls from the `objectives`.
 
-    Controls are unique if they are not the same object, cf. Python's
-    [`is` keyword](https://docs.python.org/3/reference/expressions.html#is).
+    Two controls are the same if they are the same object, cf. Python's
+    [`is` keyword](https://docs.python.org/3/reference/expressions.html#is), or
+    if they are the same method of the same object.
 
     Arguments:
 
@@ -220,7 +223,7 @@ def _control_indices_in_nested_list(nested_list, control):
     for i, item in enumerate(nested_list):
         if isinstance(item, list):
             assert len(item) == 2
-            if item[1] is control:
+            if _is_same_control(item[1], control):
                 result.append(i)
     return result
 
