@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: `optimize_pulses` raised a `ZeroDivisionError` if a state returned by the `chi_constructor` was zero, e.g., with `krotov.functionals.chis_ss` for an initial state that evolves into a state orthogonal to its `target` [[#137], [#143]]
 * Fixed: The second-order update with a propagator function raised an exception for density matrices of composite systems [[#138], [#144]]
 * Fixed: A control function that occurs in several terms of a Hamiltonian was treated as several independent controls if an earlier term contained an array as a control. Also, if the control was a method of an object, `extract_controls_mapping` found only one of the terms [[#139], [#145]]
+* Fixed: `krotov.objectives.ensemble_objectives` dropped custom attributes such as `weight`. This changes the result of an ensemble optimization with weighted objectives. Delete the attribute from the new objectives to get the earlier behavior [[#140], [#146]]
+* Fixed: The objectives in `Result.optimized_objectives` and from `Result.objectives_with_controls` did not have custom attributes such as `weight` [[#140], [#146]]
 
 ## [v1.3.0] - 2024-06-03
 
@@ -176,6 +178,8 @@ Note: due to the changes in the time discretization of the controls and update s
 [#137]: https://github.com/qucontrol/krotov/issues/137
 [#138]: https://github.com/qucontrol/krotov/issues/138
 [#139]: https://github.com/qucontrol/krotov/issues/139
+[#140]: https://github.com/qucontrol/krotov/issues/140
 [#143]: https://github.com/qucontrol/krotov/pull/143
 [#144]: https://github.com/qucontrol/krotov/pull/144
 [#145]: https://github.com/qucontrol/krotov/pull/145
+[#146]: https://github.com/qucontrol/krotov/pull/146

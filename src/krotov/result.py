@@ -193,14 +193,14 @@ class Result:
                 )
                 for (j, c_op) in enumerate(obj.c_ops)
             ]
-            objectives.append(
-                Objective(
-                    H=H,
-                    initial_state=obj.initial_state,
-                    target=obj.target,
-                    c_ops=c_ops,
-                )
+            new_objective = Objective(
+                H=H,
+                initial_state=obj.initial_state,
+                target=obj.target,
+                c_ops=c_ops,
             )
+            obj._copy_custom_attributes(new_objective)
+            objectives.append(new_objective)
         return objectives
 
     @classmethod
