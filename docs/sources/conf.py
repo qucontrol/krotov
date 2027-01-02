@@ -323,7 +323,7 @@ nbsphinx_prolog = r"""
     .. role:: raw-html(raw)
         :format: html
 
-    :raw-html:`<a href="https://nbviewer.org/github/qucontrol/krotov/blob/<<GIT_TAG>>/{{ docname }}" target="_blank"><img alt="Render on nbviewer" src="https://img.shields.io/badge/render%20on-nbviewer-orange.svg" style="vertical-align:text-bottom"></a>&nbsp;<a href="https://mybinder.org/v2/gh/qucontrol/krotov/<<GIT_TAG>>?filepath={{ docname }}" target="_blank"><img alt="Launch Binder" src="https://mybinder.org/badge_logo.svg" style="vertical-align:text-bottom"></a>`
+    :raw-html:`<a href="https://github.com/qucontrol/krotov/blob/<<GIT_TAG>>/{{ docname }}" target="_blank"><img alt="Notebook on GitHub" src="https://img.shields.io/badge/notebook%20on-GitHub-blue.svg?logo=github" style="vertical-align:text-bottom"></a>&nbsp;<a href="https://mybinder.org/v2/gh/qucontrol/krotov/<<GIT_TAG>>?filepath={{ docname }}" target="_blank"><img alt="Launch Binder" src="https://mybinder.org/badge_logo.svg" style="vertical-align:text-bottom"></a>`
 """
 nbsphinx_prolog = nbsphinx_prolog.replace("<<GIT_TAG>>", git_tag)
 
