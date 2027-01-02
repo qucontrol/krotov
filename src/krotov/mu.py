@@ -67,12 +67,28 @@ $\dot{\Op{U}} = -i \Op{H} \Op{U}$ requires a custom `mu`.
 
 Alternative implementations of `mu` must have the same signature as
 {func}`.derivative_wrt_pulse`, but should only be required in rare
-circumstances, such as when the derivative still depends on the control values
-or on the states (or if you can provide a more efficient problem-specific
-implementation).
+circumstances, such as when the derivative depends on the states (or if you can
+provide a more efficient problem-specific implementation).
+
+If the Hamiltonian or Liouvillian contains a {class}`.ParameterizedAmplitude`
+$\epsilon(u(t))$, the `pulses` are the values of $u(t)$, and `mu` is the
+derivative with respect to $u$,
+
+$$
+\mu
+= \frac{\partial H}{\partial u}
+= \frac{\partial \epsilon}{\partial u}
+  \frac{\partial H}{\partial \epsilon}\,.
+$$
+
+The default `mu` takes this into account. An alternative implementation must
+include the factor $\partial \epsilon / \partial u$, cf.
+{meth}`.PulseParameterization.derivative`.
 """
 
 import qutip
+
+from .parameterizations import _get_parameterization
 
 __all__ = ['derivative_wrt_pulse']
 __private__ = []
@@ -95,10 +111,12 @@ def derivative_wrt_pulse(
     - `i_pulse` (`int`): The index of the pulse in `pulses` for which to
       calculate the derivative
     - `time_index` (`int`): The index of the value in `pulses[i_pulse]` that
-      should be plugged in to ∂H/∂ϵ. Not used, as this routine only considers
-      equations of motion that are linear in the controls.
+      should be plugged in to ∂H/∂ϵ. This matters only if `objectives` contain
+      a {class}`.ParameterizedAmplitude`, see {mod}`krotov.mu`. Otherwise, the
+      equation of motion is linear in the controls.
 
-    Returns the quantum operator or super-operator that represents ∂H/∂ϵ
+    Returns the quantum operator or super-operator that represents ∂H/∂ϵ, or
+    ∂H/∂u for the control u(t) of a {class}`.ParameterizedAmplitude`
     (`callable`). In general, the return type can be any callable `mu` so that
     `mu(state)` calculates the result of applying ∂H/∂ϵ to `state`. In most
     cases, a {class}`qutip.Qobj` will be returned, which is just the most
@@ -135,12 +153,20 @@ def derivative_wrt_pulse(
     if len(ham_mapping) == 0:
         return lambda state: 0 * state
     else:
-        mu = objective.H[ham_mapping[0]][0]
+        terms = []
+        for i in ham_mapping:
+            op, ampl = objective.H[i]
+            parameterization = _get_parameterization(ampl)
+            if parameterization is not None:
+                u = pulses[i_pulse][time_index]
+                op = float(parameterization.derivative(u)) * op
+            terms.append(op)
+        mu = terms[0]
         if mu.type == 'super':
             eqm_factor = 1
             mu *= 1j
-        for i in ham_mapping[1:]:
-            mu += (1j * eqm_factor) * objective.H[i][0]
+        for op in terms[1:]:
+            mu += (1j * eqm_factor) * op
     for i_c_op in range(len(objective.c_ops)):
         if len(pulses_mapping[i_objective][i_c_op + 1][i_pulse]) != 0:
             raise NotImplementedError(

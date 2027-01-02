@@ -6,10 +6,10 @@ and {func}`.ensemble_objectives`.
 
 The submodules contain various auxiliary functions for constructing arguments
 for {func}`.optimize_pulses`, for common use cases. This includes functions for
-constructing control fields (guess pulses), optimization functionals,
-convergence checks, analysis tools, and propagators, as well as more technical
-routines for parallelization, low-level data conversion, and estimators for
-second-order updates.
+constructing control fields (guess pulses), limiting their amplitude,
+optimization functionals, convergence checks, analysis tools, and propagators,
+as well as more technical routines for parallelization, low-level data
+conversion, and estimators for second-order updates.
 """
 
 # fmt: off
@@ -48,6 +48,7 @@ from . import (
     mu,
     objectives,
     parallelization,
+    parameterizations,
     propagators,
     result,
     second_order,
@@ -77,6 +78,7 @@ __private__ = [  # submodules
     'objectives',
     'optimize',
     'parallelization',
+    'parameterizations',
     'propagators',
     'result',
     'second_order',

@@ -94,12 +94,11 @@ import threadpoolctl
 from qutip.core.superoperator import stack_columns, unstack_columns
 
 from .conversions import (
-    _bind_args,
-    control_onto_interval,
-    discretize,
+    _pulses_for_propagation,
     extract_controls,
     extract_controls_mapping,
 )
+from .parameterizations import _get_parameterization, _is_same_parameterization
 
 __all__ = [
     'init_prop',
@@ -136,7 +135,8 @@ def init_prop(
       propagation, this is the state at the final time.
     - `H` (`list` or {class}`qutip.Qobj`): The Hamiltonian or Liouvillian, in
       nested-list format. Each control is a function, a string, a
-      `qutip.Coefficient`, or an array of values on the points of `tlist`.
+      `qutip.Coefficient`, or an array of values on the points of `tlist`. It
+      may be wrapped in a {class}`.ParameterizedAmplitude`.
     - `tlist` (`numpy.ndarray`): The time grid. The values must be strictly
       increasing, but do not have to be uniform.
     - `method` (`str` or `type`): One of `'auto'`, `'cheby'`, `'taylor'`,
@@ -194,12 +194,7 @@ def init_prop(
     dynamics = SimpleNamespace(H=nested_list, c_ops=(c_ops or []))
     controls = extract_controls([dynamics])
     mapping = extract_controls_mapping([dynamics], controls)[0]
-    pulses = [
-        control_onto_interval(
-            discretize(_bind_args(control, args), tlist, args=())
-        )
-        for control in controls
-    ]
+    pulses = _pulses_for_propagation(nested_list, controls, tlist, args)
     generator = _Generator(
         state, nested_list, pulses, mapping, c_ops, backward=backward
     )
@@ -279,9 +274,11 @@ class _Generator:
     ket, `H` is the Hamiltonian and `factor` is -1j. For a density matrix, `v`
     contains the stacked columns, `H` is the Liouvillian, and `factor` is 1.
 
-    Note that `H₀` is always the first element of `ops`, followed by one
-    element for each of the `pulses`. That element is `None` if the pulse does
-    not occur in the equation of motion.
+    Note that `H₀` is always the first element of `ops`, or `None` if there is
+    no drift. It is followed by the `Hₗ`. For each of these, `terms` contains a
+    tuple `(i, parameterization)`, where `i` is the index in `pulses`. The
+    `ϵₗ(t)` is either that pulse directly, if the `parameterization` is `None`,
+    or a function of it.
 
     With `backward=True`, if the generator for a density matrix is constructed
     from a Hamiltonian, it is the one for the backward propagation. For a ket,
@@ -323,9 +320,20 @@ class _Generator:
             raise ValueError(msg)
 
         ops = [sum(drift[1:], start=drift[0]) if len(drift) > 0 else None]
-        for indices in mapping[0]:
-            terms = [H[i][0] for i in indices]
-            ops.append(sum(terms[1:], start=terms[0]) if terms else None)
+        self.terms = []
+        for i_pulse, indices in enumerate(mapping[0]):
+            for i in indices:
+                op, ampl = H[i]
+                term = (i_pulse, _get_parameterization(ampl))
+                for j, (j_pulse, parameterization) in enumerate(self.terms):
+                    if j_pulse == i_pulse and _is_same_parameterization(
+                        parameterization, term[1]
+                    ):
+                        ops[j + 1] += op
+                        break
+                else:
+                    self.terms.append(term)
+                    ops.append(op)
         if not self.is_ket:
             if is_super:
                 dissipators = [qutip.lindblad_dissipator(c) for c in c_ops]
@@ -377,14 +385,18 @@ class _Generator:
         return qutip.Qobj(data, dims=self.dims, copy=False)
 
     def derivative_operators(self):
-        """For each pulse, a tuple `(factor, op)` for the operator μ = ∂H/∂ϵ in
-        the abstract equation of motion `∂v/∂t = -1j * H(t) * v`."""
+        """For each pulse, a list of tuples `(parameterization, factor, op)`.
+
+        The derivative in the abstract equation of motion
+        `∂v/∂t = -1j * H(t) * v` is the sum of `factor * ∂ϵ/∂u * op`, where
+        `∂ϵ/∂u` is 1 if the `parameterization` is `None`.
+        """
         # The abstract H for a Liouvillian `L` is `1j * L`
         factor = 1.0 if self.is_ket else 1j
-        return [
-            None if op is None else (factor, _as_data(op))
-            for op in self.ops[1:]
-        ]
+        result = [[] for _ in self.pulses]
+        for (i_pulse, parameterization), op in zip(self.terms, self.ops[1:]):
+            result[i_pulse].append((parameterization, factor, _as_data(op)))
+        return result
 
 
 def _as_sparse_array(op):
@@ -555,11 +567,12 @@ class PWCPropagator(ABC):
         self._factor = generator.factor
         if backward:
             self._factor = np.conjugate(self._factor)
+        # The index of the pulse for each operator is -1 for the drift
+        terms = [(-1, None), *generator.terms]
         present = [i for i, op in enumerate(generator.ops) if op is not None]
         if len(present) == 0:
             raise ValueError("The Hamiltonian must not be empty")
-        # index of the pulse for each operator, where -1 is the drift
-        self._pulse_indices = [i - 1 for i in present]
+        self._terms = [terms[i] for i in present]
         self._ops = [generator.ops[i] for i in present]
         self._coeffs = np.ones(len(present), dtype=complex)
         self.reinit_prop(state)
@@ -659,9 +672,12 @@ class PWCPropagator(ABC):
     def _update_coeffs(self, n):
         """Set `_coeffs` to the coefficient of each operator in `_ops` for the
         interval `n`."""
-        for i, pulse_index in enumerate(self._pulse_indices):
+        for i, (pulse_index, parameterization) in enumerate(self._terms):
             if pulse_index >= 0:
-                self._coeffs[i] = self.parameters[pulse_index][n]
+                value = self.parameters[pulse_index][n]
+                if parameterization is not None:
+                    value = parameterization.epsilon_of_u(value)
+                self._coeffs[i] = value
         return self._coeffs
 
     def _propagate(self, storage=None):

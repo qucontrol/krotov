@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Added: `krotov.propagators.init_prop` and the abstract base class `PWCPropagator` for stepping through a propagation manually, and for implementing custom propagation methods [[#119], [#136]]
 * Added: Control functions can have the signature `f(t, E0, ...)` recommended by QuTiP 5, in addition to `f(t, args)` [[#135]]
 * Added: The controls in the `objectives` can be in QuTiP's string format, e.g. `'E0 * sin(t)'`, or any other `qutip.Coefficient` object [[#2], [#148]]
+* Added: Amplitude constraints, e.g., for a control that must be positive or within given limits, by using a `krotov.parameterizations.ParameterizedAmplitude` in the Hamiltonian. This also allows for a non-linear coupling to a control [[#23], [#149]]
 * Fixed: `Objective.mesolve` ignored the `c_ops` argument on Windows and macOS [[#135]]
 * Fixed: `krotov.mu.derivative_wrt_pulse` did not return the commutator for a Hamiltonian in combination with density matrices [[#136]]
 * Fixed: `krotov.info_hooks.print_debug_information` crashed for a list of propagators [[#136]]
@@ -145,6 +146,7 @@ Note: due to the changes in the time discretization of the controls and update s
 [v0.2.0]: https://github.com/qucontrol/krotov/releases/tag/v0.2.0
 [v0.1.0]: https://github.com/qucontrol/krotov/releases/tag/v0.1.0
 [#2]: https://github.com/qucontrol/krotov/issues/2
+[#23]: https://github.com/qucontrol/krotov/issues/23
 [#26]: https://github.com/qucontrol/krotov/issues/26
 [#29]: https://github.com/qucontrol/krotov/issues/29
 [#32]: https://github.com/qucontrol/krotov/issues/32
@@ -189,3 +191,4 @@ Note: due to the changes in the time discretization of the controls and update s
 [#146]: https://github.com/qucontrol/krotov/pull/146
 [#147]: https://github.com/qucontrol/krotov/pull/147
 [#148]: https://github.com/qucontrol/krotov/pull/148
+[#149]: https://github.com/qucontrol/krotov/pull/149
