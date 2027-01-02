@@ -316,7 +316,7 @@ register_plugin("pybtex.style.formatting", "apsstyle", ApsStyle)
 # re-evaluate them.
 nbsphinx_execute = 'never'
 nbsphinx_prolog = r"""
-{% set docname = env.doc2path(env.docname, base='docs/sources') %}
+{% set docname = 'docs/sources/' ~ env.doc2path(env.docname, base=False) %}
 
 .. only:: html
 
