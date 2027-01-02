@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Fixed: `krotov.mu.derivative_wrt_pulse` did not return the commutator for a Hamiltonian in combination with density matrices [[#136]]
 * Fixed: `krotov.info_hooks.print_debug_information` crashed for a list of propagators [[#136]]
 * Fixed: `optimize_pulses` raised a `ZeroDivisionError` if a state returned by the `chi_constructor` was zero, e.g., with `krotov.functionals.chis_ss` for an initial state that evolves into a state orthogonal to its `target` [[#137], [#143]]
+* Fixed: The second-order update with a propagator function raised an exception for density matrices of composite systems [[#138], [#144]]
 
 ## [v1.3.0] - 2024-06-03
 
@@ -172,4 +173,6 @@ Note: due to the changes in the time discretization of the controls and update s
 [#135]: https://github.com/qucontrol/krotov/pull/135
 [#136]: https://github.com/qucontrol/krotov/pull/136
 [#137]: https://github.com/qucontrol/krotov/issues/137
+[#138]: https://github.com/qucontrol/krotov/issues/138
 [#143]: https://github.com/qucontrol/krotov/pull/143
+[#144]: https://github.com/qucontrol/krotov/pull/144
