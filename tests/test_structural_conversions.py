@@ -1,6 +1,7 @@
 """Test of structural conversions"""
 
 import logging
+import warnings
 from functools import partial
 
 import numpy as np
@@ -60,6 +61,39 @@ def test_discretize():
 
     control_array2 = discretize(control, tlist)
     assert np.max(np.abs((control_array2 - control_array))) < 1e-15
+
+
+def test_discretize_keeps_warning_filters():
+    """Test that discarding an imaginary part is an exception in `discretize`,
+    but not in any code that runs later."""
+    tlist = np.linspace(0, 1, 11)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        discretize(lambda t, args: 0.5, tlist)
+        discretize(np.zeros(11), tlist)
+        for control in (
+            np.full(11, 0.5j),
+            lambda t, args: np.complex128(1j),
+            lambda t, args: np.array([1j * t]).astype(float)[0],
+        ):
+            with pytest.raises(np.exceptions.ComplexWarning):
+                discretize(control, tlist)
+        assert len(caught) == 0
+        np.array([1j]).astype(float)
+        assert len(caught) == 1
+        assert caught[0].category is np.exceptions.ComplexWarning
+
+
+def test_discretize_reused_array():
+    """Test a control that returns the same array for every point in time."""
+    buffer = np.zeros(())
+
+    def control(t, args):
+        buffer[...] = t
+        return buffer
+
+    tlist = np.linspace(0, 1, 11)
+    assert np.all(discretize(control, tlist) == tlist)
 
 
 def test_discretization_as_float():
