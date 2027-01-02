@@ -215,7 +215,7 @@ class Result:
           the {class}`.Result` from the given `filename`, overwrite
           {attr}`objectives` with the given `objectives`. This is necessary
           because {meth}`dump` does not preserve time-dependent controls that
-          are Python functions.
+          are Python functions or `qutip.Coefficient` objects.
         - `finalize` (`bool`): If given as `True`, make sure that the
           {attr}`optimized_controls` are properly finalized. This allows
           loading a {class}`.Result` that was dumped before

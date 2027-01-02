@@ -135,8 +135,8 @@ def init_prop(
       matrix. Any operator is treated as a density matrix. For a backward
       propagation, this is the state at the final time.
     - `H` (`list` or {class}`qutip.Qobj`): The Hamiltonian or Liouvillian, in
-      nested-list format. Each control is a function or an array of values on
-      the points of `tlist`.
+      nested-list format. Each control is a function, a string, a
+      `qutip.Coefficient`, or an array of values on the points of `tlist`.
     - `tlist` (`numpy.ndarray`): The time grid. The values must be strictly
       increasing, but do not have to be uniform.
     - `method` (`str` or `type`): One of `'auto'`, `'cheby'`, `'taylor'`,
@@ -145,7 +145,7 @@ def init_prop(
       are combined with `H` into a Liouvillian, and require that `state` is a
       density matrix.
     - `args` (`dict` or `None`): Values for the static parameters of the
-      control functions
+      controls
     - `backward` (`bool`): If `True`, step backward from the end of the time
       grid. For a Hamiltonian, this inverts the time evolution, except that
       any `c_ops` enter as the adjoint of the dissipator. If `H` is a

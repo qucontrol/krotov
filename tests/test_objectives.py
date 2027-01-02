@@ -371,6 +371,27 @@ def test_mesolve_coefficient_formats():
     assert np.ptp(values) < 1e-6
 
 
+@pytest.mark.parametrize('use_density_matrix', [False, True])
+def test_mesolve_coefficient_args(use_density_matrix):
+    """Test that `args` override the original args of a `Coefficient`, in the
+    same way for `mesolve` and `propagate`."""
+    tlist = np.linspace(0, 5, 201)
+    state = ket('0').proj() if use_density_matrix else ket('0')
+    coeff = qutip.coefficient('E0 * sin(t)**2', args={'E0': 1.0})
+    objective = krotov.Objective(
+        initial_state=state,
+        target=state,
+        H=[-0.5 * sigmaz(), [sigmax(), coeff]],
+    )
+    args = {'E0': 0.2}
+    psi1 = objective.mesolve(tlist, args=args).states[-1]
+    psi2 = objective.propagate(tlist, propagator='auto', args=args).states[-1]
+    P0 = ket('0').proj()
+    assert abs(qutip.expect(P0, psi1) - qutip.expect(P0, psi2)) < 1e-3
+    psi3 = objective.mesolve(tlist).states[-1]  # with the original args
+    assert abs(qutip.expect(P0, psi1) - qutip.expect(P0, psi3)) > 0.1
+
+
 def test_propagate_result_pickle():
     """Test that the result of `propagate` with `e_ops` can be pickled."""
     obj = krotov.Objective(

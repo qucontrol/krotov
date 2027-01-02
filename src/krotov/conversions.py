@@ -14,6 +14,7 @@ import logging
 import warnings
 
 import numpy as np
+import qutip
 
 __all__ = [
     'control_onto_interval',
@@ -45,11 +46,15 @@ def _is_same_control(a, b):
     """Whether `a` and `b` are the same control.
 
     Controls are compared by identity, so that two controls with the same
-    values can be optimized independently. The exception is the method of an
-    object: accessing it creates a new (but equal) Python object every time.
+    values can be optimized independently. There are two exceptions: Accessing
+    the method of an object creates a new (but equal) Python object every time.
+    For strings, it is up to the Python interpreter whether two equal strings
+    are the same object, and they are the same key in the `pulse_options`.
     """
     if a is b:
         return True
+    if isinstance(a, str) and isinstance(b, str):
+        return a == b
     return inspect.ismethod(a) and inspect.ismethod(b) and a == b
 
 
@@ -88,11 +93,45 @@ def _takes_args_dict(control, args=None):
     )
 
 
+def _str_as_coefficient(control, args):
+    """Convert the string `control` to a `qutip.Coefficient`."""
+    try:
+        return qutip.coefficient(control, args=(args or {}))
+    except Exception as exc_info:
+        # QuTiP raises a generic "Invalid string coefficient". The underlying
+        # exception has the details, e.g., the name of a missing parameter.
+        msg = "Cannot evaluate the control %r: %s" % (
+            control,
+            exc_info.__cause__ or exc_info,
+        )
+        raise ValueError(msg) from exc_info
+
+
+def _discard_rounding_errors(values):
+    """Convert the complex `values` of a control to real numbers.
+
+    If there is an imaginary part that is not just a rounding error, return
+    `values` unchanged.
+    """
+    array = np.array(values)
+    # The comparison must be with the largest value: where a control crosses
+    # zero, the real part may be as small as the rounding error.
+    limit = 1e-12 * np.max(np.abs(array))
+    if np.any(np.abs(array.imag) > limit):
+        return values
+    return array.real
+
+
 def _bind_args(control, args):
     """Convert `control` to a function of only the time `t`.
 
-    A `control` that is not callable is returned unchanged.
+    A `control` that is an array is returned unchanged. The result for a string
+    is a `qutip.Coefficient`.
     """
+    if isinstance(control, str):
+        control = _str_as_coefficient(control, args)
+    if isinstance(control, qutip.Coefficient):
+        return control.replace_arguments(args) if args else control
     if not callable(control):
         return control
     if _takes_args_dict(control, args):
@@ -128,6 +167,8 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
 
     - `control` (callable or {class}`numpy.ndarray`): Control to be
       discretized. If callable, must take time value `t` as its first argument.
+      This includes `qutip.Coefficient` objects. Use {func}`qutip.coefficient`
+      to convert a control that is a string.
     - `tlist` ({class}`numpy.ndarray`): Time grid to discretize onto
     - `args` (`tuple` or `list`): If `control` is a callable, further
       positional arguments to pass to `control`. The default passes a single
@@ -175,6 +216,12 @@ def discretize(control, tlist, args=(None,), kwargs=None, via_midpoints=False):
                 via_midpoints=False,
             )
             return pulse_onto_tlist(pulse_on_midpoints)
+        elif isinstance(control, qutip.Coefficient):
+            # Most coefficients return complex numbers, even for a real
+            # control. In particular, QuTiP compiles strings with complex
+            # arithmetic if Cython is installed.
+            values = [control(t, *args, **kwargs) for t in tlist]
+            return _as_float_array(_discard_rounding_errors(values))
         else:
             # This must be a generator, not a list: the `control` may reuse the
             # same array for all of its return values, and a complex value may
@@ -197,8 +244,8 @@ def extract_controls(objectives):
     """Extract a list of (unique) controls from the `objectives`.
 
     Two controls are the same if they are the same object, cf. Python's
-    [`is` keyword](https://docs.python.org/3/reference/expressions.html#is), or
-    if they are the same method of the same object.
+    [`is` keyword](https://docs.python.org/3/reference/expressions.html#is), if
+    they are the same method of the same object, or if they are equal strings.
 
     Arguments:
 
@@ -344,7 +391,9 @@ def pulse_options_dict_to_list(pulse_options, controls):
         try:
             try:
                 opts = pulse_options[control]
-            except TypeError:  # control is numpy array
+            except (TypeError, KeyError):
+                # An array is not hashable. For a `qutip.Coefficient`, this
+                # depends on the version of QuTiP.
                 opts = pulse_options[id(control)]
             pulse_options_list.append(opts)
         except KeyError:

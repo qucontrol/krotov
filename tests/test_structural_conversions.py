@@ -324,6 +324,8 @@ def _passthrough(func):
         lambda t, **kwargs: kwargs['E0'] * t,
         lambda t, E0=0.0, E1=1.0: E0 * E1 * t,
         partial(lambda t, E0, E1: E0 * E1 * t, E1=1.0),
+        'E0 * t',
+        qutip.coefficient('E0 * t', args={'E0': 1.0}),
     ],
 )
 def test_control_signatures(control):
@@ -424,3 +426,85 @@ def test_extract_controls_equal(kind):
     assert all(a is b for (a, b) in zip(result, controls))
     mapping = extract_controls_mapping([objective], result)
     assert mapping == [[[[1], [2]]]]
+
+
+def test_extract_controls_strings():
+    """Test that equal strings are the same control, whether or not they are
+    the same Python object."""
+    eps = '0.2 * sin(t)'
+    eps2 = ''.join(['0.2 * ', 'sin(t)'])
+    assert eps2 == eps and eps2 is not eps
+    X, Y, Z = qutip.sigmax(), qutip.sigmay(), qutip.sigmaz()
+    array = np.zeros(11)
+    objectives = [
+        krotov.Objective(
+            initial_state=qutip.basis(2, 0), target=qutip.basis(2, 1), H=H
+        )
+        for H in (
+            [Z, [X, array], [X, eps], [Y, eps2]],
+            [Z, [X, eps2], [Y, '0.2 * cos(t)']],
+        )
+    ]
+    controls = extract_controls(objectives)
+    assert len(controls) == 3
+    assert controls[0] is array
+    assert controls[1:] == [eps, '0.2 * cos(t)']
+    mapping = extract_controls_mapping(objectives, controls)
+    assert mapping == [[[[1], [2, 3], []]], [[[], [1], [2]]]]
+
+
+def test_bind_args_coefficient():
+    """Test the evaluation of strings and `Coefficient` objects."""
+    _bind_args = krotov.conversions._bind_args
+    args = {'E0': 2.0, 'other': 3.0}  # "other" may be for another control
+    for control in (
+        'E0 * t',
+        qutip.coefficient('E0 * t', args={'E0': 1.0}),
+        qutip.coefficient(lambda t, E0: E0 * t, args={'E0': 1.0}),
+    ):
+        assert _bind_args(control, args)(1.5) == 3.0
+    coeff = qutip.coefficient('E0 * t', args={'E0': 1.0})
+    assert _bind_args(coeff, None)(1.5) == 1.5  # keep the original args
+    _bind_args(coeff, args)
+    assert coeff(1.5) == 1.5  # not modified
+    tlist = np.linspace(0, 1, 11)
+    coeff = qutip.coefficient(2 * tlist, tlist=tlist)
+    values = discretize(_bind_args(coeff, None), tlist, args=())
+    assert values.dtype == np.float64
+    assert np.max(np.abs(values - 2 * tlist)) < 1e-14
+
+
+@pytest.mark.parametrize('via_midpoints', [False, True])
+@pytest.mark.parametrize('scale', [1e-9, 1.0, 1e9])
+def test_discretize_coefficient_rounding_errors(scale, via_midpoints):
+    """Test that the imaginary part of a `Coefficient` is discarded if it is a
+    rounding error.
+
+    This emulates a string that QuTiP compiles with Cython, for which the value
+    is the result of complex arithmetic.
+    """
+    tlist = np.linspace(0, 10, 101)
+
+    def control(t):  # crosses zero at t = 2 and t = 8
+        return scale * ((t - 5) ** 2 - 9)
+
+    def discretize_with_error(error):
+        coeff = qutip.coefficient(lambda t: control(t) + 1j * scale * error)
+        return discretize(coeff, tlist, args=(), via_midpoints=via_midpoints)
+
+    expected = discretize(control, tlist, args=(), via_midpoints=via_midpoints)
+    values = discretize_with_error(1e-15)
+    assert values.dtype == np.float64
+    assert np.all(values == expected)
+    # A small imaginary part that is not a rounding error is not discarded
+    with pytest.raises((TypeError, np.exceptions.ComplexWarning)):
+        discretize_with_error(1e-6)
+
+
+def test_bind_args_invalid_string():
+    """Test that the error for an invalid string contains the reason."""
+    with pytest.raises(ValueError) as exc_info:
+        krotov.conversions._bind_args('E0 * sin(t)', None)
+    msg = str(exc_info.value)
+    assert "Cannot evaluate the control 'E0 * sin(t)'" in msg
+    assert "'E0' is not defined" in msg

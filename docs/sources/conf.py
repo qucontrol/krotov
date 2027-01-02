@@ -340,6 +340,7 @@ QUTIP_ALIASES = {
     'qutip.Qobj.norm': 'qutip.core.qobj.Qobj.norm',
     'qutip.Qobj.overlap': 'qutip.core.qobj.Qobj.overlap',
     'qutip.SESolver': 'qutip.solver.sesolve.SESolver',
+    'qutip.coefficient': 'qutip.core.coefficient.coefficient',
     'qutip.gates.cnot': 'qutip.core.gates.cnot',
     'qutip.liouvillian': 'qutip.core.superoperator.liouvillian',
     'qutip.mcsolve': 'qutip.solver.mcsolve.mcsolve',

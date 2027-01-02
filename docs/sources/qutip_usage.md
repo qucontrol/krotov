@@ -7,8 +7,34 @@ The central routine provided by the {mod}`krotov` package is {func}`.optimize_pu
 
 If the control function (`eps` in the above example) relies on static parameters, a dict `args` with the values of these parameters can be specified via the `pulse_options` argument in {func}`.optimize_pulses`. See {ref}`howto-use-args`.
 
+The control may also be in QuTiP's string format, or any other `qutip.Coefficient`, see [QuTiP's documentation on time dependence](https://qutip.readthedocs.io/en/stable/guide/dynamics/dynamics-time.html). This allows optimizing an existing system without rewriting its Hamiltonian. The string is also the key for the `pulse_options`:
+
+```python
+>>> import numpy as np
+>>> import qutip
+>>> import krotov
+>>> eps = 'E0 * sin(pi * t / 5)**2'
+>>> H = [-0.5 * qutip.sigmaz(), [qutip.sigmax(), eps]]
+>>> objective = krotov.Objective(
+...     initial_state=qutip.basis(2, 0), target=qutip.basis(2, 1), H=H
+... )
+>>> result = krotov.optimize_pulses(
+...     [objective],
+...     pulse_options={
+...         eps: dict(lambda_a=5, update_shape=1, args={'E0': 0.2})
+...     },
+...     tlist=np.linspace(0, 5, 100),
+...     propagator='auto',
+...     chi_constructor=krotov.functionals.chis_ss,
+...     iter_stop=1,
+... )
+
+```
+
+If the same string occurs more than once in the Hamiltonian, or in the Hamiltonians of different objectives, it is a single control. For independent controls with the same guess, convert the string with {func}`qutip.coefficient`, separately for each control. As for an array, the key for a `qutip.Coefficient` in the `pulse_options` is `id(eps)`.
+
 In order to simulate the dynamics of the guess control, you can use {meth}`.Objective.mesolve`, which delegates to {func}`qutip.mesolve`. There is also a related method {meth}`.Objective.propagate` that uses a different sampling of the control values, see {mod}`krotov.propagators`.
 
 The optimization routine will automatically extract all controls that it can find in the objectives, and iteratively calculate updates to all controls in order to meet all `objectives` simultaneously. The result of the optimization will be in the returned {class}`.Result` object, with a list of the optimized controls in {attr}`~.Result.optimized_controls`. The {obj}`~.Result.optimized_objectives` property contains a copy of the objectives with the {attr}`~.Result.optimized_controls` plugged into the Hamiltonian or Liouvillian and/or collapse operators. The dynamics under the optimized controls can then again be simulated through {meth}`.Objective.mesolve`.
 
-While the guess controls that are in the `objectives` on input may be functions, or an array of control values on the time grid, the output {attr}`~.Result.optimized_controls` will always be an array of control values.
+While the guess controls that are in the `objectives` on input may be functions, strings, or an array of control values on the time grid, the output {attr}`~.Result.optimized_controls` will always be an array of control values.
